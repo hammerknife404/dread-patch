@@ -19,6 +19,36 @@ public final class KnightRules {
     public static final float CROUCH_EYES = 0.85F;
     /** How it's drawn crouched: leaning forward, squashed, so it fits under what it ducks under. */
     public static final float LEAN_DEGREES = 25.0F;
+    /**
+     * Its knockback resistance (0.98.15, the owner: "Make dread knights have high knockback resistance. A snow golem
+     * should not push such a mob back with a mere snowball"): a ravager's 0.75 and a little more, so a blow moves it a
+     * fifth as far. A hit that does it no harm (a snowball, an egg) doesn't move it at all ({@link #shoved}).
+     */
+    public static final double KNOCKBACK_RESISTANCE = 0.8;
+
+    /**
+     * Where a knight sits on what it rides (0.98.17, the owner: "double check dread knights sitting above dread
+     * horses"): a zombie's riding offset and a little more, its feet this far under the seat before its scale. Ice and
+     * Fire gave it none, so it stood on the horse's back, its hips a block over the saddle; at a zombie's 0.7 it still
+     * sat a little high (0.98.20, the owner's picture: "a slight offset correction needed").
+     */
+    public static final float RIDING_OFFSET = -0.85F;
+    /**
+     * Dread horses, which only knights ride, grown as the knights are (0.98.17, the owner: "Now that dread knights are
+     * larger, should dread horses be scaled up too? Im thinking yes to share the scale").
+     */
+    public static final double HORSE_SCALE_BONUS = SCALE_BONUS;
+    /**
+     * A Dread Horse's speed while a knight rides it (0.98.22, the owner: "dread knight horses should be ridden faster"):
+     * a mob's pace goes about with the square of its speed, and a horse's 0.3 was barely over a knight's 0.28 afoot
+     * (1.14 times its pace); a quarter more makes it about 1.8 times.
+     */
+    public static final double RIDDEN_HORSE_SPEED_BONUS = 0.25;
+
+    /** Whether a hit of {@code damage} moves a knight at all: only one that hurts it. */
+    public static boolean shoved(float damage) {
+        return damage > 0.0F;
+    }
 
     /**
      * Better Mob Combat Reimagined's reach for a mob's swing, before its config's extra: 2.5 blocks however large the

@@ -406,11 +406,20 @@ def main():
     # The deeps flooded (0.77.0): once a chunk, the feature covers the chunk itself.
     (DATA / "worldgen/configured_feature/deep_water.json").write_text(json.dumps({"type": "dreadpatch:deep_water", "config": {}}, indent=2) + "\n")
     (DATA / "worldgen/placed_feature/deep_water.json").write_text(json.dumps({"feature": "dreadpatch:deep_water", "placement": []}, indent=2) + "\n")
+    # The bedrock covered (0.98.12): once a chunk, before the deeps are flooded.
+    (DATA / "worldgen/configured_feature/floor_cover.json").write_text(json.dumps({"type": "dreadpatch:floor_cover", "config": {}}, indent=2) + "\n")
+    (DATA / "worldgen/placed_feature/floor_cover.json").write_text(json.dumps({"feature": "dreadpatch:floor_cover", "placement": []}, indent=2) + "\n")
     # The plains' grave patches (0.67.0): graveyard soil, wither roses, now and then a dead dreadwood tree.
     (DATA / "worldgen/configured_feature/grave_patch.json").write_text(json.dumps({"type": "dreadpatch:grave_patch", "config": {}}, indent=2) + "\n")
     (DATA / "worldgen/placed_feature/grave_patch.json").write_text(json.dumps({"feature": "dreadpatch:grave_patch", "placement": [
         {"type": "minecraft:rarity_filter", "chance": 6}, {"type": "minecraft:in_square"},
         {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, {"type": "minecraft:biome"}]}, indent=2) + "\n")
+    # Pools (0.97.0 the chasma's plates, step 9, one chunk in 6; 0.98.6 the wastes' holes, step 10 after the snow, every chunk).
+    for name, chance in (("hex_pool", 6), ("hole_pool", 1)):
+        (DATA / f"worldgen/configured_feature/{name}.json").write_text(json.dumps({"type": f"dreadpatch:{name}", "config": {}}, indent=2) + "\n")
+        (DATA / f"worldgen/placed_feature/{name}.json").write_text(json.dumps({"feature": f"dreadpatch:{name}", "placement": [
+            {"type": "minecraft:rarity_filter", "chance": chance}, {"type": "minecraft:in_square"},
+            {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, {"type": "minecraft:biome"}]}, indent=2) + "\n")
     plains = json.loads((DATA / "worldgen/biome/dreadlands.json").read_text())
     underground = ["dreadpatch:dreadstone_blobs", "dreadpatch:packed_ice_blobs", "dreadpatch:crusted_lava_pocket"]
     glacial = ["dreadpatch:glacier_dreadstone", "dreadpatch:glacier_stone"]
@@ -423,6 +432,8 @@ def main():
         steps[6] = [f for f in steps[6] if f not in underground + glacial] + underground + (glacial if name == "glacial_plains" else [])
         while len(steps) < 10:
             steps.append([])
+        # Step 0, raw generation: the bedrock covered (0.98.12), every biome.
+        steps[0] = [f for f in steps[0] if f != "dreadpatch:floor_cover"] + ["dreadpatch:floor_cover"]
         # Step 1, lakes: the deeps flooded (0.77.0), every biome.
         steps[1] = [f for f in steps[1] if f != "dreadpatch:deep_water"] + ["dreadpatch:deep_water"]
         # Step 4, surface structures: an ice dragon's bones now and then (0.76.0), every biome.
@@ -435,8 +446,13 @@ def main():
             # Step 2, local modifications: water sealed in its ice; step 9: slabs heaved up at its cracks' lips. No
             # snow laid at step 10, which would bury its clear ice (blue ice takes snow; packed ice doesn't).
             steps[2] = steps[2] + ["dreadpatch:chasma_pocket"]
-            steps[9] = steps[9] + ["dreadpatch:heaved_slabs"]
+            steps[9] = steps[9] + ["dreadpatch:hex_pool", "dreadpatch:heaved_slabs"]
             steps[10] = [f for f in steps[10] if f != "minecraft:freeze_top_layer"]
+        if name == "sastrugi_wastes":
+            # After its snow, so a hole's pool is left open water.
+            while len(steps) < 11:
+                steps.append([])
+            steps[10] = [f for f in steps[10] if f != "dreadpatch:hole_pool"] + ["dreadpatch:hole_pool"]
         biome["features"] = steps
         (DATA / f"worldgen/biome/{name}.json").write_text(json.dumps(biome, indent=2) + "\n")
 

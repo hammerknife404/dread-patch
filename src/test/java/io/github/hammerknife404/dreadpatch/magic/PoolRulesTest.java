@@ -32,6 +32,10 @@ class PoolRulesTest {
         assertEquals(85, cells.size());
         assertTrue(PoolRules.deep(cells, 0, 0));
         assertFalse(PoolRules.deep(cells, 6, 0));
+        // Shelving to 4 in its middle (a diamond of 6: rings of 3 round the middle fit), 1 at the edge.
+        assertEquals(4, PoolRules.depth(cells, 0, 0));
+        assertEquals(3, PoolRules.depth(cells, 1, 0));
+        assertEquals(1, PoolRules.depth(cells, 6, 0));
         assertTrue(PoolRules.edge(cells, 6, 0));
         assertFalse(PoolRules.edge(cells, 0, 0));
     }
@@ -56,6 +60,49 @@ class PoolRulesTest {
             long packed = PoolRules.pack(p[0], p[1]);
             assertEquals(p[0], PoolRules.x(packed));
             assertEquals(p[1], PoolRules.z(packed));
+        }
+    }
+
+    @Test
+    void aHolesBottomNotACaveOrFlat() {
+        // Seen in the dev world: a dip at 69, five sides 72 or more at 12 out.
+        int[] walls = {70, 70, 69, 74, 73, 73, 73, 74};
+        assertTrue(PoolRules.inHole(69, walls));
+        // Flat round it: no hole.
+        assertFalse(PoolRules.inHole(70, new int[]{71, 70, 72, 70, 71, 71, 70, 70}));
+        // Deep in a cave's mouth: not its pond.
+        assertFalse(PoolRules.inHole(40, walls));
+    }
+
+    @Test
+    void aPondIsRaggedRound() {
+        double[] smooth = new double[8];
+        assertTrue(PoolRules.inPond(0, 0, 4, smooth));
+        assertTrue(PoolRules.inPond(4, 0, 4, smooth));
+        assertFalse(PoolRules.inPond(4, 1, 4, smooth));
+        double[] ragged = {1, 1, 1, 1, 1, 1, 1, 1};
+        assertFalse(PoolRules.inPond(4, 0, 4, ragged));
+        assertTrue(PoolRules.inPond(2, 0, 4, ragged));
+    }
+
+    @Test
+    void itShelvesShallowerOverAPocket() {
+        Set<Long> cells = PoolRules.fill(plate(6, false));
+        // Solid 4 down everywhere but over a pocket at (1, 0), with only 1 solid under it.
+        java.util.Map<Long, Integer> depths = PoolRules.depths(cells, cell -> PoolRules.x(cell) == 1 && PoolRules.z(cell) == 0 ? 1 : 4);
+        assertEquals(1, depths.get(PoolRules.pack(1, 0)));
+        // Its neighbours no more than one deeper, the middle 2 then, not 4.
+        assertEquals(2, depths.get(PoolRules.pack(0, 0)));
+        assertEquals(2, depths.get(PoolRules.pack(2, 0)));
+        // Far from it, the full 4 is kept where the plate allows.
+        assertEquals(3, depths.get(PoolRules.pack(-2, 0)));
+        for (long cell : cells) {
+            for (int[] s : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                Integer n = depths.get(PoolRules.pack(PoolRules.x(cell) + s[0], PoolRules.z(cell) + s[1]));
+                if (n != null) {
+                    assertTrue(depths.get(cell) <= n + 1);
+                }
+            }
         }
     }
 }

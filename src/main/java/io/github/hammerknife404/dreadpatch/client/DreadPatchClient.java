@@ -48,19 +48,23 @@ public final class DreadPatchClient {
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post event) -> RegaliaWingsLayer.tickFrost(net.minecraft.client.Minecraft.getInstance()));
         modBus.addListener(EntityRenderersEvent.AddLayers.class, SaddleLayer::onAddLayers);
         modBus.addListener(EntityRenderersEvent.AddLayers.class, ThrallArmorLayer::onAddLayers);
+        modBus.addListener(EntityRenderersEvent.AddLayers.class, DreadSwingArms::onAddLayers);
         NeoForge.EVENT_BUS.addListener(DreadPatchClient::onTooltip);
         NeoForge.EVENT_BUS.addListener(RenderLivingEvent.Pre.class, SaddleLayer::onRenderLiving);
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.ClientTickEvent.Post.class, DreadRecolors::dragonArmor);
         WhiteoutClient.register(NeoForge.EVENT_BUS);
         StaffTooltip.register(NeoForge.EVENT_BUS);
+        RegaliaTooltip.register(NeoForge.EVENT_BUS);
         // The server config in the mods list's Config button (0.50.0): NeoForge's own screen; every value is read
         // where it's used, so a change applies at once.
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, DreadPatchClientConfig.SPEC);
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         DreadlandsClient.register(NeoForge.EVENT_BUS);
         DreadlandsAmbience.register(NeoForge.EVENT_BUS);
         DreadlandsMusicClient.register(NeoForge.EVENT_BUS);
         BossMusicClient.register(NeoForge.EVENT_BUS);
         DreadKnightCrouch.register(NeoForge.EVENT_BUS);
+        ScuttlerWallPose.register(NeoForge.EVENT_BUS);
         DefeatStormClient.register(NeoForge.EVENT_BUS);
         DreadWeatherAlert.register(modBus, NeoForge.EVENT_BUS);
         RisenDreadClient.register(NeoForge.EVENT_BUS);
@@ -162,9 +166,12 @@ public final class DreadPatchClient {
     }
 
     private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(io.github.hammerknife404.dreadpatch.registry.DreadCampfire.BLOCK_ENTITY.get(), DreadCampfireRenderer::new);
         event.registerEntityRenderer(ModRegistries.DREAD_QUEEN.get(), DreadQueenRenderer::new);
         // Drawn entirely by its trail particles.
         event.registerEntityRenderer(ModRegistries.WITHERING_RIME_BOLT.get(), NoopRenderer::new);
+        // Ice and Fire's own skull, as it draws its lich's.
+        event.registerEntityRenderer(ModRegistries.LICH_SKULL.get(), com.iafenvoy.iceandfire.render.entity.DreadLichSkullEntityRenderer::new);
         event.registerEntityRenderer(ModRegistries.SCUTTLER_WEB.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
         event.registerEntityRenderer(ModRegistries.RIMEFIRE_CROWN.get(), RimefireCrownRenderer::new);
         event.registerEntityRenderer(ModRegistries.SOVEREIGNS_ECLIPSE.get(), context -> new RimefireCrownRenderer(context, RimefireCrownRenderer.ECLIPSE));

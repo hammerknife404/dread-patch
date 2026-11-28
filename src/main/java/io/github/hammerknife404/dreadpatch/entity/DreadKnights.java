@@ -8,6 +8,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
 import com.iafenvoy.iceandfire.entity.DreadKnightEntity;
 import io.github.hammerknife404.dreadpatch.DreadPatch;
@@ -61,8 +63,12 @@ public final class DreadKnights {
 
     public static void register(IEventBus gameBus) {
         gameBus.addListener(DreadKnights::onJoin);
+        gameBus.addListener(DreadKnights::onHorseJoin);
+        gameBus.addListener(DreadKnights::onHorseTick);
         gameBus.addListener(DreadKnights::onSize);
         gameBus.addListener(DreadKnights::onTick);
+        gameBus.addListener(DreadKnights::onIncoming);
+        gameBus.addListener(DreadKnights::onKnockBack);
         if (ModList.get().isLoaded("better_mob_combat_reimagined")) {
             gameBus.addListener(DreadKnights::onEquipment);
             gameBus.addListener(DreadKnights::onDrops);
@@ -83,7 +89,14 @@ public final class DreadKnights {
         modifier(knight, Attributes.SCALE, "knight_scale", KnightRules.SCALE_BONUS, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         modifier(knight, Attributes.MOVEMENT_SPEED, "knight_speed", KnightRules.SPEED_BONUS, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         modifier(knight, Attributes.STEP_HEIGHT, "knight_step", KnightRules.STEP_BONUS, AttributeModifier.Operation.ADD_VALUE);
+        modifier(knight, Attributes.KNOCKBACK_RESISTANCE, "knight_heft", KnightRules.KNOCKBACK_RESISTANCE, AttributeModifier.Operation.ADD_VALUE);
         knight.refreshDimensions();
+        if (!event.getLevel().isClientSide) {
+            knight.goalSelector.removeAllGoals(goal -> goal instanceof com.iafenvoy.iceandfire.entity.ai.DreadAIRideHorseGoal);
+            if (knight.goalSelector.getAvailableGoals().stream().noneMatch(wrapped -> wrapped.getGoal() instanceof RideDreadHorseGoal)) {
+                knight.goalSelector.addGoal(0, new RideDreadHorseGoal(knight));
+            }
+        }
         if (!event.getLevel().isClientSide && ModList.get().isLoaded("better_mob_combat_reimagined")) {
             reach(knight.getMainHandItem());
         }
@@ -140,11 +153,136 @@ public final class DreadKnights {
         }
     }
 
+    /** Knights a harmless hit struck this tick (0.98.15), so its knockback that follows is dropped. */
+    private static final java.util.Map<DreadKnightEntity, Long> UNHARMED = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    private static void onIncoming(LivingIncomingDamageEvent event) {
+        if (event.getEntity() instanceof DreadKnightEntity knight && !knight.level().isClientSide) {
+            if (KnightRules.shoved(event.getAmount())) {
+                UNHARMED.remove(knight);
+            } else {
+                UNHARMED.put(knight, knight.level().getGameTime());
+            }
+        }
+    }
+
+    /** A snowball or an egg moves a knight not at all; the rest a fifth as far, by its resistance (0.98.15). */
+    private static void onKnockBack(LivingKnockBackEvent event) {
+        if (event.getEntity() instanceof DreadKnightEntity knight) {
+            Long struck = UNHARMED.remove(knight);
+            if (struck != null && struck == knight.level().getGameTime()) {
+                event.setCanceled(true);
+            }
+        }
+    }
+
     private static void onSize(EntityEvent.Size event) {
-        if (event.getEntity() instanceof DreadKnightEntity && event.getPose() == Pose.CROUCHING) {
-            EntityDimensions standing = event.getNewSize();
-            float height = KnightRules.crouchedHeight(standing.height());
-            event.setNewSize(EntityDimensions.scalable(standing.width(), height).withEyeHeight(height * KnightRules.CROUCH_EYES));
+        if (!(event.getEntity() instanceof DreadKnightEntity knight)) {
+            return;
+        }
+        EntityDimensions size = event.getNewSize();
+        if (event.getPose() == Pose.CROUCHING) {
+            float height = KnightRules.crouchedHeight(size.height());
+            size = EntityDimensions.scalable(size.width(), height).withEyeHeight(height * KnightRules.CROUCH_EYES);
+        }
+        // In the saddle, not standing on the horse's back (0.98.17): a zombie's riding offset, grown with it. The size
+        // given here is already scaled, so the offset is too.
+        float scale = knight.getScale();
+        event.setNewSize(size.withAttachments(net.minecraft.world.entity.EntityAttachments.builder()
+                .attach(net.minecraft.world.entity.EntityAttachment.VEHICLE, 0.0F, -KnightRules.RIDING_OFFSET * scale, 0.0F)));
+    }
+
+    /**
+     * Dread horses grown as knights are (0.98.17), and knights riding only them: Ice and Fire's goal mounts any horse
+     * not ridden within 16 (a player's too, taming it), and a knight's grown and seated in a horse's saddle sinks into
+     * any but a Dread Horse's.
+     */
+    private static void onHorseJoin(EntityJoinLevelEvent event) {
+        if (event.getEntity() instanceof com.iafenvoy.iceandfire.entity.DreadHorseEntity horse) {
+            AttributeInstance scale = horse.getAttribute(Attributes.SCALE);
+            if (scale != null) {
+                scale.addOrUpdateTransientModifier(new AttributeModifier(DreadPatch.id("horse_scale"), KnightRules.HORSE_SCALE_BONUS,
+                        AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+                horse.refreshDimensions();
+            }
+        }
+    }
+
+    /** A Dread Horse ridden by a knight a quarter quicker (0.98.22), looked at once a second. */
+    private static void onHorseTick(EntityTickEvent.Post event) {
+        if (!(event.getEntity() instanceof com.iafenvoy.iceandfire.entity.DreadHorseEntity horse) || horse.level().isClientSide || horse.tickCount % 20 != 0) {
+            return;
+        }
+        AttributeInstance speed = horse.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed == null) {
+            return;
+        }
+        ResourceLocation id = DreadPatch.id("ridden_horse_speed");
+        if (horse.getFirstPassenger() instanceof DreadKnightEntity) {
+            speed.addOrUpdateTransientModifier(new AttributeModifier(id, KnightRules.RIDDEN_HORSE_SPEED_BONUS, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        } else {
+            speed.removeModifier(id);
+        }
+    }
+
+    /** Ice and Fire's {@code DreadAIRideHorseGoal}, but for Dread Horses alone. */
+    static final class RideDreadHorseGoal extends net.minecraft.world.entity.ai.goal.Goal {
+        private final DreadKnightEntity knight;
+        private com.iafenvoy.iceandfire.entity.DreadHorseEntity horse;
+        private java.util.List<com.iafenvoy.iceandfire.entity.DreadHorseEntity> near = java.util.List.of();
+        private int scanIn;
+
+        RideDreadHorseGoal(DreadKnightEntity knight) {
+            this.knight = knight;
+            this.setFlags(java.util.EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (this.knight.isPassenger()) {
+                this.near = java.util.List.of();
+                return false;
+            }
+            // Every other try, on its own count: goals are tried every other tick, on a parity of the server's clock and
+            // the mob's id, so Ice and Fire's world clock (% 4) never lined up for half the knights, which never looked.
+            if (--this.scanIn <= 0) {
+                this.scanIn = 2;
+                this.near = this.knight.level().getEntitiesOfClass(com.iafenvoy.iceandfire.entity.DreadHorseEntity.class,
+                        this.knight.getBoundingBox().inflate(16.0, 7.0, 16.0), horse -> !horse.isVehicle() && horse.isAlive());
+            }
+            if (this.near.isEmpty()) {
+                return false;
+            }
+            this.horse = this.near.getFirst();
+            return true;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return !this.knight.isPassenger() && this.horse != null && this.horse.isAlive() && !this.horse.isVehicle();
+        }
+
+        @Override
+        public void start() {
+            this.horse.getNavigation().stop();
+        }
+
+        @Override
+        public void stop() {
+            this.horse = null;
+            this.knight.getNavigation().stop();
+        }
+
+        @Override
+        public void tick() {
+            this.knight.getLookControl().setLookAt(this.horse, 30.0F, 30.0F);
+            this.knight.getNavigation().moveTo(this.horse, 1.2);
+            // Ice and Fire's 2 blocks, grown with the two of them.
+            if (this.knight.distanceToSqr(this.horse) < 9.0) {
+                this.horse.setTamed(true);
+                this.knight.getNavigation().stop();
+                this.knight.startRiding(this.horse);
+            }
         }
     }
 
@@ -166,6 +304,7 @@ public final class DreadKnights {
         if (!(event.getEntity() instanceof DreadKnightEntity knight) || knight.level().isClientSide || !knight.isAlive()) {
             return;
         }
+        aimFromSaddle(knight);
         Pose pose = knight.getPose();
         if (pose != Pose.STANDING && pose != Pose.CROUCHING) {
             return;
@@ -175,6 +314,29 @@ public final class DreadKnights {
             knight.setPose(Pose.CROUCHING);
         } else if (!low && pose == Pose.CROUCHING) {
             knight.setPose(Pose.STANDING);
+        }
+    }
+
+    /**
+     * A mounted knight facing what it fights (0.98.20): a mob riding a mob is handed its mount's look control, so it's
+     * the horse that turns its head, and the knight's own pitch stayed where it was (30 degrees, measured), while Better
+     * Mob Combat swings along the rider's own facing. Anything small at the horse's side was under the swing.
+     */
+    static void aimFromSaddle(Mob rider) {
+        net.minecraft.world.entity.LivingEntity target = rider.getTarget();
+        if (!rider.isPassenger() || target == null || !target.isAlive() || rider.distanceToSqr(target) > 12.0 * 12.0) {
+            return;
+        }
+        {
+            Vec3 from = rider.getEyePosition();
+            Vec3 to = target.position().add(0.0, target.getBbHeight() * 0.5, 0.0);
+            double dx = to.x - from.x, dy = to.y - from.y, dz = to.z - from.z;
+            double flat = Math.sqrt(dx * dx + dz * dz);
+            float yaw = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0);
+            float pitch = (float) -Math.toDegrees(Math.atan2(dy, flat));
+            rider.setYRot(yaw);
+            rider.setYHeadRot(yaw);
+            rider.setXRot(net.minecraft.util.Mth.clamp(pitch, -90.0F, 90.0F));
         }
     }
 

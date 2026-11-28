@@ -26,6 +26,8 @@ The "one in" values are chances: 0 turns that thing off.
 | `patrols` | `3` | One in this chance, per player every 2 minutes, of a Dread patrol (a dread knight leading 2-4 more). |
 | `undead_spawns` | `16` | One in this chance, per player every 10 seconds, of 1-2 of vanilla's undead (strays, zombies, skeletons, zombie villagers) rising 24-48 blocks off in the Dreadlands, day or night. 0 for never. |
 | `undead_cap` | `4` | No more of them rise while this many of vanilla's undead are within 64 blocks of the player. |
+| `ice_spider_spawns` | `20` | One in this chance, per player within 96 blocks of a Dreadlands village every 10 seconds, of 1-2 of Iron's ice spiders rising 24-48 blocks off. 0 for never. |
+| `ice_spider_cap` | `2` | No more of them rise while this many ice spiders are within 64 blocks of the player. |
 | `village_liches` | `3` | One abandoned village in this many has a Dread Lich at its heart, from when the village is made (villages already made keep what they had). 0 for none. |
 | `phantoms` | `8` | One in this chance, every 30 s, of dread phantoms coming down on a player under the open sky. |
 | `phantoms_near_spires` | `3` | The same within 96 blocks of a spire. |
@@ -94,8 +96,9 @@ The Dread breaking wooden doors, as zombies do.
 
 | Option | Default | What it does |
 |---|---|---|
-| `dread_break_doors` | `true` | Whether Ice and Fire's walking Dread (thralls, ghouls, knights, beasts, scuttlers; not liches) break wooden doors in their way, as zombies do, where mob griefing is on. Off: they never do, and don't path through doors. |
+| `dread_break_doors` | `true` | Whether the walking Dread (thralls, ghouls, knights, beasts, scuttlers, liches, the queen) break wooden doors in their way, as zombies do, where mob griefing is on. Off: they never do, and don't path through doors. |
 | `dread_break_doors_from` | `HARD` | The least difficulty they break doors at: `HARD` as zombies, `NORMAL` or `EASY` for more. |
+| `dread_break_iron_doors` | `true` | Whether Dread Knights (only they) also break iron doors (more slowly), on Hard only, where mob griefing is on. Apart from `dread_break_doors`: either can be on without the other. |
 
 ## `[compat]`
 
@@ -104,3 +107,14 @@ Other mods.
 | Option | Default | What it does |
 |---|---|---|
 | `infection_mods` | `["spore", "flesh_that_hates"]` | Mods (by mod id) whose effects the Dread, the Rimefrost dragons, the queen and the risen never take: infection and body-conversion mods, so they're never infected or converted. |
+
+## Client settings: `[regalia]`
+
+How the Dread Queen's regalia looks, on you, on her and in hand. Each player's own, in `config/dreadpatch-client.toml` or the same **Config** screen; changes show at once.
+
+| Option | Default | What it does |
+|---|---|---|
+| `classic_regalia_armor` | `true` | The regalia's armour in its classic look: her own outfit in Ice and Fire's texture, bust and all, as she wears it. Off: the redrawn dark steel and cyan regalia. |
+| `classic_regalia_sword` | `true` | Her sword as Ice and Fire draws it. Off: the redrawn glowing blade. |
+| `classic_regalia_staff` | `true` | Her staff as Ice and Fire draws it. Off: the redrawn glowing staff. |
+| `regalia_wings` | `DRAGON` | The winged bodice's wings: `DRAGON`, its ice-bone dragon wings; `ELYTRA`, a vanilla elytra's. |

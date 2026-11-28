@@ -108,6 +108,8 @@ public final class ModRegistries {
 
     /** The Dreadlands' spires (0.46.0): a structure of ours, one piece drawn from its shape. */
     public static final DeferredHolder<StructureType<?>, StructureType<SpireStructure>> SPIRE = STRUCTURE_TYPES.register("spire", () -> () -> SpireStructure.CODEC);
+    /** A structure placed only near another set's (0.98.12: Ice and Fire's graveyards near the villages). */
+    public static final DeferredHolder<StructureType<?>, StructureType<io.github.hammerknife404.dreadpatch.world.NearStructure>> NEAR_STRUCTURE = STRUCTURE_TYPES.register("near_structure", () -> () -> io.github.hammerknife404.dreadpatch.world.NearStructure.CODEC);
     /** The Dreadlands' abandoned villages (0.53.0): vanilla's snowy zombie village, turned Dread. */
     public static final DeferredHolder<StructureType<?>, StructureType<DreadVillageStructure>> DREAD_VILLAGE = STRUCTURE_TYPES.register("dread_village",
             () -> () -> DreadVillageStructure.CODEC);
@@ -137,6 +139,13 @@ public final class ModRegistries {
                     .sized(0.5F, 0.5F)
                     .clientTrackingRange(8)
                     .build(DreadPatch.id("withering_rime_bolt").toString()));
+
+    /** Lich Skull's skulls (0.98.5): Ice and Fire's lich skull's size. */
+    public static final DeferredHolder<EntityType<?>, EntityType<io.github.hammerknife404.dreadpatch.entity.LichSkull>> LICH_SKULL = ENTITY_TYPES.register("lich_skull",
+            () -> EntityType.Builder.<io.github.hammerknife404.dreadpatch.entity.LichSkull>of(io.github.hammerknife404.dreadpatch.entity.LichSkull::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F)
+                    .clientTrackingRange(8)
+                    .build(DreadPatch.id("lich_skull").toString()));
 
     /** As wide as its ring, so its spikes aren't culled while the centre is off screen. */
     public static final DeferredHolder<EntityType<?>, EntityType<RimefireCrown>> RIMEFIRE_CROWN = ENTITY_TYPES.register("rimefire_crown",
@@ -409,6 +418,9 @@ public final class ModRegistries {
     public static final DeferredHolder<AbstractSpell, RimefireBlastSpell> RIMEFIRE_BLAST_SPELL = SPELLS.register("rimefire_blast", RimefireBlastSpell::new);
     public static final DeferredHolder<AbstractSpell, io.github.hammerknife404.dreadpatch.spell.SublimateSpell> SUBLIMATE_SPELL = SPELLS.register("sublimate", io.github.hammerknife404.dreadpatch.spell.SublimateSpell::new);
     public static final DeferredHolder<AbstractSpell, io.github.hammerknife404.dreadpatch.spell.SummonDreadFishSpell> SUMMON_DREAD_FISH_SPELL = SPELLS.register("summon_dread_fish", io.github.hammerknife404.dreadpatch.spell.SummonDreadFishSpell::new);
+
+    public static final DeferredHolder<AbstractSpell, io.github.hammerknife404.dreadpatch.spell.LichSkullSpell> LICH_SKULL_SPELL = SPELLS.register("lich_skull", io.github.hammerknife404.dreadpatch.spell.LichSkullSpell::new);
+    public static final DeferredHolder<AbstractSpell, io.github.hammerknife404.dreadpatch.spell.SummonDreadBeastSpell> SUMMON_DREAD_BEAST_SPELL = SPELLS.register("summon_dread_beast", io.github.hammerknife404.dreadpatch.spell.SummonDreadBeastSpell::new);
 
     private ModRegistries() {
     }

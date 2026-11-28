@@ -60,7 +60,10 @@ public final class DreadlandsStorms {
 
     /** Rimefrost on every living thing under the open sky, but the Dread. */
     private static void chill(ServerLevel level) {
-        for (Entity entity : level.getAllEntities()) {
+        // A copy, as the whiteout's (0.98.23): nothing here should add an entity, but a listener on an effect might.
+        java.util.List<Entity> all = new java.util.ArrayList<>();
+        level.getAllEntities().forEach(all::add);
+        for (Entity entity : all) {
             if (entity instanceof LivingEntity living && living.isAlive() && !(living instanceof IDreadMob) && !living.isSpectator() && exposed(level, living)) {
                 int level0 = level.isThundering() ? io.github.hammerknife404.dreadpatch.effect.RimefrostEffect.HEAVY : 0;
                 // Her full regalia eases it a step (0.58.0, the owner): thunder as plain snow, plain snow not at all.

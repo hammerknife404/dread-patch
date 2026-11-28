@@ -7,6 +7,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class KnightAndWebRulesTest {
     @Test
+    void aKnightStandsItsGround() {
+        // A snowball's 0.4 shove a fifth as far, and not at all when it does no harm.
+        assertTrue(KnightRules.KNOCKBACK_RESISTANCE >= 0.75 && KnightRules.KNOCKBACK_RESISTANCE < 1.0);
+        assertTrue(!KnightRules.shoved(0.0F));
+        assertTrue(KnightRules.shoved(0.5F));
+    }
+
+    @Test
     void aKnightCrouchesIntoTwoBlocks() {
         assertEquals(1.8F, KnightRules.crouchedHeight(2.7F));
         assertEquals(1.5F, KnightRules.crouchedHeight(1.5F));

@@ -63,6 +63,8 @@ public final class DreadPatch {
         DreadForge.register(modBus);
         io.github.hammerknife404.dreadpatch.registry.DreadPotions.register(modBus);
         io.github.hammerknife404.dreadpatch.registry.Hoard.register(modBus);
+        io.github.hammerknife404.dreadpatch.registry.DreadTomes.register(modBus);
+        io.github.hammerknife404.dreadpatch.registry.DreadCampfire.register(modBus);
         io.github.hammerknife404.dreadpatch.registry.DreadDragonArmor.register(modBus);
         io.github.hammerknife404.dreadpatch.registry.Dreadwood.register(modBus);
         io.github.hammerknife404.dreadpatch.world.DreadTerrain.register(modBus);
@@ -78,6 +80,7 @@ public final class DreadPatch {
         SyndrigossaEvents.register(NeoForge.EVENT_BUS);
         ScuttlerBolts.register(NeoForge.EVENT_BUS);
         ScuttlerClimbing.register(NeoForge.EVENT_BUS);
+        io.github.hammerknife404.dreadpatch.entity.ScuttlerJockeys.register(NeoForge.EVENT_BUS);
         io.github.hammerknife404.dreadpatch.entity.ScuttlerWebs.register(NeoForge.EVENT_BUS);
         io.github.hammerknife404.dreadpatch.entity.DreadKnights.register(NeoForge.EVENT_BUS);
         WhiteoutDominion.register(NeoForge.EVENT_BUS);
@@ -161,6 +164,7 @@ public final class DreadPatch {
             event.accept(ModRegistries.DREAD_FISH_SPAWN_EGG.get());
         } else if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
             event.accept(ModRegistries.DREAD_LANTERN_ITEM.get());
+            event.accept(io.github.hammerknife404.dreadpatch.registry.DreadCampfire.ITEM.get());
             DreadForge.forgeItems().forEach(item -> event.accept(item.get()));
         } else if (event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
             event.accept(DreadForge.SCALE_BLOCK_ITEM.get());
@@ -183,6 +187,7 @@ public final class DreadPatch {
             event.accept(DreadGear.DREAD_DRAGONSTEEL_AXE.get());
             event.accept(DreadGear.DREAD_DRAGONSTEEL_SHOVEL.get());
             event.accept(DreadGear.DREAD_DRAGONSTEEL_HOE.get());
+            io.github.hammerknife404.dreadpatch.registry.DreadTomes.items().forEach(item -> event.accept(item.get()));
             event.accept(ModRegistries.MUSIC_DISC_ENTOMBED_IN_RIMEFROST.get());
             event.accept(ModRegistries.MUSIC_DISC_BENEATH_THE_PERMAFROST.get());
         }

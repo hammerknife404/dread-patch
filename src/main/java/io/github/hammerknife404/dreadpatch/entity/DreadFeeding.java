@@ -53,6 +53,23 @@ public final class DreadFeeding {
 
     public static void register(IEventBus gameBus) {
         gameBus.addListener(DreadFeeding::onJoin);
+        gameBus.addListener(DreadFeeding::onRiddenTick);
+    }
+
+    /**
+     * A ridden scuttler eats what it walks over (0.98.20, the owner: "The scuttlers should eat food they walk over when
+     * ridden still"): its rider steers it, and a ridden mob's own moving goals stand aside (vanilla's control flags), so
+     * it can't go after food; but what lies under or beside it, it takes a bite of in passing, at its usual pace, in a
+     * fight too.
+     */
+    private static void onRiddenTick(net.neoforged.neoforge.event.tick.EntityTickEvent.Post event) {
+        if (!(event.getEntity() instanceof DreadScuttlerEntity scuttler) || scuttler.level().isClientSide || !scuttler.isVehicle()
+                || !scuttler.isAlive() || scuttler.tickCount % DreadFishRules.EAT_TICKS != 0) {
+            return;
+        }
+        scuttler.level().getEntitiesOfClass(ItemEntity.class, scuttler.getBoundingBox().inflate(0.5, 0.25, 0.5),
+                        item -> item.isAlive() && !item.hasPickUpDelay() && eats(item.getItem()))
+                .stream().findFirst().ifPresent(item -> eat(scuttler, item));
     }
 
     /** Goals aren't saved: a Dread Beast's or a scuttler's is added each time it joins a level. */

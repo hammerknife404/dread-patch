@@ -56,8 +56,15 @@ public final class RegaliaWingsModel extends Model {
     public void setupAnim(LivingEntity entity, float limbSwing, float limbSwingAmount, float time) {
         this.root.getAllParts().forEach(ModelPart::resetPose);
         State state = this.states.computeIfAbsent(entity, e -> new State(time));
-        float step = Mth.clamp((time - state.time) * EASE, 0.0F, 1.0F);
-        state.time = time;
+        // Its clock only goes forward (0.98.10, the owner: in the inventory the wings looked doubled and lagged; not in F5):
+        // the inventory draws its wearer at a partial tick of 1 while the world behind draws it at the real one, so each
+        // frame the clock ran back and forth, the flap's phase jittering between two poses and the easing never settling.
+        // A drawing behind the clock now takes the state as it is.
+        boolean ahead = time > state.time;
+        float step = ahead ? Mth.clamp((time - state.time) * EASE, 0.0F, 1.0F) : 0.0F;
+        if (ahead) {
+            state.time = time;
+        }
         boolean beating = entity instanceof Player player && player.getAbilities().flying;
         boolean gliding = entity.isFallFlying();
         boolean falling = !gliding && !beating && !entity.onGround() && entity.getDeltaMovement().y < -0.35;
@@ -68,15 +75,21 @@ public final class RegaliaWingsModel extends Model {
         state.walk += ((walking ? 1.0F : 0.0F) - state.walk) * step;
         state.sprint += ((walking && entity.isSprinting() ? 1.0F : 0.0F) - state.sprint) * step;
         // Banking: how fast the wearer's body turns, as a roll, eased.
-        float turn = Mth.wrapDegrees(entity.yBodyRot - state.lastYaw);
-        state.lastYaw = entity.yBodyRot;
+        float turn = ahead ? Mth.wrapDegrees(entity.yBodyRot - state.lastYaw) : 0.0F;
+        if (ahead) {
+            state.lastYaw = entity.yBodyRot;
+        }
         state.bank += (Mth.clamp(turn * 0.05F, -0.45F, 0.45F) * state.glide - state.bank) * step;
 
         float breathe = Mth.sin(time * 0.1F);
         // Each state: the root's x, y, z turns and the hand's fold (a y turn).
         // Idle (0.82.2, the owner: "fold/collapse in more, like a dragons wings when sitting"): the arm bones tucked down
         // the back, the wrists up at the shoulders, the hands folded down behind, the membranes draped; breathing.
-        float[] idle = {0.1F + 0.03F * breathe, 1.1F, 0.1F + 0.02F * breathe, -2.0F + 0.05F * breathe};
+        // 0.98.7 (the owner: "Allow the regalia wings a small amount of idle animation when the player is not gliding"):
+        // the breathing deeper, and now and then (about every 9 s, for about a second) a resettle, a small shrug and refold.
+        float settle = idleSettle(time);
+        float[] idle = {0.1F + 0.06F * breathe + 0.06F * settle, 1.1F - 0.12F * settle, 0.1F + 0.05F * breathe + 0.1F * settle,
+                -2.0F + 0.1F * breathe + 0.35F * settle};
         float bob = Mth.sin(limbSwing * 0.6662F) * Math.min(1.0F, limbSwingAmount);
         // Walking: half folded, bobbing with the steps; sprinting, flaring open.
         float[] walk = {0.15F + 0.06F * bob, 1.0F - 0.4F * state.sprint, 0.0F + 0.2F * state.sprint, -1.7F + 0.9F * state.sprint};
@@ -99,8 +112,10 @@ public final class RegaliaWingsModel extends Model {
         // when gliding and the player is cresting up and slowing down").
         float open = Math.max(climb, slow);
         float flap = 0.75F * Math.max(slow, 0.7F * climb) * state.glide;
-        state.flapPhase += (time - state.flapTime) * (0.3F + 0.25F * flap);
-        state.flapTime = time;
+        if (time > state.flapTime) {
+            state.flapPhase += (time - state.flapTime) * (0.3F + 0.25F * flap);
+            state.flapTime = time;
+        }
         float beatGlide = flap * Mth.sin(state.flapPhase);
         // The stroke (0.82.4, the owner: "less up and down to the grownd but to the players body", asked: both): it sweeps
         // the wings back toward the wearer's back and out again (a y turn on the body), a little lift with it; all of it
@@ -134,6 +149,12 @@ public final class RegaliaWingsModel extends Model {
             this.arms[i].zRot += 0.25F * lift * m;
             this.hands[i].zRot -= 0.25F * lift * m;
         }
+    }
+
+    /** The idle resettle's strength at {@code time} (ticks): 0 most of the time, rising to 1 for about a second every 9 or so. */
+    static float idleSettle(float time) {
+        float wave = Mth.sin(time * 0.035F);
+        return wave <= 0.0F ? 0.0F : (float) Math.pow(wave, 12.0);
     }
 
     @Override

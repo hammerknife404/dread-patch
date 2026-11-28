@@ -32,7 +32,9 @@
   "spawn_costs": {},
   "carvers": {},
   "features": [
-    [],
+    [
+      "dreadpatch:floor_cover"
+    ],
     [
       "dreadpatch:deep_water"
     ],
@@ -51,7 +53,8 @@
     [],
     [],
     [
-      "minecraft:freeze_top_layer"
+      "minecraft:freeze_top_layer",
+      "dreadpatch:hole_pool"
     ]
   ]
 }
