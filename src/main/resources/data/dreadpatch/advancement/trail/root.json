@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "id": "iceandfire:dread_shard"
+    },
+    "title": {
+      "translate": "advancements.dreadpatch.trail.root.title"
+    },
+    "description": {
+      "translate": "advancements.dreadpatch.trail.root.description"
+    },
+    "background": "minecraft:textures/block/snow.png",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "shard": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "iceandfire:dread_shard"
+          }
+        ]
+      }
+    }
+  }
+}

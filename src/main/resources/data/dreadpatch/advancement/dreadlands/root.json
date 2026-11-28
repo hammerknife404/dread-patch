@@ -1,4 +1,5 @@
 {
+  "parent": "dreadpatch:trail/key",
   "display": {
     "icon": {
       "id": "iceandfire:dread_key"
@@ -9,7 +10,6 @@
     "description": {
       "translate": "advancements.dreadpatch.dreadlands.root.description"
     },
-    "background": "minecraft:textures/block/snow.png",
     "show_toast": true,
     "announce_to_chat": true
   },

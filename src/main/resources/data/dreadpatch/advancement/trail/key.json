@@ -1,0 +1,28 @@
+{
+  "parent": "dreadpatch:trail/root",
+  "display": {
+    "icon": {
+      "id": "iceandfire:dread_key"
+    },
+    "title": {
+      "translate": "advancements.dreadpatch.trail.key.title"
+    },
+    "description": {
+      "translate": "advancements.dreadpatch.trail.key.description"
+    },
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "key": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "iceandfire:dread_key"
+          }
+        ]
+      }
+    }
+  }
+}
