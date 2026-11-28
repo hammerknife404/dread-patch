@@ -17,8 +17,7 @@ class ThrallArmsTest {
         }
         assertEquals(ThrallArms.Weapon.values().length, seen.size(), "each of them: " + seen);
         assertEquals(200, seen.get(ThrallArms.Weapon.NONE), 2, "one empty-handed thrall in five stays so: one in twenty of all");
-        assertEquals(320, seen.get(ThrallArms.Weapon.BOW), 2);
-        assertEquals(160, seen.get(ThrallArms.Weapon.CROSSBOW), 2);
+        assertEquals(480, seen.get(ThrallArms.Weapon.CROSSBOW), 2, "the bow's share too, since 0.98.32");
         assertEquals(ThrallArms.Weapon.DREAD_SWORD, ThrallArms.weapon(0.9999));
     }
 

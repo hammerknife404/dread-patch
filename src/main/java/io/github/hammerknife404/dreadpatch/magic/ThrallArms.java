@@ -2,7 +2,7 @@ package io.github.hammerknife404.dreadpatch.magic;
 
 /**
  * Game-free: a dread thrall's weapon (0.84.4, the owner: "make sure dread thralls can spawn with a bow or cross bow, and
- * never without a weapon"). Ice and Fire arms three thralls in four with a sword (mostly its dread sword) and leaves the
+ * never without a weapon"; crossbows only since 0.98.32). Ice and Fire arms three thralls in four with a sword (mostly its dread sword) and leaves the
  * rest empty-handed; an empty-handed one is given one of these ({@link #weapon}), and one holding a bow or crossbow
  * shoots (with {@link #DRAW_TICKS} or {@link #CHARGE_TICKS} to ready it) from up to {@link #RANGE} blocks.
  * <p>Now and then (0.85.0, the owner: "Add low chance to spawn unarmed; use Ghoul attacks at 50% damage with independent
@@ -12,10 +12,15 @@ package io.github.hammerknife404.dreadpatch.magic;
  * as all the Dread's, heals it: {@code effect/RimeSiphon}).
  */
 public final class ThrallArms {
-    public enum Weapon { NONE, BOW, CROSSBOW, DREAD_SWORD }
+    public enum Weapon { NONE, CROSSBOW, DREAD_SWORD }
 
-    /** Weights for an empty-handed thrall's none, bow, crossbow, dread sword (until 0.85.0 never none: 40, 20, 40). */
-    static final int[] WEIGHTS = {20, 32, 16, 32};
+    /**
+     * Weights for an empty-handed thrall's none, crossbow, dread sword (until 0.85.0 never none: bow 40, crossbow 20, sword
+     * 40; until 0.98.32 none 20, bow 32, crossbow 16, sword 32). No bows since 0.98.32 (the owner: "remove dread thralls from
+     * carrying bows, to avoid them carrying a bone visually, instead they only carry crossbows"): the bow's share is the
+     * crossbow's.
+     */
+    static final int[] WEIGHTS = {20, 48, 32};
     /** Ice and Fire's ghoul's attack damage, and its thrall's: a claw is half the ghoul's. */
     public static final double GHOUL_DAMAGE = 5.0;
     public static final double THRALL_DAMAGE = 2.0;
