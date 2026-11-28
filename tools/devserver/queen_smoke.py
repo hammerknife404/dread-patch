@@ -1328,9 +1328,10 @@ def main():
         armed.append(m.group(1) if m else None)
     # One in five stays unarmed (0.85.0); the rest get one of these.
     record("a dread thrall that joins empty-handed is given a weapon, or (now and then) stays unarmed",
-           all(a in (None, "minecraft:bow", "minecraft:crossbow", "iceandfire:dread_sword") for a in armed) and any(armed),
+           all(a in (None, "minecraft:crossbow", "iceandfire:dread_sword") for a in armed) and any(armed),
            f"main hands: {armed}")
     rcon.run("kill @e[tag=smoke_thrall]")
+    # No bows since 0.98.32 (the owner: "instead they only carry crossbows"): one given a bow holds a crossbow, and shoots.
     for weapon in ("bow", "crossbow"):
         rcon.run("kill @e[type=arrow]")
         rcon.run('summon minecraft:cow 67.5 200 47.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_thrall_prey"]}')
@@ -1343,10 +1344,10 @@ def main():
             if "Test passed" in rcon.run("execute if entity @e[type=arrow]") or health("@e[tag=smoke_thrall_prey,limit=1]") < 10.0:
                 shot = True
                 break
-        record(f"a dread thrall with a {weapon} shoots at its prey", shot, "no arrow and no hurt cow within 10 s")
+        record(f"a dread thrall given a {weapon} shoots at its prey", shot, "no arrow and no hurt cow within 10 s")
         # 0.95.0: a punched cow passed the check above while Ice and Fire swapped every thrall's bow for a bone.
         hand = rcon.run("data get entity @e[tag=smoke_thrall,limit=1] HandItems[0].id")
-        record(f"and it still holds its {weapon} (0.95.0)", f"minecraft:{weapon}" in hand, hand.strip())
+        record(f"and it holds a crossbow (0.95.0, 0.98.32)", "minecraft:crossbow" in hand, hand.strip())
         rcon.run("kill @e[tag=smoke_thrall]")
         rcon.run("kill @e[tag=smoke_thrall_prey]")
         rcon.run("kill @e[type=arrow]")
