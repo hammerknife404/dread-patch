@@ -3413,6 +3413,32 @@ def main():
     record("a dread knight crouches under a 2-block ceiling", crouched, "its box reaches past 220.9, or isn't there")
     rcon.run("kill 0000004b-0000-004b-0000-004b00000001")
     rcon.run("kill 0000004b-0000-004b-0000-004b00000002")
+    # - dread horses grown with the knights, a knight sitting in one's saddle (0.98.17: a zombie's seat, 0.9 over its
+    #   horse's feet, grown 1.5 times), and a knight with its AI riding a Dread Horse, never a living horse nearer it;
+    rcon.run('summon iceandfire:dread_horse 110.5 219 8.5 {UUID:[I;75,75,75,20],NoAI:1b,PersistenceRequired:1b,Silent:1b,'
+             'Passengers:[{id:"iceandfire:dread_knight",UUID:[I;75,75,75,21],NoAI:1b,PersistenceRequired:1b,Silent:1b}]}')
+    time.sleep(1.0)
+    check("a dread horse is half again as large (0.98.17)", "attribute 0000004b-0000-004b-0000-004b00000014 minecraft:generic.scale get", "is 1.5")
+    horse_y = re.findall(r"([-0-9.]+)d", rcon.run("data get entity 0000004b-0000-004b-0000-004b00000014 Pos"))
+    rider_y = re.findall(r"([-0-9.]+)d", rcon.run("data get entity 0000004b-0000-004b-0000-004b00000015 Pos"))
+    seat = float(rider_y[1]) - float(horse_y[1]) if horse_y and rider_y else None
+    record("a dread knight sits in a dread horse's saddle (0.98.17)", seat is not None and abs(seat - 1.35) < 0.05, f"its feet {seat} over the horse's")
+    rcon.run("kill 0000004b-0000-004b-0000-004b00000015")
+    rcon.run("kill 0000004b-0000-004b-0000-004b00000014")
+    rcon.run('summon minecraft:horse 117.5 219 8.5 {UUID:[I;75,75,75,22],NoAI:1b,PersistenceRequired:1b,Silent:1b}')
+    rcon.run('summon iceandfire:dread_horse 124.5 219 8.5 {UUID:[I;75,75,75,23],NoAI:1b,PersistenceRequired:1b,Silent:1b}')
+    rcon.run('summon iceandfire:dread_knight 119.5 219 8.5 {UUID:[I;75,75,75,24],PersistenceRequired:1b,Silent:1b}')
+    mounted = False
+    for _ in range(40):
+        time.sleep(0.5)
+        if "Passengers" in rcon.run("data get entity 0000004b-0000-004b-0000-004b00000017"):
+            mounted = True
+            break
+    living = "Passengers" in rcon.run("data get entity 0000004b-0000-004b-0000-004b00000016")
+    record("a dread knight rides a Dread Horse, not a living horse (0.98.17)", mounted and not living,
+           f"the Dread Horse ridden {mounted}, the living one {living}")
+    for n in (22, 23, 24):
+        rcon.run(f"kill 0000004b-0000-004b-0000-004b{n:08x}")
     # - with its AI, from an open room it walks crouched down a 2-high, 1-wide tunnel 11 long to a zombie
     #   (NoAI, resistance) at its end, within 30 s (by hand, 10 s).
     rcon.run("fill 100 219 -6 125 224 4 minecraft:stone")

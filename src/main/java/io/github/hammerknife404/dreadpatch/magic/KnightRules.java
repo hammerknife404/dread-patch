@@ -26,6 +26,18 @@ public final class KnightRules {
      */
     public static final double KNOCKBACK_RESISTANCE = 0.8;
 
+    /**
+     * Where a knight sits on what it rides (0.98.17, the owner: "double check dread knights sitting above dread
+     * horses"): a zombie's riding offset, its feet this far under the seat before its scale. Ice and Fire gave it none,
+     * so it stood on the horse's back, its hips a block over the saddle.
+     */
+    public static final float RIDING_OFFSET = -0.7F;
+    /**
+     * Dread horses, which only knights ride, grown as the knights are (0.98.17, the owner: "Now that dread knights are
+     * larger, should dread horses be scaled up too? Im thinking yes to share the scale").
+     */
+    public static final double HORSE_SCALE_BONUS = SCALE_BONUS;
+
     /** Whether a hit of {@code damage} moves a knight at all: only one that hurts it. */
     public static boolean shoved(float damage) {
         return damage > 0.0F;

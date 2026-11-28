@@ -63,6 +63,7 @@ public final class DreadKnights {
 
     public static void register(IEventBus gameBus) {
         gameBus.addListener(DreadKnights::onJoin);
+        gameBus.addListener(DreadKnights::onHorseJoin);
         gameBus.addListener(DreadKnights::onSize);
         gameBus.addListener(DreadKnights::onTick);
         gameBus.addListener(DreadKnights::onIncoming);
@@ -89,6 +90,12 @@ public final class DreadKnights {
         modifier(knight, Attributes.STEP_HEIGHT, "knight_step", KnightRules.STEP_BONUS, AttributeModifier.Operation.ADD_VALUE);
         modifier(knight, Attributes.KNOCKBACK_RESISTANCE, "knight_heft", KnightRules.KNOCKBACK_RESISTANCE, AttributeModifier.Operation.ADD_VALUE);
         knight.refreshDimensions();
+        if (!event.getLevel().isClientSide) {
+            knight.goalSelector.removeAllGoals(goal -> goal instanceof com.iafenvoy.iceandfire.entity.ai.DreadAIRideHorseGoal);
+            if (knight.goalSelector.getAvailableGoals().stream().noneMatch(wrapped -> wrapped.getGoal() instanceof RideDreadHorseGoal)) {
+                knight.goalSelector.addGoal(0, new RideDreadHorseGoal(knight));
+            }
+        }
         if (!event.getLevel().isClientSide && ModList.get().isLoaded("better_mob_combat_reimagined")) {
             reach(knight.getMainHandItem());
         }
@@ -169,10 +176,95 @@ public final class DreadKnights {
     }
 
     private static void onSize(EntityEvent.Size event) {
-        if (event.getEntity() instanceof DreadKnightEntity && event.getPose() == Pose.CROUCHING) {
-            EntityDimensions standing = event.getNewSize();
-            float height = KnightRules.crouchedHeight(standing.height());
-            event.setNewSize(EntityDimensions.scalable(standing.width(), height).withEyeHeight(height * KnightRules.CROUCH_EYES));
+        if (!(event.getEntity() instanceof DreadKnightEntity knight)) {
+            return;
+        }
+        EntityDimensions size = event.getNewSize();
+        if (event.getPose() == Pose.CROUCHING) {
+            float height = KnightRules.crouchedHeight(size.height());
+            size = EntityDimensions.scalable(size.width(), height).withEyeHeight(height * KnightRules.CROUCH_EYES);
+        }
+        // In the saddle, not standing on the horse's back (0.98.17): a zombie's riding offset, grown with it. The size
+        // given here is already scaled, so the offset is too.
+        float scale = knight.getScale();
+        event.setNewSize(size.withAttachments(net.minecraft.world.entity.EntityAttachments.builder()
+                .attach(net.minecraft.world.entity.EntityAttachment.VEHICLE, 0.0F, -KnightRules.RIDING_OFFSET * scale, 0.0F)));
+    }
+
+    /**
+     * Dread horses grown as knights are (0.98.17), and knights riding only them: Ice and Fire's goal mounts any horse
+     * not ridden within 16 (a player's too, taming it), and a knight's grown and seated in a horse's saddle sinks into
+     * any but a Dread Horse's.
+     */
+    private static void onHorseJoin(EntityJoinLevelEvent event) {
+        if (event.getEntity() instanceof com.iafenvoy.iceandfire.entity.DreadHorseEntity horse) {
+            AttributeInstance scale = horse.getAttribute(Attributes.SCALE);
+            if (scale != null) {
+                scale.addOrUpdateTransientModifier(new AttributeModifier(DreadPatch.id("horse_scale"), KnightRules.HORSE_SCALE_BONUS,
+                        AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+                horse.refreshDimensions();
+            }
+        }
+    }
+
+    /** Ice and Fire's {@code DreadAIRideHorseGoal}, but for Dread Horses alone. */
+    static final class RideDreadHorseGoal extends net.minecraft.world.entity.ai.goal.Goal {
+        private final DreadKnightEntity knight;
+        private com.iafenvoy.iceandfire.entity.DreadHorseEntity horse;
+        private java.util.List<com.iafenvoy.iceandfire.entity.DreadHorseEntity> near = java.util.List.of();
+        private int scanIn;
+
+        RideDreadHorseGoal(DreadKnightEntity knight) {
+            this.knight = knight;
+            this.setFlags(java.util.EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (this.knight.isPassenger()) {
+                this.near = java.util.List.of();
+                return false;
+            }
+            // Every other try, on its own count: goals are tried every other tick, on a parity of the server's clock and
+            // the mob's id, so Ice and Fire's world clock (% 4) never lined up for half the knights, which never looked.
+            if (--this.scanIn <= 0) {
+                this.scanIn = 2;
+                this.near = this.knight.level().getEntitiesOfClass(com.iafenvoy.iceandfire.entity.DreadHorseEntity.class,
+                        this.knight.getBoundingBox().inflate(16.0, 7.0, 16.0), horse -> !horse.isVehicle() && horse.isAlive());
+            }
+            if (this.near.isEmpty()) {
+                return false;
+            }
+            this.horse = this.near.getFirst();
+            return true;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return !this.knight.isPassenger() && this.horse != null && this.horse.isAlive() && !this.horse.isVehicle();
+        }
+
+        @Override
+        public void start() {
+            this.horse.getNavigation().stop();
+        }
+
+        @Override
+        public void stop() {
+            this.horse = null;
+            this.knight.getNavigation().stop();
+        }
+
+        @Override
+        public void tick() {
+            this.knight.getLookControl().setLookAt(this.horse, 30.0F, 30.0F);
+            this.knight.getNavigation().moveTo(this.horse, 1.2);
+            // Ice and Fire's 2 blocks, grown with the two of them.
+            if (this.knight.distanceToSqr(this.horse) < 9.0) {
+                this.horse.setTamed(true);
+                this.knight.getNavigation().stop();
+                this.knight.startRiding(this.horse);
+            }
         }
     }
 
