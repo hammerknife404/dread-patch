@@ -211,7 +211,7 @@ public final class Escalation {
                     DreadPatrols.raiseLoose(level, at, count, random);
                 }
             }
-            if (patrol && !DreadPatrols.patrolNear(level, player.position(), DreadlandsSpawns.PATROL_SPACING)) {
+            if (patrol && !DreadPatrols.patrolNear(level, player.position(), io.github.hammerknife404.dreadpatch.magic.DreadlandsSpawning.PATROL_SPACING)) {
                 Vec3 at = DreadlandsSpawns.ground(level, player, DreadlandsSpawning.PATROL_MIN_DISTANCE, DreadlandsSpawning.PATROL_MAX_DISTANCE, random, ground);
                 if (at != null) {
                     BlockPos toward = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,

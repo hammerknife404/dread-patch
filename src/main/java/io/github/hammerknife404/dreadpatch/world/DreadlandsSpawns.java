@@ -36,7 +36,6 @@ import java.util.function.Predicate;
  */
 public final class DreadlandsSpawns {
     /** No patrol rises while another's leader is this near the player. */
-    static final double PATROL_SPACING = 128.0;
 
     private DreadlandsSpawns() {
     }
@@ -78,8 +77,9 @@ public final class DreadlandsSpawns {
             if (dread && DreadlandsSpawning.comesUp(DreadPatchConfig.iceSpiderOneIn(), roll) && Dreadlands.nearVillage(level, player.blockPosition())) {
                 raiseIceSpiders(level, player, roll, random);
             }
-            if (patrols && DreadlandsSpawning.comesUp(DreadPatchConfig.patrolOneIn(), roll)
-                    && !DreadPatrols.patrolNear(level, player.position(), PATROL_SPACING)) {
+            boolean nearSpire = patrols && Dreadlands.nearSpire(level, player.blockPosition());
+            if (patrols && DreadlandsSpawning.comesUp(DreadPatchConfig.patrolOneIn(nearSpire), roll)
+                    && !DreadPatrols.patrolNear(level, player.position(), DreadlandsSpawning.patrolSpacing(nearSpire))) {
                 Vec3 at = ground(level, player, DreadlandsSpawning.PATROL_MIN_DISTANCE, DreadlandsSpawning.PATROL_MAX_DISTANCE, random);
                 if (at != null) {
                     // Its first leg passes by the player's ground.

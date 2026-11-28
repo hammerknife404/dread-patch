@@ -216,6 +216,7 @@
   "dreadpatch.configuration.dread_spawns_storm": "Dread rising, heavy snowstorm (one in)",
   "dreadpatch.configuration.dread_cap": "Most Dread near a player",
   "dreadpatch.configuration.patrols": "Dread patrols (one in)",
+  "dreadpatch.configuration.patrols_near_spires": "Dread patrols near spires (one in)",
   "dreadpatch.configuration.dread_light_freeze_minutes": "Minutes a dread light takes to freeze water to blue ice",
   "dreadpatch.configuration.undead_spawns": "Stray undead rising (one in)",
   "dreadpatch.configuration.undead_cap": "Most stray undead near a player",

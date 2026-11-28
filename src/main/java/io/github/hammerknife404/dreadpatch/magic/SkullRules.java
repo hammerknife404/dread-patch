@@ -42,6 +42,15 @@ public final class SkullRules {
         return targets <= 0 ? -1 : skull % targets;
     }
 
+    /**
+     * The level a Dread Lich casts it at (0.98.24, the owner: "Dread lich also gets this spell baked into the dread lich
+     * staff. Makes sure the dread lich can use its own spell"): its staff's, or its world's difficulty's (Easy 1, Normal
+     * 2, Hard 3), whichever is more.
+     */
+    public static int lichLevel(int staffLevel, int difficulty) {
+        return skulls(Math.max(staffLevel, difficulty));
+    }
+
     /** Skull {@code skull} of {@code count}'s turn from straight ahead (degrees), the volley fanned evenly. */
     public static float fan(int skull, int count) {
         return count <= 1 ? 0.0F : -FAN + 2.0F * FAN * skull / (count - 1);
