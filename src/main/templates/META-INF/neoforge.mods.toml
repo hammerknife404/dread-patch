@@ -9,6 +9,9 @@ version="${mod_version}"
 displayName="${mod_name}"
 authors="${mod_authors}"
 description='''${mod_description}'''
+displayURL="https://github.com/hammerknife404/dread-patch"
+logoFile="dreadpatch_logo.png"
+credits='''The Dread Queen's model geometry is Ice and Fire's unused ModelDreadQueen (Alexthe666 and contributors, LGPL-3.0); her textures, name, sword and staff come from Ice and Fire CE at runtime. The music is hammerknife404's own.'''
 
 [[dependencies.${mod_id}]]
     modId="neoforge"

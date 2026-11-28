@@ -1011,6 +1011,11 @@ def main():
             meta = path.with_name(path.name + ".mcmeta")
             meta.write_text(json.dumps({"animation": {"frametime": frame_time}}, indent=2) + "\n")
             print("wrote", meta.relative_to(ROOT.parents[5]))
+    # The mods list's logo (neoforge.mods.toml's logoFile, at the jar's root): her crown's icon, 8 times over, sharp.
+    logo = rimefire_crown().resize((128, 128), Image.NEAREST)
+    logo_path = ROOT.parents[2] / "dreadpatch_logo.png"
+    logo.save(logo_path)
+    print("wrote", logo_path.relative_to(ROOT.parents[5]))
 
 
 if __name__ == "__main__":
