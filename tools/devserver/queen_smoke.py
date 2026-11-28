@@ -3487,6 +3487,14 @@ def main():
             struck = True
             break
     record("a mounted dread knight strikes a rabbit at its horse's side (0.98.20)", struck, "the rabbit unhurt after 12 s")
+    # - no fall hurts a scuttler (0.98.20): dropped 20 blocks.
+    rcon.run('summon iceandfire:dread_scuttler 120.5 240 8.5 {UUID:[I;75,75,75,35],PersistenceRequired:1b,Silent:1b,Scale:1.0f}')
+    time.sleep(3.0)
+    fell = re.search(r"([0-9.]+)f", rcon.run("data get entity 0000004b-0000-004b-0000-004b00000023 Health"))
+    whole = re.search(r"is ([0-9.]+)", rcon.run("attribute 0000004b-0000-004b-0000-004b00000023 minecraft:generic.max_health get"))
+    record("a scuttler takes no fall damage (0.98.20)", bool(fell and whole) and float(fell.group(1)) >= float(whole.group(1)),
+           f"health {fell.group(1) if fell else None} of {whole.group(1) if whole else None} after a 20-block drop")
+    rcon.run("kill 0000004b-0000-004b-0000-004b00000023")
     for n in (33, 32, 34):
         rcon.run(f"kill 0000004b-0000-004b-0000-004b{n:08x}")
     # - with its AI, from an open room it walks crouched down a 2-high, 1-wide tunnel 11 long to a zombie
