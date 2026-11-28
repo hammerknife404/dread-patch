@@ -97,6 +97,7 @@ public class DreadQueen extends DreadQueenEntity {
     private int crownCooldown = 100;
     private int barrowStepCooldown;
     private int stormCooldown = FIRST_STORM;
+    private int sublimateCooldown = io.github.hammerknife404.dreadpatch.magic.SublimateRules.QUEEN_LOOK_EVERY;
     @Nullable
     private WhiteoutDominion storm;
     private final DreadCourt court = new DreadCourt(this);
@@ -289,6 +290,9 @@ public class DreadQueen extends DreadQueenEntity {
         if (this.raiseCooldown > 0) {
             this.raiseCooldown--;
         }
+        if (this.sublimateCooldown > 0) {
+            this.sublimateCooldown--;
+        }
         LivingEntity target = this.getTarget();
         if (target != null && !target.isAlive()) {
             target = null;
@@ -315,6 +319,10 @@ public class DreadQueen extends DreadQueenEntity {
             this.raiseStorm();
             this.stormCooldown = WhiteoutStorm.QUEEN_COOLDOWN;
             return;
+        }
+        if (this.sublimateCooldown == 0) {
+            this.sublimateCooldown = this.sublimate(target) ? io.github.hammerknife404.dreadpatch.magic.SublimateRules.QUEEN_COOLDOWN
+                    : io.github.hammerknife404.dreadpatch.magic.SublimateRules.QUEEN_LOOK_EVERY;
         }
         if (this.crownCooldown == 0 && distance <= CROWN_RANGE && this.hasLineOfSight(target)) {
             this.raiseCrown(target);
@@ -355,6 +363,52 @@ public class DreadQueen extends DreadQueenEntity {
         this.level().addFreshEntity(this.storm);
         this.swing(InteractionHand.OFF_HAND);
         this.playSound(SoundEvents.EVOKER_PREPARE_SUMMON, 1.5F, 0.5F);
+    }
+
+    /**
+     * Sublimate at level 5 (0.98.31, the owner: "only used if 2 or more mobs are in range. It can be used on melee attackers
+     * too"): turned to where its cone takes the most of her foes, if that's two or more, and cast. Her foes: her target,
+     * whatever's after her or last hurt her (up close too), and players she may harm; never her own. Whether she cast.
+     */
+    private boolean sublimate(LivingEntity target) {
+        if (!(this.level() instanceof net.minecraft.server.level.ServerLevel server)) {
+            return false;
+        }
+        int level = io.github.hammerknife404.dreadpatch.magic.SublimateRules.QUEEN_LEVEL;
+        double range = io.github.hammerknife404.dreadpatch.magic.SublimateRules.range(level);
+        Vec3 eye = this.getEyePosition();
+        java.util.List<LivingEntity> foes = this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(range + 1.0),
+                e -> e != this && e.isAlive() && !e.isSpectator() && RimefireCrown.canHarm(this, e) && this.foe(e, target) && this.hasLineOfSight(e));
+        if (foes.size() < io.github.hammerknife404.dreadpatch.magic.SublimateRules.QUEEN_MIN_FOES) {
+            return false;
+        }
+        double[][] offsets = new double[foes.size()][];
+        for (int i = 0; i < foes.size(); i++) {
+            Vec3 at = foes.get(i).getBoundingBox().getCenter().subtract(eye);
+            offsets[i] = new double[]{at.x, at.y, at.z, foes.get(i).getBbWidth() * 0.5};
+        }
+        int[] aim = io.github.hammerknife404.dreadpatch.magic.SublimateRules.bestAim(offsets, range);
+        if (aim[0] < 0 || aim[1] < io.github.hammerknife404.dreadpatch.magic.SublimateRules.QUEEN_MIN_FOES) {
+            return false;
+        }
+        Vec3 to = foes.get(aim[0]).getBoundingBox().getCenter().subtract(eye);
+        float yaw = (float) (net.minecraft.util.Mth.atan2(to.z, to.x) * (180.0 / Math.PI)) - 90.0F;
+        float pitch = (float) -(net.minecraft.util.Mth.atan2(to.y, Math.sqrt(to.x * to.x + to.z * to.z)) * (180.0 / Math.PI));
+        this.setYRot(yaw);
+        this.setYHeadRot(yaw);
+        this.setYBodyRot(yaw);
+        this.setXRot(pitch);
+        io.github.hammerknife404.dreadpatch.spell.SublimateSpell spell = ModRegistries.SUBLIMATE_SPELL.get();
+        spell.blast(server, this, level, spell.getDamage(level, this));
+        this.swing(InteractionHand.OFF_HAND);
+        this.playSound(SoundEvents.PLAYER_HURT_FREEZE, 1.0F, 0.6F);
+        return true;
+    }
+
+    /** One she'd turn Sublimate on: her target, what's after her or hurt her, a player. */
+    private boolean foe(LivingEntity e, @Nullable LivingEntity target) {
+        return e == target || e == this.getLastHurtByMob() || e instanceof net.minecraft.world.entity.player.Player
+                || e instanceof net.minecraft.world.entity.Mob mob && mob.getTarget() == this;
     }
 
     /** Rimefire Crown round her target, then a bolt to shatter it ({@link #CROWN_FOLLOW_UP}). */

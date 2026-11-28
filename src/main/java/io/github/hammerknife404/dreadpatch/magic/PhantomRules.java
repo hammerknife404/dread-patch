@@ -15,6 +15,23 @@ package io.github.hammerknife404.dreadpatch.magic;
 public final class PhantomRules {
     /** Every sound of theirs at 45% (0.64.0, the owner: "Lower all dread phantom sounds by 55% globally"). */
     public static final float VOLUME = 0.45F;
+    /**
+     * The usual quieting of vanilla's phantoms, done on ours (0.98.31, the owner: "Make the more common sound adjustments
+     * to the dread phantoms that usually get applied to vanilla phantoms. Like volume stepping, closer range to hear, less
+     * frequency"): its swoop at {@link #SWOOP_VOLUME} (vanilla's 10, which Minecraft hears 16 blocks a point of volume
+     * past 1: 160 blocks, 72 at our 45%; at 1, 16), its idle sounds every {@link #AMBIENT_INTERVAL} ticks or so (a mob's
+     * 80), and a flock quieter each ({@link #crowdVolume}).
+     */
+    public static final float SWOOP_VOLUME = 1.0F;
+    public static final int AMBIENT_INTERVAL = 240;
+    /** How far round one counts its flock, and the least a crowd brings each down to. */
+    public static final double CROWD_RANGE = 16.0;
+    public static final float CROWD_FLOOR = 0.35F;
+
+    /** Each one's share of its volume with {@code count} of them (itself among them) within {@link #CROWD_RANGE}: 1 alone, then 1/sqrt(n). */
+    public static float crowdVolume(int count) {
+        return count <= 1 ? 1.0F : Math.max(CROWD_FLOOR, (float) (1.0 / Math.sqrt(count)));
+    }
 
     public static final float RIMEFROST_CHANCE = 0.35F;
     public static final float WITHERING_CHANCE = 0.15F;
