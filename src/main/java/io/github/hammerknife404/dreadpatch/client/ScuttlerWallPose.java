@@ -48,6 +48,24 @@ public final class ScuttlerWallPose {
     public static void register(IEventBus gameBus) {
         gameBus.addListener(EventPriority.LOWEST, ScuttlerWallPose::onPre);
         gameBus.addListener(ScuttlerWallPose::onPost);
+        gameBus.addListener(ScuttlerWallPose::onTick);
+    }
+
+    /**
+     * Its legs going as it climbs (0.98.22, the owner: "their legs do not move when doing so"): a mob's walk animation
+     * runs off how far it moves across, so climbing straight up it stood still. Climbing, how far it rose or fell this
+     * tick is worked in too, as vanilla works in a step: a second update after vanilla's, for the difference.
+     */
+    private static void onTick(net.neoforged.neoforge.event.tick.EntityTickEvent.Post event) {
+        if (!(event.getEntity() instanceof DreadScuttlerEntity scuttler) || !scuttler.level().isClientSide || !scuttler.onClimbable() || scuttler.onGround()) {
+            return;
+        }
+        double dx = scuttler.getX() - scuttler.xo, dy = scuttler.getY() - scuttler.yo, dz = scuttler.getZ() - scuttler.zo;
+        float across = (float) Math.sqrt(dx * dx + dz * dz);
+        float all = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (all > across + 1.0E-3F) {
+            scuttler.walkAnimation.update(Math.min(all * 4.0F, 1.0F), 0.4F);
+        }
     }
 
     /** Its turn, brought up to this tick. */

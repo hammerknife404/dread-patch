@@ -3423,7 +3423,12 @@ def main():
     rider_y = re.findall(r"([-0-9.]+)d", rcon.run("data get entity 0000004b-0000-004b-0000-004b00000015 Pos"))
     seat = float(rider_y[1]) - float(horse_y[1]) if horse_y and rider_y else None
     record("a dread knight sits in a dread horse's saddle (0.98.17)", seat is not None and abs(seat - 1.125) < 0.05, f"its feet {seat} over the horse's")
+    # A knight's horse a quarter quicker while it carries one (0.98.22; looked at once a second), its own pace after.
+    time.sleep(1.2)
+    check("a dread horse ridden by a knight is a quarter quicker (0.98.22)", "attribute 0000004b-0000-004b-0000-004b00000014 minecraft:generic.movement_speed get", "is 0.375")
     rcon.run("kill 0000004b-0000-004b-0000-004b00000015")
+    time.sleep(1.2)
+    check("and its own pace once it's not", "attribute 0000004b-0000-004b-0000-004b00000014 minecraft:generic.movement_speed get", "is 0.3")
     rcon.run("kill 0000004b-0000-004b-0000-004b00000014")
     rcon.run('summon minecraft:horse 117.5 219 8.5 {UUID:[I;75,75,75,22],NoAI:1b,PersistenceRequired:1b,Silent:1b}')
     rcon.run('summon iceandfire:dread_horse 124.5 219 8.5 {UUID:[I;75,75,75,23],NoAI:1b,PersistenceRequired:1b,Silent:1b}')

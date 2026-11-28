@@ -38,6 +38,12 @@ public final class KnightRules {
      * larger, should dread horses be scaled up too? Im thinking yes to share the scale").
      */
     public static final double HORSE_SCALE_BONUS = SCALE_BONUS;
+    /**
+     * A Dread Horse's speed while a knight rides it (0.98.22, the owner: "dread knight horses should be ridden faster"):
+     * a mob's pace goes about with the square of its speed, and a horse's 0.3 was barely over a knight's 0.28 afoot
+     * (1.14 times its pace); a quarter more makes it about 1.8 times.
+     */
+    public static final double RIDDEN_HORSE_SPEED_BONUS = 0.25;
 
     /** Whether a hit of {@code damage} moves a knight at all: only one that hurts it. */
     public static boolean shoved(float damage) {

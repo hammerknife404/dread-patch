@@ -64,6 +64,7 @@ public final class DreadKnights {
     public static void register(IEventBus gameBus) {
         gameBus.addListener(DreadKnights::onJoin);
         gameBus.addListener(DreadKnights::onHorseJoin);
+        gameBus.addListener(DreadKnights::onHorseTick);
         gameBus.addListener(DreadKnights::onSize);
         gameBus.addListener(DreadKnights::onTick);
         gameBus.addListener(DreadKnights::onIncoming);
@@ -204,6 +205,23 @@ public final class DreadKnights {
                         AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
                 horse.refreshDimensions();
             }
+        }
+    }
+
+    /** A Dread Horse ridden by a knight a quarter quicker (0.98.22), looked at once a second. */
+    private static void onHorseTick(EntityTickEvent.Post event) {
+        if (!(event.getEntity() instanceof com.iafenvoy.iceandfire.entity.DreadHorseEntity horse) || horse.level().isClientSide || horse.tickCount % 20 != 0) {
+            return;
+        }
+        AttributeInstance speed = horse.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed == null) {
+            return;
+        }
+        ResourceLocation id = DreadPatch.id("ridden_horse_speed");
+        if (horse.getFirstPassenger() instanceof DreadKnightEntity) {
+            speed.addOrUpdateTransientModifier(new AttributeModifier(id, KnightRules.RIDDEN_HORSE_SPEED_BONUS, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        } else {
+            speed.removeModifier(id);
         }
     }
 
