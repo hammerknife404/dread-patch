@@ -21,7 +21,46 @@ public final class SublimateRules {
     public static final int BASE_WHITEOUT_TICKS = 20;
     public static final int WHITEOUT_TICKS_PER_LEVEL = 5;
 
+    /**
+     * The Dread Queen's own (0.98.31, the owner: "The Dread Queen should also have Sublimate at level 5 and is only used
+     * if 2 or more mobs are in range. It can be used on melee attackers too"): at {@link #QUEEN_LEVEL}, only where its
+     * cone takes {@link #QUEEN_MIN_FOES} or more ({@link #bestAim}), every {@link #QUEEN_COOLDOWN} at most (the spell's
+     * 8 s), looked for once a second.
+     */
+    public static final int QUEEN_LEVEL = 5;
+    public static final int QUEEN_MIN_FOES = 2;
+    public static final int QUEEN_COOLDOWN = 160;
+    public static final int QUEEN_LOOK_EVERY = 20;
+
     private SublimateRules() {
+    }
+
+    /**
+     * Which of the foes at {@code offsets} (each {x, y, z, half-width} from the cone's tip) to aim the cone at: the one
+     * whose line takes the most of them into the cone (at {@code range}). Its index and how many, or {-1, 0} if none.
+     */
+    public static int[] bestAim(double[][] offsets, double range) {
+        int best = -1;
+        int most = 0;
+        for (int i = 0; i < offsets.length; i++) {
+            double[] at = offsets[i];
+            double length = Math.sqrt(at[0] * at[0] + at[1] * at[1] + at[2] * at[2]);
+            if (length < 1.0E-6) {
+                continue;
+            }
+            double lx = at[0] / length, ly = at[1] / length, lz = at[2] / length;
+            int count = 0;
+            for (double[] other : offsets) {
+                if (inCone(other[0], other[1], other[2], lx, ly, lz, range, other[3])) {
+                    count++;
+                }
+            }
+            if (count > most) {
+                most = count;
+                best = i;
+            }
+        }
+        return new int[]{best, most};
     }
 
     public static double range(int level) {

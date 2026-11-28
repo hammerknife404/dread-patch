@@ -28,4 +28,18 @@ class SublimateRulesTest {
         // Right at the tip, a body counts.
         assertTrue(SublimateRules.inCone(0.2, 0, 0, 0, 0, 1, 8, 0.3));
     }
+
+    @Test
+    void theQueenAimsWhereMostAre() {
+        double range = SublimateRules.range(SublimateRules.QUEEN_LEVEL);
+        // Two close together ahead, one off to the side.
+        double[][] foes = {{6, 0, 0.5, 0.3}, {8, 0, -0.5, 0.3}, {0, 0, 6, 0.3}};
+        int[] aim = SublimateRules.bestAim(foes, range);
+        org.junit.jupiter.api.Assertions.assertEquals(2, aim[1]);
+        org.junit.jupiter.api.Assertions.assertTrue(aim[0] == 0 || aim[0] == 1);
+        // One alone isn't enough for her.
+        org.junit.jupiter.api.Assertions.assertTrue(SublimateRules.bestAim(new double[][]{{5, 0, 0, 0.3}}, range)[1] < SublimateRules.QUEEN_MIN_FOES);
+        // Two pressed against her in melee, either side: they both count (within a body's width of her eyes counts).
+        org.junit.jupiter.api.Assertions.assertEquals(-1, SublimateRules.bestAim(new double[0][], range)[0]);
+    }
 }

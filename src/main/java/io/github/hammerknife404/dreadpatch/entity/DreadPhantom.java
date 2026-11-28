@@ -235,7 +235,19 @@ public class DreadPhantom extends Phantom implements IDreadMob {
     /** All its sounds, vanilla's and ours, at {@link PhantomRules#VOLUME} (0.64.0, the owner: "Lower all dread phantom sounds by 55% globally"). */
     @Override
     protected float getSoundVolume() {
-        return super.getSoundVolume() * PhantomRules.VOLUME;
+        return super.getSoundVolume() * PhantomRules.VOLUME * this.crowd();
+    }
+
+    /** Its share of the noise in a flock ({@link PhantomRules#crowdVolume}, 0.98.31): counted where the sound is made. */
+    private float crowd() {
+        int count = this.level().getEntitiesOfClass(DreadPhantom.class, this.getBoundingBox().inflate(PhantomRules.CROWD_RANGE), DreadPhantom::isAlive).size();
+        return PhantomRules.crowdVolume(Math.max(1, count));
+    }
+
+    /** Less often than a mob's (0.98.31). */
+    @Override
+    public int getAmbientSoundInterval() {
+        return PhantomRules.AMBIENT_INTERVAL;
     }
 
     /** A phantom's ambient, hurt and death sounds, with something ghostlier under each. */
@@ -371,8 +383,10 @@ public class DreadPhantom extends Phantom implements IDreadMob {
                 DreadPhantom.this.diving = true;
                 this.anchorAboveTarget();
                 this.nextDive = this.adjustedTickDelay(PhantomRules.swoopTicks(DreadPhantom.this.difficulty(), DreadPhantom.this.random.nextDouble()));
-                DreadPhantom.this.playSound(SoundEvents.PHANTOM_SWOOP, 10.0F * PhantomRules.VOLUME, 0.95F + DreadPhantom.this.random.nextFloat() * 0.1F);
-                DreadPhantom.this.playSound(ModRegistries.DREAD_PHANTOM_SWOOP.get(), 3.0F * PhantomRules.VOLUME, 0.95F + DreadPhantom.this.random.nextFloat() * 0.1F);
+                // Heard close by, not from far off (0.98.31): vanilla's 10 carried its swoop 160 blocks.
+                float swoop = PhantomRules.SWOOP_VOLUME * PhantomRules.VOLUME * DreadPhantom.this.crowd();
+                DreadPhantom.this.playSound(SoundEvents.PHANTOM_SWOOP, swoop, 0.95F + DreadPhantom.this.random.nextFloat() * 0.1F);
+                DreadPhantom.this.playSound(ModRegistries.DREAD_PHANTOM_SWOOP.get(), swoop, 0.95F + DreadPhantom.this.random.nextFloat() * 0.1F);
             }
         }
 

@@ -14,7 +14,8 @@ Part of the notes for agents working here: [CLAUDE.md](../../CLAUDE.md) has the 
 - **Goals:** `registerGoals` swaps Ice and Fire's `MeleeAttackGoal` for `KeepDistanceGoal`.
 - **Casting:** in `customServerAiStep` (so never while rising), on her target, in sight:
   - a crown every 15 s within 20 blocks, then her next bolt 1.25 s later to shatter it;
-  - a bolt every 4 s at 3–32 blocks.
+  - a bolt every 4 s at 3–32 blocks;
+  - **Sublimate at level 5** (0.98.31, the owner: "The Dread Queen should also have Sublimate at level 5 and is only used if 2 or more mobs are in range. It can be used on melee attackers too"; `sublimate`, `SublimateRules.bestAim`): looked for once a second, after her storm and before her crown, any distance, any direction: her foes (her target, what targets her or last hurt her, players; never her side, `RimefireCrown.canHarm`; in sight) within its 12; she turns to the one whose line takes the most of them into the cone and casts `SublimateSpell.blast` there, if two or more; then 8 s (the spell's). Probed: two iron golems coming at her both whited out (35 ticks left: its own) within 0.25 s, three of three; one alone never.
 - **Drops:** `getEquipmentDropChance` is 0 for her hands (her loot table drops the sword and staff). It also beats a saved `HandDropChances`.
 
 **Attributes** (in `DreadPatch`):

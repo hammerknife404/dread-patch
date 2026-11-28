@@ -6,13 +6,12 @@ package io.github.hammerknife404.dreadpatch.magic;
  * thermal mass and core temperatures"; "Food placed on a Dread Campfire sublimates into ash instead of cooking"). A
  * campfire's steps take {@link #STEP_TIMES} a torch's (the server's {@code flame_fade_*_seconds}, 30-45 s by default:
  * so 1.5-2.25 minutes each). On a lit Dread Campfire, food (anything that's food) holds {@link #SUBLIMATE_TICKS}, then is
- * gone to ash: {@link #ASH} of Ice and Fire's.
+ * gone in a puff of rime (to ash until 0.98.31).
  */
 public final class CampfireRules {
     public static final int STEP_TIMES = 3;
     public static final int SLOTS = 4;
     public static final int SUBLIMATE_TICKS = 100;
-    public static final int ASH = 1;
 
     private CampfireRules() {
     }
