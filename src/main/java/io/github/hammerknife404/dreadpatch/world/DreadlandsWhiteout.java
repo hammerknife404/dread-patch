@@ -1,5 +1,7 @@
 package io.github.hammerknife404.dreadpatch.world;
 
+import java.util.ArrayList;
+import java.util.List;
 import com.iafenvoy.iceandfire.entity.util.IDreadMob;
 import io.github.hammerknife404.dreadpatch.DreadPatchConfig;
 import io.github.hammerknife404.dreadpatch.entity.DreadQueen;
@@ -55,7 +57,11 @@ public final class DreadlandsWhiteout {
 
     /** Whiteout on everything under the open sky but the Dread, and, if {@code freeze}, its point of freezing damage. */
     private static void blind(ServerLevel level, boolean freeze) {
-        for (Entity entity : level.getAllEntities()) {
+        // A copy (0.98.23): the dead rise as new Dread here, and adding to the level's entities while walking them could
+        // send the walk round forever (the smoke test's 40 frozen pigs hung the server's tick until its watchdog).
+        List<Entity> all = new ArrayList<>();
+        level.getAllEntities().forEach(all::add);
+        for (Entity entity : all) {
             if (entity instanceof LivingEntity living && living.isAlive() && !(living instanceof IDreadMob) && !living.isSpectator()
                     && DreadlandsStorms.exposed(level, living)) {
                 living.addEffect(new MobEffectInstance(ModRegistries.WHITEOUT, WeatherRules.EFFECT_TICKS, 0, true, true));

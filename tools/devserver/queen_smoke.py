@@ -3456,6 +3456,9 @@ def main():
            f"its feet {seat} over the scuttler's")
     for n in (26, 25):
         rcon.run(f"kill 0000004b-0000-004b-0000-004b{n:08x}")
+    # In a walled pen (0.98.23): a thrall only mounts with nothing to fight, and once one went after something outside.
+    rcon.run("fill 113 219 5 127 222 12 minecraft:stone hollow")
+    rcon.run("fill 114 219 6 126 222 11 minecraft:air")
     rcon.run('summon iceandfire:dread_scuttler 116.5 219 8.5 {UUID:[I;75,75,75,27],PersistenceRequired:1b,Silent:1b,Scale:0.6f}')
     rcon.run('summon iceandfire:dread_scuttler 124.5 219 8.5 {UUID:[I;75,75,75,28],PersistenceRequired:1b,Silent:1b,Scale:1.4f}')
     rcon.run('summon iceandfire:dread_thrall 119.5 219 8.5 {UUID:[I;75,75,75,29],PersistenceRequired:1b,Silent:1b}')
@@ -3469,6 +3472,7 @@ def main():
     record("a dread thrall rides a large scuttler, not a small one (0.98.18)", big and not small, f"the large ridden {big}, the small {small}")
     for n in (29, 28, 27):
         rcon.run(f"kill 0000004b-0000-004b-0000-004b{n:08x}")
+    rcon.run("fill 113 219 5 127 222 12 minecraft:air")
     # - a ridden scuttler eats what it walks over (0.98.20); and a mounted knight strikes a rabbit at its horse's side,
     #   facing it itself (a rider is handed its mount's look control, so it never looked down at it).
     rcon.run('summon iceandfire:dread_scuttler 110.5 219 8.5 {UUID:[I;75,75,75,30],NoAI:1b,PersistenceRequired:1b,Silent:1b,Scale:1.3f,'
