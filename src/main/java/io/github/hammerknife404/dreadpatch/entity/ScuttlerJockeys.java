@@ -48,6 +48,11 @@ public final class ScuttlerJockeys {
 
     /** A dread jockey (0.98.19): on its first tick, a large one that came naturally carries a thrall one time in 20. */
     private static void onTick(net.neoforged.neoforge.event.tick.EntityTickEvent.Post event) {
+        // A rider facing what it fights (0.98.20, as a mounted knight: it's handed its mount's look control).
+        if (event.getEntity() instanceof Mob mob && rider(mob) && !mob.level().isClientSide) {
+            DreadKnights.aimFromSaddle(mob);
+            return;
+        }
         if (!(event.getEntity() instanceof DreadScuttlerEntity scuttler) || !(scuttler.level() instanceof ServerLevel level) || !FRESH.remove(scuttler)) {
             return;
         }

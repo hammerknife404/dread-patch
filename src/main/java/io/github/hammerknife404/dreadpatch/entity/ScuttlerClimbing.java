@@ -19,7 +19,7 @@ import java.lang.reflect.Field;
  * vanilla's spider does it: a {@link WallClimberNavigation} (it heads straight for a target it has no
  * ground path to, up whatever's in the way) in place of its ground navigation, set once as it joins a
  * level, and each tick it's pressed against a wall it rises at a spider's 0.2 blocks a tick (vanilla's
- * {@code LivingEntity.travel} does that for a climbing mob), taking no fall damage meanwhile.
+ * {@code LivingEntity.travel} does that for a climbing mob), taking no fall damage meanwhile; since 0.98.20 no fall hurts it at all.
  */
 public final class ScuttlerClimbing {
     /** How fast it climbs: a spider's (vanilla sets a climbing mob's rise to 0.2 a tick). */
@@ -32,6 +32,14 @@ public final class ScuttlerClimbing {
     public static void register(IEventBus gameBus) {
         gameBus.addListener(ScuttlerClimbing::onJoin);
         gameBus.addListener(ScuttlerClimbing::onTick);
+        gameBus.addListener(ScuttlerClimbing::onFall);
+    }
+
+    /** No fall hurts a scuttler, from a wall or a ledge (0.98.20, the owner: "scuttlers should take no fall damage"). */
+    private static void onFall(net.neoforged.neoforge.event.entity.living.LivingFallEvent event) {
+        if (event.getEntity() instanceof DreadScuttlerEntity) {
+            event.setDamageMultiplier(0.0F);
+        }
     }
 
     private static void onJoin(EntityJoinLevelEvent event) {

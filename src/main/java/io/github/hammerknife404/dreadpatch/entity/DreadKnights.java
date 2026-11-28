@@ -286,6 +286,7 @@ public final class DreadKnights {
         if (!(event.getEntity() instanceof DreadKnightEntity knight) || knight.level().isClientSide || !knight.isAlive()) {
             return;
         }
+        aimFromSaddle(knight);
         Pose pose = knight.getPose();
         if (pose != Pose.STANDING && pose != Pose.CROUCHING) {
             return;
@@ -295,6 +296,29 @@ public final class DreadKnights {
             knight.setPose(Pose.CROUCHING);
         } else if (!low && pose == Pose.CROUCHING) {
             knight.setPose(Pose.STANDING);
+        }
+    }
+
+    /**
+     * A mounted knight facing what it fights (0.98.20): a mob riding a mob is handed its mount's look control, so it's
+     * the horse that turns its head, and the knight's own pitch stayed where it was (30 degrees, measured), while Better
+     * Mob Combat swings along the rider's own facing. Anything small at the horse's side was under the swing.
+     */
+    static void aimFromSaddle(Mob rider) {
+        net.minecraft.world.entity.LivingEntity target = rider.getTarget();
+        if (!rider.isPassenger() || target == null || !target.isAlive() || rider.distanceToSqr(target) > 12.0 * 12.0) {
+            return;
+        }
+        {
+            Vec3 from = rider.getEyePosition();
+            Vec3 to = target.position().add(0.0, target.getBbHeight() * 0.5, 0.0);
+            double dx = to.x - from.x, dy = to.y - from.y, dz = to.z - from.z;
+            double flat = Math.sqrt(dx * dx + dz * dz);
+            float yaw = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0);
+            float pitch = (float) -Math.toDegrees(Math.atan2(dy, flat));
+            rider.setYRot(yaw);
+            rider.setYHeadRot(yaw);
+            rider.setXRot(net.minecraft.util.Mth.clamp(pitch, -90.0F, 90.0F));
         }
     }
 
