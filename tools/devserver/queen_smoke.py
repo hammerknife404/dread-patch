@@ -3439,6 +3439,31 @@ def main():
            f"the Dread Horse ridden {mounted}, the living one {living}")
     for n in (22, 23, 24):
         rcon.run(f"kill 0000004b-0000-004b-0000-004b{n:08x}")
+    # - thralls and liches riding large scuttlers like skeleton jockeys (0.98.18): seated a skeleton's 0.7 under a size-1.3
+    #   scuttler's back (1.69), and with their AI a thrall mounting a large one, never a small one nearer it.
+    rcon.run('summon iceandfire:dread_scuttler 110.5 219 8.5 {UUID:[I;75,75,75,25],NoAI:1b,PersistenceRequired:1b,Silent:1b,Scale:1.3f,'
+             'Passengers:[{id:"iceandfire:dread_lich",UUID:[I;75,75,75,26],NoAI:1b,PersistenceRequired:1b,Silent:1b}]}')
+    time.sleep(1.0)
+    under = re.findall(r"([-0-9.]+)d", rcon.run("data get entity 0000004b-0000-004b-0000-004b00000019 Pos"))
+    over = re.findall(r"([-0-9.]+)d", rcon.run("data get entity 0000004b-0000-004b-0000-004b0000001a Pos"))
+    seat = float(over[1]) - float(under[1]) if under and over else None
+    record("a dread lich sits on a large scuttler like a skeleton jockey (0.98.18)", seat is not None and abs(seat - 0.99) < 0.05,
+           f"its feet {seat} over the scuttler's")
+    for n in (26, 25):
+        rcon.run(f"kill 0000004b-0000-004b-0000-004b{n:08x}")
+    rcon.run('summon iceandfire:dread_scuttler 116.5 219 8.5 {UUID:[I;75,75,75,27],PersistenceRequired:1b,Silent:1b,Scale:0.6f}')
+    rcon.run('summon iceandfire:dread_scuttler 124.5 219 8.5 {UUID:[I;75,75,75,28],PersistenceRequired:1b,Silent:1b,Scale:1.4f}')
+    rcon.run('summon iceandfire:dread_thrall 119.5 219 8.5 {UUID:[I;75,75,75,29],PersistenceRequired:1b,Silent:1b}')
+    big = False
+    for _ in range(30):
+        time.sleep(0.5)
+        if "Passengers" in rcon.run("data get entity 0000004b-0000-004b-0000-004b0000001c"):
+            big = True
+            break
+    small = "Passengers" in rcon.run("data get entity 0000004b-0000-004b-0000-004b0000001b")
+    record("a dread thrall rides a large scuttler, not a small one (0.98.18)", big and not small, f"the large ridden {big}, the small {small}")
+    for n in (29, 28, 27):
+        rcon.run(f"kill 0000004b-0000-004b-0000-004b{n:08x}")
     # - with its AI, from an open room it walks crouched down a 2-high, 1-wide tunnel 11 long to a zombie
     #   (NoAI, resistance) at its end, within 30 s (by hand, 10 s).
     rcon.run("fill 100 219 -6 125 224 4 minecraft:stone")
