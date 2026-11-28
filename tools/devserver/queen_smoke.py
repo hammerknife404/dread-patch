@@ -3414,7 +3414,7 @@ def main():
     rcon.run("kill 0000004b-0000-004b-0000-004b00000001")
     rcon.run("kill 0000004b-0000-004b-0000-004b00000002")
     # - dread horses grown with the knights, a knight sitting in one's saddle (0.98.17: a zombie's seat, 0.9 over its
-    #   horse's feet, grown 1.5 times), and a knight with its AI riding a Dread Horse, never a living horse nearer it;
+    #   horse's feet, grown 1.5 times; 0.85 since 0.98.20, so 1.125), and a knight with its AI riding a Dread Horse, never a living horse nearer it;
     rcon.run('summon iceandfire:dread_horse 110.5 219 8.5 {UUID:[I;75,75,75,20],NoAI:1b,PersistenceRequired:1b,Silent:1b,'
              'Passengers:[{id:"iceandfire:dread_knight",UUID:[I;75,75,75,21],NoAI:1b,PersistenceRequired:1b,Silent:1b}]}')
     time.sleep(1.0)
@@ -3422,7 +3422,7 @@ def main():
     horse_y = re.findall(r"([-0-9.]+)d", rcon.run("data get entity 0000004b-0000-004b-0000-004b00000014 Pos"))
     rider_y = re.findall(r"([-0-9.]+)d", rcon.run("data get entity 0000004b-0000-004b-0000-004b00000015 Pos"))
     seat = float(rider_y[1]) - float(horse_y[1]) if horse_y and rider_y else None
-    record("a dread knight sits in a dread horse's saddle (0.98.17)", seat is not None and abs(seat - 1.35) < 0.05, f"its feet {seat} over the horse's")
+    record("a dread knight sits in a dread horse's saddle (0.98.17)", seat is not None and abs(seat - 1.125) < 0.05, f"its feet {seat} over the horse's")
     rcon.run("kill 0000004b-0000-004b-0000-004b00000015")
     rcon.run("kill 0000004b-0000-004b-0000-004b00000014")
     rcon.run('summon minecraft:horse 117.5 219 8.5 {UUID:[I;75,75,75,22],NoAI:1b,PersistenceRequired:1b,Silent:1b}')
@@ -3463,6 +3463,31 @@ def main():
     small = "Passengers" in rcon.run("data get entity 0000004b-0000-004b-0000-004b0000001b")
     record("a dread thrall rides a large scuttler, not a small one (0.98.18)", big and not small, f"the large ridden {big}, the small {small}")
     for n in (29, 28, 27):
+        rcon.run(f"kill 0000004b-0000-004b-0000-004b{n:08x}")
+    # - a ridden scuttler eats what it walks over (0.98.20); and a mounted knight strikes a rabbit at its horse's side,
+    #   facing it itself (a rider is handed its mount's look control, so it never looked down at it).
+    rcon.run('summon iceandfire:dread_scuttler 110.5 219 8.5 {UUID:[I;75,75,75,30],NoAI:1b,PersistenceRequired:1b,Silent:1b,Scale:1.3f,'
+             'Passengers:[{id:"iceandfire:dread_thrall",UUID:[I;75,75,75,31],NoAI:1b,PersistenceRequired:1b,Silent:1b}]}')
+    rcon.run('summon minecraft:item 110.5 219.2 8.5 {Item:{id:"minecraft:bread",count:3},PickupDelay:0s,Tags:["smoke_ridden_bread"]}')
+    time.sleep(2.5)
+    check("a ridden scuttler eats the food under it (0.98.20)", "execute if entity @e[tag=smoke_ridden_bread]", "Test failed")
+    for n in (31, 30):
+        rcon.run(f"kill 0000004b-0000-004b-0000-004b{n:08x}")
+    rcon.run('summon iceandfire:dread_horse 112.5 219 8.5 {UUID:[I;75,75,75,32],NoAI:1b,PersistenceRequired:1b,Silent:1b,Rotation:[-90f,0f],'
+             'Passengers:[{id:"iceandfire:dread_knight",UUID:[I;75,75,75,33],PersistenceRequired:1b,Silent:1b,HandItems:[{id:"minecraft:iron_sword",count:1},{}]}]}')
+    rcon.run('summon minecraft:rabbit 114.1 219 8.5 {UUID:[I;75,75,75,34],NoAI:1b,PersistenceRequired:1b,Silent:1b,Health:500f,'
+             'attributes:[{id:"minecraft:generic.max_health",base:500d}]}')
+    time.sleep(2.0)
+    rcon.run("damage 0000004b-0000-004b-0000-004b00000021 0.01 minecraft:mob_attack by 0000004b-0000-004b-0000-004b00000022")
+    struck = False
+    for _ in range(24):
+        time.sleep(0.5)
+        hp = re.search(r"([0-9.]+)f", rcon.run("data get entity 0000004b-0000-004b-0000-004b00000022 Health"))
+        if hp and float(hp.group(1)) < 500.0:
+            struck = True
+            break
+    record("a mounted dread knight strikes a rabbit at its horse's side (0.98.20)", struck, "the rabbit unhurt after 12 s")
+    for n in (33, 32, 34):
         rcon.run(f"kill 0000004b-0000-004b-0000-004b{n:08x}")
     # - with its AI, from an open room it walks crouched down a 2-high, 1-wide tunnel 11 long to a zombie
     #   (NoAI, resistance) at its end, within 30 s (by hand, 10 s).

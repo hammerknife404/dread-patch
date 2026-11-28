@@ -28,10 +28,11 @@ public final class KnightRules {
 
     /**
      * Where a knight sits on what it rides (0.98.17, the owner: "double check dread knights sitting above dread
-     * horses"): a zombie's riding offset, its feet this far under the seat before its scale. Ice and Fire gave it none,
-     * so it stood on the horse's back, its hips a block over the saddle.
+     * horses"): a zombie's riding offset and a little more, its feet this far under the seat before its scale. Ice and
+     * Fire gave it none, so it stood on the horse's back, its hips a block over the saddle; at a zombie's 0.7 it still
+     * sat a little high (0.98.20, the owner's picture: "a slight offset correction needed").
      */
-    public static final float RIDING_OFFSET = -0.7F;
+    public static final float RIDING_OFFSET = -0.85F;
     /**
      * Dread horses, which only knights ride, grown as the knights are (0.98.17, the owner: "Now that dread knights are
      * larger, should dread horses be scaled up too? Im thinking yes to share the scale").
