@@ -8,6 +8,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
 import com.iafenvoy.iceandfire.entity.DreadKnightEntity;
 import io.github.hammerknife404.dreadpatch.DreadPatch;
@@ -63,6 +65,8 @@ public final class DreadKnights {
         gameBus.addListener(DreadKnights::onJoin);
         gameBus.addListener(DreadKnights::onSize);
         gameBus.addListener(DreadKnights::onTick);
+        gameBus.addListener(DreadKnights::onIncoming);
+        gameBus.addListener(DreadKnights::onKnockBack);
         if (ModList.get().isLoaded("better_mob_combat_reimagined")) {
             gameBus.addListener(DreadKnights::onEquipment);
             gameBus.addListener(DreadKnights::onDrops);
@@ -83,6 +87,7 @@ public final class DreadKnights {
         modifier(knight, Attributes.SCALE, "knight_scale", KnightRules.SCALE_BONUS, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         modifier(knight, Attributes.MOVEMENT_SPEED, "knight_speed", KnightRules.SPEED_BONUS, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         modifier(knight, Attributes.STEP_HEIGHT, "knight_step", KnightRules.STEP_BONUS, AttributeModifier.Operation.ADD_VALUE);
+        modifier(knight, Attributes.KNOCKBACK_RESISTANCE, "knight_heft", KnightRules.KNOCKBACK_RESISTANCE, AttributeModifier.Operation.ADD_VALUE);
         knight.refreshDimensions();
         if (!event.getLevel().isClientSide && ModList.get().isLoaded("better_mob_combat_reimagined")) {
             reach(knight.getMainHandItem());
@@ -137,6 +142,29 @@ public final class DreadKnights {
     private static void onDrops(LivingDropsEvent event) {
         if (event.getEntity() instanceof DreadKnightEntity) {
             event.getDrops().forEach(item -> unreach(item.getItem()));
+        }
+    }
+
+    /** Knights a harmless hit struck this tick (0.98.15), so its knockback that follows is dropped. */
+    private static final java.util.Map<DreadKnightEntity, Long> UNHARMED = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    private static void onIncoming(LivingIncomingDamageEvent event) {
+        if (event.getEntity() instanceof DreadKnightEntity knight && !knight.level().isClientSide) {
+            if (KnightRules.shoved(event.getAmount())) {
+                UNHARMED.remove(knight);
+            } else {
+                UNHARMED.put(knight, knight.level().getGameTime());
+            }
+        }
+    }
+
+    /** A snowball or an egg moves a knight not at all; the rest a fifth as far, by its resistance (0.98.15). */
+    private static void onKnockBack(LivingKnockBackEvent event) {
+        if (event.getEntity() instanceof DreadKnightEntity knight) {
+            Long struck = UNHARMED.remove(knight);
+            if (struck != null && struck == knight.level().getGameTime()) {
+                event.setCanceled(true);
+            }
         }
     }
 
