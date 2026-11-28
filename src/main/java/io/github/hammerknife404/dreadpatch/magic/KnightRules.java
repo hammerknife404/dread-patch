@@ -19,6 +19,17 @@ public final class KnightRules {
     public static final float CROUCH_EYES = 0.85F;
     /** How it's drawn crouched: leaning forward, squashed, so it fits under what it ducks under. */
     public static final float LEAN_DEGREES = 25.0F;
+    /**
+     * Its knockback resistance (0.98.15, the owner: "Make dread knights have high knockback resistance. A snow golem
+     * should not push such a mob back with a mere snowball"): a ravager's 0.75 and a little more, so a blow moves it a
+     * fifth as far. A hit that does it no harm (a snowball, an egg) doesn't move it at all ({@link #shoved}).
+     */
+    public static final double KNOCKBACK_RESISTANCE = 0.8;
+
+    /** Whether a hit of {@code damage} moves a knight at all: only one that hurts it. */
+    public static boolean shoved(float damage) {
+        return damage > 0.0F;
+    }
 
     /**
      * Better Mob Combat Reimagined's reach for a mob's swing, before its config's extra: 2.5 blocks however large the

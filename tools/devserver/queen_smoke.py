@@ -3387,6 +3387,7 @@ def main():
     check("a dread knight is half again as large", f"attribute {knight} minecraft:generic.scale get", "is 1.5")
     check("a dread knight is an eighth faster", f"attribute {knight} minecraft:generic.movement_speed get", "is 0.28125")
     check("a dread knight steps a full block", f"attribute {knight} minecraft:generic.step_height get", "is 1.0")
+    check("a dread knight resists knockback (0.8)", f"attribute {knight} minecraft:generic.knockback_resistance get", "is 0.8")
     # - standing in the open it's 2.7 tall (its box reaches 221.5 from 219); under a ceiling 2 blocks up it
     #   crouches to 1.8 (its box stays under 221);
     standing = "Test passed" in rcon.run(f"execute positioned 100.0 221.5 10.0 if entity @e[type=iceandfire:dread_knight,dx=0,dy=0,dz=0]")
