@@ -59,9 +59,7 @@ import java.util.Optional;
  * sends the dragon back and raises the corpse they're looking at now (the owner's: "recasting within
  * its cooldown unsummons the current one and allows the new target"). The cooldown then runs only for
  * what's left of the window ({@link #onRecastFinished}), so it's always 3 minutes from the first
- * cast. Iron's won't cast a spell with recasts from a scroll; since 0.98.25 (the owner: "Remove the Summon rimefrost
- * dragon requirement of needing to be cast from a spell book") a scroll casts it as one cast, no window
- * ({@link #canBeCastedBy}): the scroll is spent instead of mana, as Iron's scrolls are.
+ * cast. Iron's won't cast a spell with recasts from a scroll: it's cast from a spellbook.
  */
 public class CreateRimefrostDragonSpell extends AbstractSpell {
     public static final int MANA = 500;
@@ -113,27 +111,10 @@ public class CreateRimefrostDragonSpell extends AbstractSpell {
         return false;
     }
 
-    /** Set while Iron's checks a scroll cast: then it has no recasts, so the scroll may cast it. */
-    private static final ThreadLocal<Boolean> FROM_SCROLL = ThreadLocal.withInitial(() -> false);
-
-    /** The first cast and one recast; none from a scroll. */
+    /** The first cast and one recast. */
     @Override
     public int getRecastCount(int spellLevel, @Nullable LivingEntity entity) {
-        return FROM_SCROLL.get() ? 0 : 2;
-    }
-
-    /** Iron's refuses a spell with recasts from a scroll ({@code cast_error_scroll}): asked from a scroll, it has none. */
-    @Override
-    public io.redspace.ironsspellbooks.api.spells.CastResult canBeCastedBy(int spellLevel, CastSource castSource, MagicData playerMagicData, Player player) {
-        if (castSource != CastSource.SCROLL) {
-            return super.canBeCastedBy(spellLevel, castSource, playerMagicData, player);
-        }
-        FROM_SCROLL.set(true);
-        try {
-            return super.canBeCastedBy(spellLevel, castSource, playerMagicData, player);
-        } finally {
-            FROM_SCROLL.set(false);
-        }
+        return 2;
     }
 
     @Override
@@ -174,8 +155,7 @@ public class CreateRimefrostDragonSpell extends AbstractSpell {
             if (corpse != null) {
                 raise(server, entity, corpse);
             }
-            // From a scroll: one cast, the scroll its price; no mana taken and no window opened.
-            if (entity instanceof ServerPlayer player && castSource != CastSource.SCROLL && !playerMagicData.getPlayerRecasts().hasRecastForSpell(this)) {
+            if (entity instanceof ServerPlayer player && !playerMagicData.getPlayerRecasts().hasRecastForSpell(this)) {
                 // The first cast: Iron's has taken the 500; the rest of their mana goes too, and the window opens.
                 playerMagicData.setMana(0.0F);
                 PacketDistributor.sendToPlayer(player, new SyncManaPacket(playerMagicData));
