@@ -75,6 +75,7 @@ public final class DreadPatch {
         DreadEvents.register(NeoForge.EVENT_BUS);
         DreadQueenStaff.register(modBus, NeoForge.EVENT_BUS);
         io.github.hammerknife404.dreadpatch.item.DreadLichStaff.register(modBus);
+        io.github.hammerknife404.dreadpatch.loot.FallbackTableModifier.register(modBus);
         DreadQueenSword.register(modBus, NeoForge.EVENT_BUS);
         DreadRegalia.register(modBus, NeoForge.EVENT_BUS);
         SyndrigossaEvents.register(NeoForge.EVENT_BUS);

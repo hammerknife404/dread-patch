@@ -64,7 +64,9 @@ public final class DreadlandsWhiteout {
         for (Entity entity : all) {
             if (entity instanceof LivingEntity living && living.isAlive() && !(living instanceof IDreadMob) && !living.isSpectator()
                     && DreadlandsStorms.exposed(level, living)) {
-                living.addEffect(new MobEffectInstance(ModRegistries.WHITEOUT, WeatherRules.EFFECT_TICKS, 0, true, true));
+                if (WeatherEffects.due(living, ModRegistries.WHITEOUT, 0)) {
+                    living.addEffect(new MobEffectInstance(ModRegistries.WHITEOUT, WeatherRules.EFFECT_TICKS, 0, true, true));
+                }
                 if (freeze && living.canFreeze() && living.hurt(level.damageSources().freeze(), WeatherRules.FREEZE_DAMAGE)
                         && living.isDeadOrDying() && !(living instanceof Player) && WhiteoutDominion.canRise(living)
                         && level.getRandom().nextFloat() < WeatherRules.RISE_CHANCE) {

@@ -64,6 +64,10 @@ public final class DreadSwarm {
 
     /** Of the Dread, alive, with AI, no one's, and of a kind that swarms. */
     static boolean wild(Mob mob) {
+        // Its kind first (0.98.29): this runs on every mob of every level each second, and most are no Dread at all.
+        if (!(mob instanceof DreadMobEntity) && !(mob instanceof DreadFish)) {
+            return false;
+        }
         if (!mob.isAlive() || mob.isNoAi() || SummonedCourt.isMember(mob) || RisenDread.raiserId(mob) != null) {
             return false;
         }
