@@ -15,6 +15,7 @@ This file holds the rules and the shape of the code. How each part works, what I
 ## Keep in step
 
 - **README (since 2026-11-27, the owner: "cleanup the readme, its far too long as a single document"):** a short overview: one line for each wiki page, linked, plus trying her out, settings, building and credits. The detail goes on the wiki, not here; touch the README only when a new part (a new wiki page) or a headline feature arrives.
+- **Release notes (since 0.98.27):** `.github/release-notes.md` goes above every release's generated notes: what the mod is, what it needs, its known issues. Keep its requirements and known issues true as they change.
 - **Wiki (since 2026-11-22):** `docs/wiki/` (one page per part of the mod, plus Home, `_Sidebar`, Commands and a Settings table of every server config value), mirrored to the GitHub wiki by `.github/workflows/wiki.yml` (the owner's shared copy, catspells-nosumagro's) on each push to `main` that touches it. Edit pages there, never on github.com (the sync overwrites the wiki). It's the full player guide (what the README described in full until 2026-11-27): change its page with each user-visible change, and add any new config value to Settings.
 - **`docs/dev/`:** change a part's page with its code. A new decision of the owner's goes in `decisions.md`, with its version. Keep feature detail out of this file. These pages aren't in `docs/wiki/`, so they never reach the wiki.
 
