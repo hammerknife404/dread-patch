@@ -2455,6 +2455,19 @@ def main():
                 return total
             covered = sum(glass_count(block, -63, -60) for block in ("iceandfire:dread_stone", "minecraft:packed_ice"))
             record("its bedrock is covered by dreadstone and ice (0.98.12)", covered == 4 * 64 * 64, f"{covered} of {4 * 64 * 64} at -63 to -60")
+            # Bumpy (0.98.16, the owner: "slightly bumpy, some flat areas are ok"): two chunks' deeps flooded to the cover
+            # and the cover placed again; over them, mounds up to 3 more (-59 to -57) on part of the floor, not all.
+            bx, bz = (mx - 32) & ~15, (mz - 32) & ~15
+            rcon.run(dl + f"run fill {bx} -63 {bz} {bx + 31} -52 {bz + 15} minecraft:water")
+            for cx in (bx, bx + 16):
+                rcon.run(dl + f"run place feature dreadpatch:floor_cover {cx} -60 {bz}")
+            def strip_count(block, y):
+                filled = re.search(r"filled (\d+)", rcon.run(dl + f"run fill {bx} {y} {bz} {bx + 31} {y} {bz + 15} minecraft:glass replace {block}"))
+                rcon.run(dl + f"run fill {bx} {y} {bz} {bx + 31} {y} {bz + 15} {block} replace minecraft:glass")
+                return int(filled.group(1)) if filled else 0
+            mounds = 512 - strip_count("minecraft:water", -59)
+            record("the floor over the bedrock is bumpy, with flat stretches (0.98.16)", 0.15 * 512 <= mounds <= 0.85 * 512,
+                   f"{mounds} of 512 columns raised at -59")
             rcon.run(dl + "run forceload remove all")
     else:
         record("the Rime Chasma is found far out", False, "locate found none")

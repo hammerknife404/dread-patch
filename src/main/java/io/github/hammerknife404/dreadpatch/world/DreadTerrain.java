@@ -1,5 +1,7 @@
 package io.github.hammerknife404.dreadpatch.world;
 
+import io.github.hammerknife404.dreadpatch.magic.FloorRules;
+
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -184,15 +186,31 @@ public final class DreadTerrain {
     /**
      * The bedrock covered (0.98.12, the owner, a picture of a cave floor of bare bedrock: "the bedrock should not be visible,
      * dreadstone and ice should make up the top few levels above bedrock"): in each chunk, before the deeps are flooded, the
-     * {@link #COVER} layers over the world's floor made dreadstone, packed ice one block in {@link #ICE_ONE_IN}; the caves
-     * that ran down to the bedrock now end on them.
+     * {@link FloorRules#COVER} layers over the world's floor made dreadstone, packed ice one block in {@link #ICE_ONE_IN}; the
+     * caves that ran down to the bedrock now end on them. Since 0.98.16 low mounds on about half of it ({@link FloorRules}).
      */
     public static final class FloorCover extends Feature<NoneFeatureConfiguration> {
-        static final int COVER = 4;
         static final int ICE_ONE_IN = 4;
+        /** The world's two floor noises, made once for its seed. */
+        private static volatile Noises noises;
+
+        private record Noises(long seed, net.minecraft.world.level.levelgen.synth.SimplexNoise broad,
+                              net.minecraft.world.level.levelgen.synth.SimplexNoise fine) {
+        }
 
         FloorCover() {
             super(NoneFeatureConfiguration.CODEC);
+        }
+
+        private static Noises noises(long seed) {
+            Noises made = noises;
+            if (made == null || made.seed() != seed) {
+                made = new Noises(seed,
+                        new net.minecraft.world.level.levelgen.synth.SimplexNoise(new net.minecraft.world.level.levelgen.LegacyRandomSource(seed ^ 0x5EEDF1001L)),
+                        new net.minecraft.world.level.levelgen.synth.SimplexNoise(new net.minecraft.world.level.levelgen.LegacyRandomSource(seed ^ 0xF1AE5EEDL)));
+                noises = made;
+            }
+            return made;
         }
 
         @Override
@@ -202,13 +220,24 @@ public final class DreadTerrain {
             BlockState dreadstone = com.iafenvoy.iceandfire.registry.IafBlocks.DREAD_STONE.get().defaultBlockState();
             BlockState ice = Blocks.PACKED_ICE.defaultBlockState();
             BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+            Noises noise = noises(level.getSeed());
             int x0 = context.origin().getX() & ~15;
             int z0 = context.origin().getZ() & ~15;
             int floor = level.getMinBuildHeight();
             for (int x = x0; x < x0 + 16; x++) {
                 for (int z = z0; z < z0 + 16; z++) {
-                    for (int y = floor + 1; y <= floor + COVER; y++) {
+                    for (int y = floor + 1; y <= floor + FloorRules.COVER; y++) {
                         level.setBlock(at.set(x, y, z), random.nextInt(ICE_ONE_IN) == 0 ? ice : dreadstone, Block.UPDATE_CLIENTS);
+                    }
+                    // Low mounds on it (0.98.16), only into the open (the flooded deeps, a cave's air), never into rock.
+                    int bump = FloorRules.bump(FloorRules.blend(noise.broad().getValue(x / FloorRules.BROAD, z / FloorRules.BROAD),
+                            noise.fine().getValue(x / FloorRules.FINE, z / FloorRules.FINE)));
+                    for (int y = floor + FloorRules.COVER + 1; y <= floor + FloorRules.COVER + bump; y++) {
+                        BlockState there = level.getBlockState(at.set(x, y, z));
+                        if (!there.isAir() && !there.is(Blocks.WATER)) {
+                            break;
+                        }
+                        level.setBlock(at, random.nextInt(ICE_ONE_IN) == 0 ? ice : dreadstone, Block.UPDATE_CLIENTS);
                     }
                 }
             }
