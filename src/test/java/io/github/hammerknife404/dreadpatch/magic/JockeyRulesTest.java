@@ -15,6 +15,13 @@ class JockeyRulesTest {
     }
 
     @Test
+    void aFewLargeOnesSpawnRidden() {
+        assertTrue(JockeyRules.spawnsRidden(1.2F, 0.01));
+        assertFalse(JockeyRules.spawnsRidden(1.2F, 0.5));
+        assertFalse(JockeyRules.spawnsRidden(0.8F, 0.0));
+    }
+
+    @Test
     void aBiggerOneIsMountedFromFurther() {
         assertTrue(JockeyRules.mountDistance(1.65F) > JockeyRules.mountDistance(1.0F));
     }

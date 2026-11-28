@@ -14,12 +14,25 @@ public final class JockeyRules {
     /** A skeleton's riding offset on its spider, before the scuttler's size. */
     public static final float RIDING_OFFSET = -0.7F;
 
+    /**
+     * Dread jockeys spawning so (0.98.19, the owner: "Do add 'dread jockeys' as natural rare spawns too. Size 1+ is
+     * good"): this share of the scuttlers of {@link #MIN_SIZE} or more that come naturally carry a thrall, as about one
+     * spider in a hundred carries a skeleton; a little under 3 in 100 of all of them. Never a lich: their natural
+     * spawning was undone at the owner's word (0.87.0).
+     */
+    public static final double SPAWN_CHANCE = 0.05;
+
     private JockeyRules() {
     }
 
     /** Whether a scuttler of {@code size} carries a rider. */
     public static boolean carries(float size) {
         return size >= MIN_SIZE;
+    }
+
+    /** Whether a scuttler of {@code size} that came naturally carries a thrall, given a roll in 0..1. */
+    public static boolean spawnsRidden(float size, double roll) {
+        return carries(size) && roll < SPAWN_CHANCE;
     }
 
     /** How near a rider has to be to mount one of {@code size}: its reach grown with it. */

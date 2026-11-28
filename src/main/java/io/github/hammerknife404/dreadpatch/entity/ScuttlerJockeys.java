@@ -6,7 +6,10 @@ import com.iafenvoy.iceandfire.entity.DreadThrallEntity;
 import io.github.hammerknife404.dreadpatch.magic.JockeyRules;
 import net.minecraft.world.entity.EntityAttachment;
 import net.minecraft.world.entity.EntityAttachments;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
+import net.neoforged.neoforge.event.EventHooks;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.EntityEvent;
@@ -28,6 +31,40 @@ public final class ScuttlerJockeys {
     public static void register(IEventBus gameBus) {
         gameBus.addListener(ScuttlerJockeys::onJoin);
         gameBus.addListener(ScuttlerJockeys::onSize);
+        gameBus.addListener(ScuttlerJockeys::onFinalizeSpawn);
+        gameBus.addListener(ScuttlerJockeys::onTick);
+    }
+
+    /** Scuttlers come naturally, not yet looked at: Ice and Fire rolls a scuttler's size after this event, in its finalizeSpawn. */
+    private static final java.util.Set<DreadScuttlerEntity> FRESH = java.util.Collections.synchronizedSet(
+            java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>()));
+
+    private static void onFinalizeSpawn(net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent event) {
+        MobSpawnType type = event.getSpawnType();
+        if (event.getEntity() instanceof DreadScuttlerEntity scuttler && (type == MobSpawnType.NATURAL || type == MobSpawnType.CHUNK_GENERATION)) {
+            FRESH.add(scuttler);
+        }
+    }
+
+    /** A dread jockey (0.98.19): on its first tick, a large one that came naturally carries a thrall one time in 20. */
+    private static void onTick(net.neoforged.neoforge.event.tick.EntityTickEvent.Post event) {
+        if (!(event.getEntity() instanceof DreadScuttlerEntity scuttler) || !(scuttler.level() instanceof ServerLevel level) || !FRESH.remove(scuttler)) {
+            return;
+        }
+        if (!scuttler.isAlive() || scuttler.isVehicle() || !JockeyRules.spawnsRidden(scuttler.getSize(), scuttler.getRandom().nextDouble())) {
+            return;
+        }
+        DreadThrallEntity thrall = com.iafenvoy.iceandfire.registry.IafEntities.DREAD_THRALL.get().create(level);
+        if (thrall == null) {
+            return;
+        }
+        thrall.moveTo(scuttler.getX(), scuttler.getY(), scuttler.getZ(), scuttler.getYRot(), 0.0F);
+        EventHooks.finalizeMobSpawn(thrall, level, level.getCurrentDifficultyAt(scuttler.blockPosition()), MobSpawnType.JOCKEY, null);
+        // Not rising from the ground, on its mount's back.
+        thrall.setAnimation(com.iafenvoy.uranus.animation.IAnimatedEntity.NO_ANIMATION);
+        if (level.addFreshEntity(thrall)) {
+            thrall.startRiding(scuttler, true);
+        }
     }
 
     static boolean rider(Object entity) {
