@@ -10,7 +10,7 @@ package io.github.hammerknife404.dreadpatch.magic;
  * {@link #MIN_RADIUS} to {@link #MIN_RADIUS} + {@link #RADII} - 1 blocks across, heaped with hoard piles: deepest in
  * the middle ({@link #layers}).</li>
  * <li>Its metal, each pile ({@link #metal}): gold, silver, copper, iron.</li>
- * <li>Its dragon's age ({@link #ageDays}): stage 2-5, or (one in twenty) ancient.</li>
+ * <li>Its dragon's age ({@link #ageDays}): stage 2-5, or (one in fifty) ancient; since 0.98.25 stage 5 or ancient one in 14.</li>
  * </ul>
  */
 public final class NestRules {
@@ -28,7 +28,9 @@ public final class NestRules {
     /** Weights for gold, silver, copper, iron. */
     static final int[] METAL_WEIGHTS = {34, 21, 21, 24};
     /** The dragon's stage, by weight: stage 2, 3, 4, 5, ancient. */
-    static final int[] AGE_WEIGHTS = {20, 30, 28, 17, 5};
+    // Stage 5 rarer (0.98.25, the owner: "Make tier 5 natural rimefrost dragons more rare"): 7 in 100, ancient ones
+    // among them, from 22 (17 and 5).
+    static final int[] AGE_WEIGHTS = {26, 36, 31, 5, 2};
     /** Ice and Fire's stages: 25 days each from stage 2 at 25 days; an ancient one is 125 or more. */
     public static final int ANCIENT_DAYS = 125;
 

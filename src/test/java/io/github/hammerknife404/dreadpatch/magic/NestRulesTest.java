@@ -48,6 +48,8 @@ class NestRulesTest {
         for (int s = 2; s <= 5; s++) {
             assertTrue(stages[s] > 0, "stage " + s);
         }
-        assertEquals(50, ancient, 2, "one in twenty ancient");
+        assertEquals(20, ancient, 2, "one in fifty ancient");
+        // 0.98.25: stage 5 (ancient ones among them) rare, 7 in 100.
+        assertEquals(70, stages[5], 3, "stage 5 rare");
     }
 }
