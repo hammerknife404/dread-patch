@@ -88,25 +88,28 @@ public class LichSkullSpell extends AbstractSpell {
     @Override
     public void onCast(Level level, int spellLevel, LivingEntity caster, CastSource castSource, MagicData playerMagicData) {
         if (!level.isClientSide) {
-            int count = SkullRules.skulls(spellLevel);
-            List<LivingEntity> targets = targets(caster);
-            Vec3 eye = caster.getEyePosition();
-            float damage = this.getSpellPower(spellLevel, caster);
-            for (int i = 0; i < count; i++) {
-                int pick = SkullRules.targetFor(i, targets.size());
-                LichSkull skull = new LichSkull(level, caster, pick < 0 ? null : targets.get(pick), damage);
-                Vec3 aim = Vec3.directionFromRotation(caster.getXRot(), caster.getYRot() + SkullRules.fan(i, count));
-                skull.setPos(eye.x + aim.x * 0.8, eye.y + aim.y * 0.8 - 0.2, eye.z + aim.z * 0.8);
-                skull.setDeltaMovement(aim.scale(SkullRules.SPEED));
-                level.addFreshEntity(skull);
-            }
+            volley(level, caster, SkullRules.skulls(spellLevel), this.getSpellPower(spellLevel, caster));
             level.playSound(null, caster.getX(), caster.getY(), caster.getZ(), SoundEvents.ZOMBIE_INFECT, SoundSource.PLAYERS, 0.75F,
                     0.5F + caster.getRandom().nextFloat() * 0.2F);
         }
         super.onCast(level, spellLevel, caster, castSource, playerMagicData);
     }
 
-    /** Its foes in sight and range, nearest the caster's aim first. */
+    /** {@code count} skulls loosed by {@code caster}, fanned ahead, each at its own foe: a cast's, and a Dread Lich's own (0.98.24). */
+    public static void volley(Level level, LivingEntity caster, int count, float damage) {
+        List<LivingEntity> targets = targets(caster);
+        Vec3 eye = caster.getEyePosition();
+        for (int i = 0; i < count; i++) {
+            int pick = SkullRules.targetFor(i, targets.size());
+            LichSkull skull = new LichSkull(level, caster, pick < 0 ? null : targets.get(pick), damage);
+            Vec3 aim = Vec3.directionFromRotation(caster.getXRot(), caster.getYRot() + SkullRules.fan(i, count));
+            skull.setPos(eye.x + aim.x * 0.8, eye.y + aim.y * 0.8 - 0.2, eye.z + aim.z * 0.8);
+            skull.setDeltaMovement(aim.scale(SkullRules.SPEED));
+            level.addFreshEntity(skull);
+        }
+    }
+
+    /** Its foes in sight and range, nearest the caster's aim first; a mob's own target before all (0.98.24). */
     static List<LivingEntity> targets(LivingEntity caster) {
         Vec3 look = caster.getLookAngle();
         Vec3 eye = caster.getEyePosition();
@@ -114,7 +117,8 @@ public class LichSkullSpell extends AbstractSpell {
                         entity -> entity != caster && entity.isAlive() && !entity.isSpectator() && foe(caster, entity)
                                 && entity.distanceToSqr(caster) <= SkullRules.RANGE * SkullRules.RANGE && caster.hasLineOfSight(entity))
                 .stream()
-                .sorted(Comparator.comparingDouble(entity -> -look.dot(entity.getEyePosition().subtract(eye).normalize())))
+                .sorted(Comparator.<LivingEntity>comparingInt(entity -> caster instanceof Mob mob && mob.getTarget() == entity ? 0 : 1)
+                        .thenComparingDouble(entity -> -look.dot(entity.getEyePosition().subtract(eye).normalize())))
                 .toList();
     }
 

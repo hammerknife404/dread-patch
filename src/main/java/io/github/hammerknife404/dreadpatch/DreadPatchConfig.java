@@ -27,6 +27,7 @@ public final class DreadPatchConfig {
     private static final ModConfigSpec.IntValue DREAD_STORM;
     private static final ModConfigSpec.IntValue DREAD_CAP;
     private static final ModConfigSpec.IntValue PATROLS;
+    private static final ModConfigSpec.IntValue PATROLS_NEAR_SPIRES;
     private static final ModConfigSpec.IntValue UNDEAD;
     private static final ModConfigSpec.IntValue UNDEAD_CAP;
     private static final ModConfigSpec.IntValue ICE_SPIDERS;
@@ -82,6 +83,8 @@ public final class DreadPatchConfig {
                 .defineInRange("dread_cap", DreadlandsSpawning.CAP, 0, 100);
         PATROLS = builder.comment("Dread patrols (a dread knight leading 2-4 more): each player has a one-in-this chance every 2 minutes. 0: never.")
                 .defineInRange("patrols", DreadlandsSpawning.PATROL_ONE_IN, 0, 10000);
+        PATROLS_NEAR_SPIRES = builder.comment("The same within 96 blocks of a spire, where a patrol needs only 64 blocks clear of another (128 elsewhere).")
+                .defineInRange("patrols_near_spires", DreadlandsSpawning.PATROL_NEAR_SPIRE_ONE_IN, 0, 10000);
         UNDEAD = builder.comment("Vanilla's undead (strays, zombies, skeletons, zombie villagers) strayed into the Dreadlands: each player has a",
                 "one-in-this chance every 10 s of 1-2 rising 24-48 blocks off, day or night (the sun there doesn't burn them). 0: never.")
                 .defineInRange("undead_spawns", DreadlandsSpawning.UNDEAD_ONE_IN, 0, 10000);
@@ -285,7 +288,14 @@ public final class DreadPatchConfig {
     }
 
     public static int patrolOneIn() {
-        return SPEC.isLoaded() ? PATROLS.get() : DreadlandsSpawning.PATROL_ONE_IN;
+        return patrolOneIn(false);
+    }
+
+    public static int patrolOneIn(boolean nearSpire) {
+        if (!SPEC.isLoaded()) {
+            return nearSpire ? DreadlandsSpawning.PATROL_NEAR_SPIRE_ONE_IN : DreadlandsSpawning.PATROL_ONE_IN;
+        }
+        return nearSpire ? PATROLS_NEAR_SPIRES.get() : PATROLS.get();
     }
 
     public static int phantomOneIn(boolean nearSpire) {

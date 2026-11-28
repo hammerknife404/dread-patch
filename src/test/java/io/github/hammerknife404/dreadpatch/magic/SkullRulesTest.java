@@ -16,6 +16,15 @@ class SkullRulesTest {
     }
 
     @Test
+    void aLichCastsByItsStaffOrTheDifficulty() {
+        assertEquals(1, SkullRules.lichLevel(1, 1));
+        assertEquals(3, SkullRules.lichLevel(1, 3));
+        assertEquals(4, SkullRules.lichLevel(4, 2));
+        // Peaceful never casts, but a level is still at least one skull.
+        assertEquals(1, SkullRules.lichLevel(0, 0));
+    }
+
+    @Test
     void differentTargetsFirst() {
         Set<Integer> seen = new HashSet<>();
         for (int skull = 0; skull < 3; skull++) {

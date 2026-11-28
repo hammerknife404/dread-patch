@@ -68,4 +68,10 @@ class DreadlandsSpawningTest {
         }
         assertEquals(DreadlandsSpawning.Undead.STRAY, DreadlandsSpawning.undead(0), "strays the commonest");
     }
+
+    @Test
+    void morePatrolsNearSpires() {
+        assertTrue(DreadlandsSpawning.PATROL_NEAR_SPIRE_ONE_IN < DreadlandsSpawning.PATROL_ONE_IN);
+        assertTrue(DreadlandsSpawning.patrolSpacing(true) < DreadlandsSpawning.patrolSpacing(false));
+    }
 }

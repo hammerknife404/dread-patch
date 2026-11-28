@@ -1670,8 +1670,43 @@ def main():
     record("Lich Skull at 5 strikes three different foes (0.98.5)", all(struck), f"struck {struck}")
     record("and its skulls are spent", "Test failed" in rcon.run("execute if entity @e[type=dreadpatch:lich_skull]"), "skulls still flying")
     rcon.run("kill @e[tag=smoke_skull_h]")
+    rcon.run("kill @e[type=dreadpatch:lich_skull]")
+    # 0.98.24: every skull of a volley on one foe strikes (no hurt cooldown between them): 5 on one unarmoured 100-health
+    # husk take 30. (Probed by hand: 70 left, 3 of 3.)
+    rcon.run('summon minecraft:husk 42.5 200 44.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_skull_h","smoke_skull_one"],'
+             'attributes:[{id:"minecraft:generic.max_health",base:100d},{id:"minecraft:generic.armor",base:0d}],Health:100f}')
+    time.sleep(1.0)
+    rcon.run("cast @e[tag=smoke_skull_v,limit=1] dreadpatch:lich_skull 5")
+    time.sleep(3.0)
+    one = health("@e[tag=smoke_skull_one,limit=1]")
+    record("and all 5 land on one foe (0.98.24)", one <= 71.0, f"husk at {one} of 100")
+    rcon.run("kill @e[tag=smoke_skull_h]")
     rcon.run("kill @e[tag=smoke_skull_v]")
     rcon.run("kill @e[type=dreadpatch:lich_skull]")
+    # A Dread Lich casts it from its staff (0.98.24): on Hard, 3 of ours at once and none of Ice and Fire's own skulls.
+    # Summoned bare (no NBT), so it gets its staff; tagged after.
+    was_hard = re.search(r"The difficulty is (\w+)", rcon.run("difficulty"))
+    rcon.run("difficulty hard")
+    rcon.run("summon iceandfire:dread_lich 42.5 200 32.5")
+    time.sleep(0.5)
+    rcon.run("tag @e[type=iceandfire:dread_lich,x=40,y=198,z=30,dx=5,dy=5,dz=5,limit=1] add smoke_skull_lich")
+    rcon.run('summon minecraft:iron_golem 42.5 200 46.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_skull_h"],'
+             'attributes:[{id:"minecraft:generic.max_health",base:400d}],Health:400f}')
+    time.sleep(0.5)
+    rcon.run("damage @e[tag=smoke_skull_lich,limit=1] 1 minecraft:mob_attack by @e[tag=smoke_skull_h,limit=1]")
+    ours = theirs = 0
+    for _ in range(30):
+        time.sleep(0.5)
+        out = rcon.run("execute if entity @e[type=dreadpatch:lich_skull]")
+        ours = max(ours, int(out.rsplit(" ", 1)[1]) if "count:" in out else 0)
+        out = rcon.run("execute if entity @e[type=iceandfire:dread_lich_skull]")
+        theirs = max(theirs, int(out.rsplit(" ", 1)[1]) if "count:" in out else 0)
+    record("a Dread Lich casts Lich Skull, 3 on Hard (0.98.24)", ours >= 3 and theirs == 0, f"ours at most {ours}, Ice and Fire's {theirs}")
+    rcon.run("kill @e[tag=smoke_skull_lich]")
+    rcon.run("kill @e[tag=smoke_skull_h]")
+    rcon.run("kill @e[type=!minecraft:player,x=30,y=195,z=30,dx=25,dy=20,dz=25]")
+    rcon.run("kill @e[type=dreadpatch:lich_skull]")
+    rcon.run("difficulty " + (was_hard.group(1).lower() if was_hard else "easy"))
     rcon.run("fill 30 199 30 54 206 50 minecraft:air")
     rcon.run("forceload remove 30 30 54 50")
     rcon.run("kill @e[tag=smoke_caster]")
@@ -2681,6 +2716,9 @@ def main():
     set_config("whiteout_storms", 0)
     # /dreadpatch (0.56.0): its weather set and read back; the Dread raised on the pad.
     # /dreadpatch config (0.58.0): a setting read, set (saved to the file) and put back; a bad value refused.
+    # 0.98.24: patrols near spires have their own setting, every time by default.
+    out = rcon.run("dreadpatch config patrols_near_spires")
+    record("patrols near spires come every time by default (0.98.24)", "patrols_near_spires = 1" in out, out.strip())
     out = rcon.run("dreadpatch config flame_fade_max_seconds 50")
     record("/dreadpatch config sets a setting", "Set flame_fade_max_seconds to 50" in out, out.strip())
     out = rcon.run("dreadpatch config flame_fade_max_seconds")

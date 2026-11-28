@@ -81,6 +81,7 @@ public final class DreadPatch {
         ScuttlerBolts.register(NeoForge.EVENT_BUS);
         ScuttlerClimbing.register(NeoForge.EVENT_BUS);
         io.github.hammerknife404.dreadpatch.entity.ScuttlerJockeys.register(NeoForge.EVENT_BUS);
+        io.github.hammerknife404.dreadpatch.entity.DreadLichCasting.register(NeoForge.EVENT_BUS);
         io.github.hammerknife404.dreadpatch.entity.ScuttlerWebs.register(NeoForge.EVENT_BUS);
         io.github.hammerknife404.dreadpatch.entity.DreadKnights.register(NeoForge.EVENT_BUS);
         WhiteoutDominion.register(NeoForge.EVENT_BUS);
@@ -95,6 +96,7 @@ public final class DreadPatch {
         SpireEncounters.register(NeoForge.EVENT_BUS);
         DreadlandsStorms.register(NeoForge.EVENT_BUS);
         DreadlandsSpawns.register(NeoForge.EVENT_BUS);
+        io.github.hammerknife404.dreadpatch.world.DreadBeds.register(NeoForge.EVENT_BUS);
         DreadlandsWhiteout.register(NeoForge.EVENT_BUS);
         io.github.hammerknife404.dreadpatch.world.DreadSwarm.register(NeoForge.EVENT_BUS);
         io.github.hammerknife404.dreadpatch.command.DreadCommands.register(NeoForge.EVENT_BUS);

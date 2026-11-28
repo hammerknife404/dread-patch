@@ -120,7 +120,13 @@ public class LichSkull extends DreadLichSkullEntity {
         }
         Entity target = hit.getEntity();
         LivingEntity caster = this.caster();
-        DamageSources.applyDamage(target, this.damage, ModRegistries.LICH_SKULL_SPELL.get().getDamageSource(this, caster));
+        // No hurt cooldown after it (0.98.24, the owner: "additional lich skull projectiles hitting the same target each
+        // apply damage"): a volley's skulls landing together on one foe each strike in full.
+        // Nor stopped by one before it, a skull's or another's (a lich's thralls' blows on the same foe swallowed its skulls).
+        Entity hurt = target instanceof net.neoforged.neoforge.entity.PartEntity<?> part ? part.getParent()
+                : target instanceof com.iafenvoy.iceandfire.entity.MultipartPartEntity iafPart && iafPart.getParent() != null ? iafPart.getParent() : target;
+        hurt.invulnerableTime = 0;
+        DamageSources.applyDamage(target, this.damage, ModRegistries.LICH_SKULL_SPELL.get().getDamageSource(this, caster).setIFrames(0));
         this.burst();
         this.discard();
     }

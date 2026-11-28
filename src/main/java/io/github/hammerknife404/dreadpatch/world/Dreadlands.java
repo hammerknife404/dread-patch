@@ -176,7 +176,6 @@ public final class Dreadlands {
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PORTAL_TRAVEL, SoundSource.PLAYERS, 0.4F, 0.8F);
     }
 
-    /** Whether {@code pos} is within {@link DreadlandsSpawning#SPIRE_REACH} of a spire's middle. */
     /** Whether {@code pos} is within {@link DreadlandsSpawning#VILLAGE_REACH} of a village's middle (0.98.6). */
     public static boolean nearVillage(ServerLevel level, BlockPos pos) {
         BlockPos village = level.findNearestMapStructure(VILLAGES, pos, VILLAGE_NEAR_CHUNKS, false);
@@ -188,6 +187,7 @@ public final class Dreadlands {
         return dx * dx + dz * dz <= DreadlandsSpawning.VILLAGE_REACH * DreadlandsSpawning.VILLAGE_REACH;
     }
 
+    /** Whether {@code pos} is within {@link DreadlandsSpawning#SPIRE_REACH} of a spire's middle. */
     public static boolean nearSpire(ServerLevel level, BlockPos pos) {
         BlockPos spire = level.findNearestMapStructure(SPIRES, pos, SPIRE_NEAR_CHUNKS, false);
         if (spire == null) {

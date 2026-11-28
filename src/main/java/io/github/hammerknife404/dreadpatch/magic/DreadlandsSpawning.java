@@ -11,7 +11,8 @@ import java.util.Random;
  * defaults {@link #CLEAR_ONE_IN} / {@link #SNOW_ONE_IN} / {@link #STORM_ONE_IN}), of 1-3 rising 24-48
  * blocks off, never past {@link #CAP} of them within {@link #CAP_RANGE}.</li>
  * <li><b>Patrols</b>, small, day and night: every {@link #PATROL_INTERVAL}, one in {@link #PATROL_ONE_IN}
- * a player, a dread knight on foot leading 2-4 more, 32-48 blocks off, walking the waste.</li>
+ * a player, a dread knight on foot leading 2-4 more, 32-48 blocks off, walking the waste; near a spire one in
+ * {@link #PATROL_NEAR_SPIRE_ONE_IN}, and only {@link #PATROL_NEAR_SPIRE_SPACING} from another patrol (0.98.24).</li>
  * <li><b>Dread phantoms</b> come more often near a spire: one in {@link #PHANTOM_NEAR_SPIRE_ONE_IN}
  * instead of {@link #PHANTOM_ONE_IN} every 30 s.</li>
  * </ul>
@@ -30,6 +31,13 @@ public final class DreadlandsSpawning {
 
     public static final int PATROL_INTERVAL = 2400;
     public static final int PATROL_ONE_IN = 3;
+    /**
+     * Near a spire (within {@link #SPIRE_REACH}), more (0.98.24, the owner: "Dread patrols are generally increased near
+     * dread spires"): every time, and with another patrol only half as far off kept clear.
+     */
+    public static final int PATROL_NEAR_SPIRE_ONE_IN = 1;
+    public static final double PATROL_SPACING = 128.0;
+    public static final double PATROL_NEAR_SPIRE_SPACING = 64.0;
     public static final double PATROL_MIN_DISTANCE = 32.0;
     public static final double PATROL_MAX_DISTANCE = 48.0;
     /** A patrol's next waypoint, this far from where its leader stands. */
@@ -97,6 +105,11 @@ public final class DreadlandsSpawning {
     }
 
     /** Whether a one-in-{@code oneIn} chance comes up. Zero or less never does. */
+    /** How far from another patrol's leader a new patrol may rise. */
+    public static double patrolSpacing(boolean nearSpire) {
+        return nearSpire ? PATROL_NEAR_SPIRE_SPACING : PATROL_SPACING;
+    }
+
     public static boolean comesUp(int oneIn, Random random) {
         return oneIn > 0 && random.nextInt(oneIn) == 0;
     }
