@@ -106,6 +106,12 @@ Part of the notes for agents working here: [CLAUDE.md](../../CLAUDE.md) has the 
   - each server tick it's against a wall (`horizontalCollision`; not riding, not NoAI) its upward motion is at least 0.2, a climbing spider's, and its fall distance is reset.
 - Probed: from 6 blocks off a 4-block wall, up and on top by 3 s.
 
+**Scuttler jockeys** (`entity/ScuttlerJockeys`, `magic/JockeyRules`; 0.98.18, the owner: "Dread thralls and dread liches can mount large enough scuttlers like skeleton jokeys")
+- A goal (priority 1, MOVE) on every thrall and lich, set on join: with no target, every 20 tries it looks for an unridden scuttler within 10 (4 up and down) of size 1.0 or more (Ice and Fire's 0.5-1.65, so a little over half; its box 1.5 × 1.3 times its size), walks to the nearest and mounts within 2 + 0.75 × size. Not one with AI off, or already ridden or riding.
+- The rider steers (vanilla's `Mob.getNavigation` hands a mob riding a mob its vehicle's navigation), as a skeleton its spider.
+- Seated with a skeleton's riding offset, a vehicle attachment 0.7 × its scale on `EntityEvent.Size` (Ice and Fire gave them none). Its feet 1.3 × size − 0.7 over the scuttler's, its hips about level with the scuttler's back (measured: size 1.0, feet 0.6; 1.3, 0.99; 1.6, 1.38).
+- No spawning as jockeys: they make them themselves. Checked on the dev server: a thrall and a lich each mounted the large scuttler near them within 3 s, the small one left.
+
 **Scuttler bolts** (`entity/ScuttlerBolts`)
 - Every Ice and Fire `DreadScuttlerEntity` spits a weak bolt: 3 + 4%, and 2 s of rime.
 - At its target 3–12 blocks off, in sight, every 60–80 ticks. The next time is kept in its persistent data.
