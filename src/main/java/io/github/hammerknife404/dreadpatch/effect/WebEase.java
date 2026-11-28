@@ -59,13 +59,17 @@ public final class WebEase {
         if (failed || !(event.getEntity() instanceof LivingEntity entity)) {
             return;
         }
+        // Its armour first (0.98.29): nearly nothing wears dread armour, and this runs on every living thing every tick.
+        double ease = WebRules.ease(pieces(entity));
+        if (ease <= 0.0) {
+            return;
+        }
         try {
             Vec3 stuck = (Vec3) STUCK.get(entity);
             if (stuck.lengthSqr() <= 1.0E-7) {
                 return;
             }
-            double ease = WebRules.ease(pieces(entity));
-            if (ease > 0.0 && inWeb(entity)) {
+            if (inWeb(entity)) {
                 STUCK.set(entity, new Vec3(WebRules.eased(stuck.x, ease), WebRules.eased(stuck.y, ease), WebRules.eased(stuck.z, ease)));
             }
         } catch (IllegalAccessException e) {

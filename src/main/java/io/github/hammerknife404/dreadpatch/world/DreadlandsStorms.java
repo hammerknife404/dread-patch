@@ -71,7 +71,7 @@ public final class DreadlandsStorms {
                         && io.github.hammerknife404.dreadpatch.magic.RegaliaBonuses.fullSet(io.github.hammerknife404.dreadpatch.item.DreadRegalia.pieces(living))) {
                     level0--;
                 }
-                if (level0 >= 0) {
+                if (level0 >= 0 && WeatherEffects.due(living, ModRegistries.RIMEFROST, level0)) {
                     living.addEffect(new MobEffectInstance(ModRegistries.RIMEFROST, StormRules.RIMEFROST_TICKS, level0, true, true));
                 }
             }

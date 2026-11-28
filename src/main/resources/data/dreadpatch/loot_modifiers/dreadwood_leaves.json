@@ -1,0 +1,10 @@
+{
+  "type": "dreadpatch:fallback_table",
+  "conditions": [
+    {
+      "condition": "minecraft:block_state_property",
+      "block": "iceandfire:dreadwood_leaves"
+    }
+  ],
+  "table": "dreadpatch:blocks/dreadwood_leaves"
+}
