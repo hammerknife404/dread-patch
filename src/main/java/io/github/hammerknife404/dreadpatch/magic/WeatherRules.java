@@ -14,6 +14,16 @@ public final class WeatherRules {
     /** How often its Whiteout is renewed on those out in it (with {@link #EFFECT_TICKS}), as the storm's Rimefrost is. */
     public static final int EFFECT_EVERY = 20;
     public static final int EFFECT_TICKS = 60;
+    /**
+     * Renewed only once this little is left (0.98.29): checked every {@link #EFFECT_EVERY}, so it's never let lapse
+     * (renewed with 21-30 left, or the check after), and not renewed, with its packet, every second.
+     */
+    public static final int RENEW_UNDER = 30;
+
+    /** Whether an effect with {@code ticksLeft} to run is due renewing. */
+    public static boolean renew(int ticksLeft) {
+        return ticksLeft <= RENEW_UNDER;
+    }
     /** A point of freezing damage this often under the open sky: Whiteout Dominion's. */
     public static final int FREEZE_EVERY = 60;
     public static final float FREEZE_DAMAGE = 1.0F;

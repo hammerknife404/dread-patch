@@ -16,6 +16,8 @@ import sys
 import time
 
 PROPERTIES = pathlib.Path(__file__).resolve().parents[2] / "run" / "server.properties"
+# The server's log: the run fails on any warning or error of ours logged since the server started (0.98.30).
+SERVER_LOG = pathlib.Path(__file__).resolve().parents[2] / "run" / "logs" / "latest.log"
 # The server config, which NeoForge reloads when it changes on disk.
 SERVER_CONFIG = pathlib.Path(__file__).resolve().parents[2] / "run" / "config" / "dreadpatch-server.toml"
 
@@ -69,7 +71,29 @@ class Rcon:
         return self._send(2, command)[1]
 
 
+def our_log_trouble(since):
+    """Warnings and errors of ours (our logger, our messages, or a stack trace through our code) logged after byte {since}."""
+    try:
+        with open(SERVER_LOG, "rb") as log:
+            log.seek(since)
+            lines = log.read().decode("utf-8", "replace").splitlines()
+    except OSError:
+        return []
+    trouble, last_level = [], None
+    for line in lines:
+        level = re.search(r"/(WARN|ERROR)\]", line)
+        if line.startswith("["):
+            last_level = level.group(1) if level else None
+        ours = "io.gi.ha.dr." in line or "dreadpatch" in line.lower() or "Dread Patch" in line or "io.github.hammerknife404" in line
+        if ours and (level or (last_level and line.lstrip().startswith(("at ", "Caused by")))):
+            trouble.append(line.strip()[:220])
+    return trouble
+
+
 def main():
+    # From the server's start (latest.log is this run of the server's): what fails to load (an advancement, a loot
+    # table) is logged as it boots, before the run.
+    log_start = 0
     props = server_properties()
     if props.get("enable-rcon") != "true":
         raise SystemExit("Set enable-rcon=true (and rcon.password) in " + str(PROPERTIES) + ", then restart the server")
@@ -1304,9 +1328,10 @@ def main():
         armed.append(m.group(1) if m else None)
     # One in five stays unarmed (0.85.0); the rest get one of these.
     record("a dread thrall that joins empty-handed is given a weapon, or (now and then) stays unarmed",
-           all(a in (None, "minecraft:bow", "minecraft:crossbow", "iceandfire:dread_sword") for a in armed) and any(armed),
+           all(a in (None, "minecraft:crossbow", "iceandfire:dread_sword") for a in armed) and any(armed),
            f"main hands: {armed}")
     rcon.run("kill @e[tag=smoke_thrall]")
+    # No bows since 0.98.32 (the owner: "instead they only carry crossbows"): one given a bow holds a crossbow, and shoots.
     for weapon in ("bow", "crossbow"):
         rcon.run("kill @e[type=arrow]")
         rcon.run('summon minecraft:cow 67.5 200 47.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_thrall_prey"]}')
@@ -1319,10 +1344,10 @@ def main():
             if "Test passed" in rcon.run("execute if entity @e[type=arrow]") or health("@e[tag=smoke_thrall_prey,limit=1]") < 10.0:
                 shot = True
                 break
-        record(f"a dread thrall with a {weapon} shoots at its prey", shot, "no arrow and no hurt cow within 10 s")
+        record(f"a dread thrall given a {weapon} shoots at its prey", shot, "no arrow and no hurt cow within 10 s")
         # 0.95.0: a punched cow passed the check above while Ice and Fire swapped every thrall's bow for a bone.
         hand = rcon.run("data get entity @e[tag=smoke_thrall,limit=1] HandItems[0].id")
-        record(f"and it still holds its {weapon} (0.95.0)", f"minecraft:{weapon}" in hand, hand.strip())
+        record(f"and it holds a crossbow (0.95.0, 0.98.32)", "minecraft:crossbow" in hand, hand.strip())
         rcon.run("kill @e[tag=smoke_thrall]")
         rcon.run("kill @e[tag=smoke_thrall_prey]")
         rcon.run("kill @e[type=arrow]")
@@ -1670,8 +1695,43 @@ def main():
     record("Lich Skull at 5 strikes three different foes (0.98.5)", all(struck), f"struck {struck}")
     record("and its skulls are spent", "Test failed" in rcon.run("execute if entity @e[type=dreadpatch:lich_skull]"), "skulls still flying")
     rcon.run("kill @e[tag=smoke_skull_h]")
+    rcon.run("kill @e[type=dreadpatch:lich_skull]")
+    # 0.98.24: every skull of a volley on one foe strikes (no hurt cooldown between them): 5 on one unarmoured 100-health
+    # husk take 30. (Probed by hand: 70 left, 3 of 3.)
+    rcon.run('summon minecraft:husk 42.5 200 44.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_skull_h","smoke_skull_one"],'
+             'attributes:[{id:"minecraft:generic.max_health",base:100d},{id:"minecraft:generic.armor",base:0d}],Health:100f}')
+    time.sleep(1.0)
+    rcon.run("cast @e[tag=smoke_skull_v,limit=1] dreadpatch:lich_skull 5")
+    time.sleep(3.0)
+    one = health("@e[tag=smoke_skull_one,limit=1]")
+    record("and all 5 land on one foe (0.98.24)", one <= 71.0, f"husk at {one} of 100")
+    rcon.run("kill @e[tag=smoke_skull_h]")
     rcon.run("kill @e[tag=smoke_skull_v]")
     rcon.run("kill @e[type=dreadpatch:lich_skull]")
+    # A Dread Lich casts it from its staff (0.98.24): on Hard, 3 of ours at once and none of Ice and Fire's own skulls.
+    # Summoned bare (no NBT), so it gets its staff; tagged after.
+    was_hard = re.search(r"The difficulty is (\w+)", rcon.run("difficulty"))
+    rcon.run("difficulty hard")
+    rcon.run("summon iceandfire:dread_lich 42.5 200 32.5")
+    time.sleep(0.5)
+    rcon.run("tag @e[type=iceandfire:dread_lich,x=40,y=198,z=30,dx=5,dy=5,dz=5,limit=1] add smoke_skull_lich")
+    rcon.run('summon minecraft:iron_golem 42.5 200 46.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_skull_h"],'
+             'attributes:[{id:"minecraft:generic.max_health",base:400d}],Health:400f}')
+    time.sleep(0.5)
+    rcon.run("damage @e[tag=smoke_skull_lich,limit=1] 1 minecraft:mob_attack by @e[tag=smoke_skull_h,limit=1]")
+    ours = theirs = 0
+    for _ in range(30):
+        time.sleep(0.5)
+        out = rcon.run("execute if entity @e[type=dreadpatch:lich_skull]")
+        ours = max(ours, int(out.rsplit(" ", 1)[1]) if "count:" in out else 0)
+        out = rcon.run("execute if entity @e[type=iceandfire:dread_lich_skull]")
+        theirs = max(theirs, int(out.rsplit(" ", 1)[1]) if "count:" in out else 0)
+    record("a Dread Lich casts Lich Skull, 3 on Hard (0.98.24)", ours >= 3 and theirs == 0, f"ours at most {ours}, Ice and Fire's {theirs}")
+    rcon.run("kill @e[tag=smoke_skull_lich]")
+    rcon.run("kill @e[tag=smoke_skull_h]")
+    rcon.run("kill @e[type=!minecraft:player,x=30,y=195,z=30,dx=25,dy=20,dz=25]")
+    rcon.run("kill @e[type=dreadpatch:lich_skull]")
+    rcon.run("difficulty " + (was_hard.group(1).lower() if was_hard else "easy"))
     rcon.run("fill 30 199 30 54 206 50 minecraft:air")
     rcon.run("forceload remove 30 30 54 50")
     rcon.run("kill @e[tag=smoke_caster]")
@@ -2681,6 +2741,9 @@ def main():
     set_config("whiteout_storms", 0)
     # /dreadpatch (0.56.0): its weather set and read back; the Dread raised on the pad.
     # /dreadpatch config (0.58.0): a setting read, set (saved to the file) and put back; a bad value refused.
+    # 0.98.24: patrols near spires have their own setting, every time by default.
+    out = rcon.run("dreadpatch config patrols_near_spires")
+    record("patrols near spires come every time by default (0.98.24)", "patrols_near_spires = 1" in out, out.strip())
     out = rcon.run("dreadpatch config flame_fade_max_seconds 50")
     record("/dreadpatch config sets a setting", "Set flame_fade_max_seconds to 50" in out, out.strip())
     out = rcon.run("dreadpatch config flame_fade_max_seconds")
@@ -3220,7 +3283,7 @@ def main():
                                                      f'{{condition:"minecraft:location_check",predicate:{{light:{{light:{{min:{lo},max:{hi}}}}}}}}}')
         record(f"{block.split(':')[1]} lights to {level}, no more than 6", lit(level, level), f"not {level} (more than 6: {lit(7, 15)})")
     rcon.run("fill 25 229 11 27 231 13 minecraft:air")
-    # The Dread Campfire (0.98.4): food laid on a lit one is gone in under 6 s, ash dropped in its place; something on it
+    # The Dread Campfire (0.98.4): food laid on a lit one is gone in under 6 s; something on it
     # burns as in rimefire, chilled and hurt (a pig, penned on it: NoAI mobs never move, so never touch it).
     rcon.run("fill 24 228 10 30 233 16 minecraft:stone")
     rcon.run("fill 25 229 11 29 232 15 minecraft:air")
@@ -3229,8 +3292,9 @@ def main():
     laid = "beef" in rcon.run("data get block 27 229 13 Items")
     time.sleep(6.0)
     left = rcon.run("data get block 27 229 13 Items")
-    ash = "Test passed" in rcon.run('execute if entity @e[type=item,x=24,y=228,z=10,dx=6,dy=5,dz=6,nbt={Item:{id:"iceandfire:ash"}}]')
-    record("food on a Dread Campfire sublimates to ash (0.98.4)", laid and "beef" not in left and "bread" not in left and ash, f"laid {laid}, left {left.strip()}, ash {ash}")
+    # Since 0.98.31 it's simply gone, nothing dropped (the owner: "destroyed in a few particles, not turned into an ash block").
+    dropped = "Test passed" in rcon.run('execute if entity @e[type=item,x=24,y=228,z=10,dx=6,dy=5,dz=6]')
+    record("food on a Dread Campfire is gone, nothing left (0.98.4, 0.98.31)", laid and "beef" not in left and "bread" not in left and not dropped, f"laid {laid}, left {left.strip()}, dropped {dropped}")
     rcon.run("kill @e[type=item]")
     rcon.run("fill 26 229 12 28 230 14 minecraft:glass")
     rcon.run("fill 27 229 13 27 230 13 minecraft:air")
@@ -3609,7 +3673,69 @@ def main():
     rcon.run("fill 1 199 1 30 199 14 minecraft:air")
     rcon.run("forceload remove 0 0 31 15")
 
+    # 0.98.31, the owner's notes: fire put out in her storm and the Dreadlands' whiteout, and her Sublimate.
+    rcon.run("forceload add 40 40 70 70")
+    rcon.run("fill 40 199 40 70 199 70 minecraft:stone")
+    rcon.run("fill 40 200 40 70 215 70 minecraft:air")
+    rcon.run("kill @e[type=!minecraft:player,x=40,y=195,z=40,dx=30,dy=25,dz=30]")
+    # Inside Whiteout Dominion (a villager's cast at its feet), a burning pig is put out within a second.
+    rcon.run('summon minecraft:villager 55.5 200 55.5 {NoAI:1b,PersistenceRequired:1b,Tags:["s_fire_v"],'
+             'active_effects:[{id:"minecraft:resistance",amplifier:4b,duration:-1}]}')
+    time.sleep(0.5)
+    rcon.run("cast @e[tag=s_fire_v,limit=1] dreadpatch:whiteout_dominion 1")
+    time.sleep(0.5)
+    rcon.run('summon minecraft:pig 58.5 200 55.5 {NoAI:1b,PersistenceRequired:1b,Tags:["s_fire_p"],Fire:200s}')
+    time.sleep(1.0)
+    fire = rcon.run("data get entity @e[tag=s_fire_p,limit=1] Fire")
+    record("fire is put out inside Whiteout Dominion (0.66.1)", re.search(r": -?[0-9]s", fire) is not None and "200s" not in fire, fire.strip())
+    rcon.run("kill @e[type=dreadpatch:whiteout_dominion]")
+    rcon.run("kill @e[type=!minecraft:player,x=40,y=195,z=40,dx=30,dy=25,dz=30]")
+    # Her Sublimate at 5 (0.98.31): two iron golems coming at her are caught in it at once (Whiteout of at most 2 s, its
+    # own); one alone is never (only on two or more).
+    def sublimated(golems):
+        rcon.run("kill @e[type=!minecraft:player,x=40,y=195,z=40,dx=30,dy=25,dz=30]")
+        rcon.run('summon dreadpatch:dread_queen 55.5 200 55.5 {PersistenceRequired:1b,Tags:["s_subl_q"]}')
+        time.sleep(2.5)
+        for i in range(golems):
+            rcon.run(f'summon minecraft:iron_golem 61.5 200 {55.5 + 2 * i} {{PersistenceRequired:1b,Tags:["s_subl_g","s_subl_g{i}"]}}')
+        for _ in range(16):
+            time.sleep(0.25)
+            hit = ["dreadpatch:whiteout" in rcon.run(f"data get entity @e[tag=s_subl_g{i},limit=1] active_effects") for i in range(golems)]
+            if all(hit):
+                return True
+        return False
+    record("the queen's Sublimate takes two golems at once (0.98.31)", sublimated(2), "not both within 4 s")
+    record("but not one alone", not sublimated(1), "a lone golem was whited out")
+    rcon.run("kill @e[type=!minecraft:player,x=40,y=195,z=40,dx=30,dy=25,dz=30]")
+    rcon.run("fill 40 199 40 70 215 70 minecraft:air")
+    rcon.run("forceload remove 40 40 70 70")
+    # In the Dreadlands' whiteout, fire under the open sky goes out; under a roof, or in plain snow, it burns on.
+    dl = "execute in dreadpatch:dreadlands run "
+    rcon.run(dl + "forceload add 1000 0")
+    time.sleep(2.0)
+    rcon.run(dl + "fill 995 260 -5 1005 260 5 minecraft:stone")
+    rcon.run(dl + "fill 1002 264 -1 1004 264 1 minecraft:stone")
+    burning = {}
+    for weather in ("whiteout", "snow"):
+        rcon.run(f"dreadpatch weather {weather} 120")
+        time.sleep(3.0)
+        rcon.run(dl + "kill @e[type=minecraft:pig,x=990,y=250,z=-10,dx=20,dy=30,dz=20]")
+        rcon.run(dl + 'summon minecraft:pig 998.5 261 0.5 {NoAI:1b,PersistenceRequired:1b,Tags:["s_wfire_open"],Fire:200s}')
+        rcon.run(dl + 'summon minecraft:pig 1003.5 261 0.5 {NoAI:1b,PersistenceRequired:1b,Tags:["s_wfire_roof"],Fire:200s}')
+        time.sleep(1.0)
+        burning[weather] = [re.search(r": [1-9][0-9]*s", rcon.run(dl + f"data get entity @e[tag={tag},limit=1] Fire")) is not None
+                            for tag in ("s_wfire_open", "s_wfire_roof")]
+    record("a whiteout puts out fire under the open sky, not under a roof (0.98.31)", burning["whiteout"] == [False, True], str(burning))
+    record("plain snow puts out neither", burning["snow"] == [True, True], str(burning))
+    rcon.run("dreadpatch weather clear 30")
+    rcon.run(dl + "kill @e[type=minecraft:pig,x=990,y=250,z=-10,dx=20,dy=30,dz=20]")
+    rcon.run(dl + "fill 995 260 -5 1005 264 5 minecraft:air")
+    rcon.run(dl + "forceload remove 1000 0")
+
     rcon.run("difficulty " + (first_difficulty.group(1).lower() if first_difficulty else "easy"))
+    # Nothing of ours went wrong in the log meanwhile (0.98.30; the review: a handler's exception logged and carried on).
+    trouble = our_log_trouble(log_start)
+    record("no warning or error of ours in the server log", not trouble, "\n      ".join(trouble[:15]) + (f"\n      ... {len(trouble)} in all" if len(trouble) > 15 else ""))
     print(f"{sum(results)}/{len(results)} passed")
     if "--keep" not in sys.argv:
         rcon.run("stop")

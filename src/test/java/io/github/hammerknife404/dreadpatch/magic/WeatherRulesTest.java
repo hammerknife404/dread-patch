@@ -63,4 +63,22 @@ class WeatherRulesTest {
         assertFalse(storms.update(true, false, 2, n -> 0));
         assertTrue(storms.whiteout, "rolled once, as the storm starts");
     }
+
+    @Test
+    void weatherEffectsRenewBeforeTheyLapse() {
+        // Checked every EFFECT_EVERY: from a fresh EFFECT_TICKS, some check renews it before it runs out.
+        for (int start = WeatherRules.EFFECT_TICKS; start > 0; start -= WeatherRules.EFFECT_EVERY) {
+            if (WeatherRules.renew(start)) {
+                return;
+            }
+            org.junit.jupiter.api.Assertions.assertTrue(start - WeatherRules.EFFECT_EVERY > 0, "lapsed unrenewed from " + start);
+        }
+        org.junit.jupiter.api.Assertions.fail("never renewed");
+    }
+
+    @Test
+    void notRenewedWhileFresh() {
+        org.junit.jupiter.api.Assertions.assertFalse(WeatherRules.renew(WeatherRules.EFFECT_TICKS));
+        org.junit.jupiter.api.Assertions.assertTrue(WeatherRules.renew(WeatherRules.EFFECT_TICKS - 2 * WeatherRules.EFFECT_EVERY));
+    }
 }

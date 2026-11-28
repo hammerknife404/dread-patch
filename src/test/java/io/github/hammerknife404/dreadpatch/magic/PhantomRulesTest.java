@@ -53,4 +53,13 @@ class PhantomRulesTest {
         assertTrue(PhantomRules.firstSwoopTicks(PhantomRules.NORMAL) < PhantomRules.firstSwoopTicks(PhantomRules.EASY));
         assertEquals(10, PhantomRules.firstSwoopTicks(PhantomRules.EASY));
     }
+
+    @Test
+    void aFlockIsQuieterEach() {
+        org.junit.jupiter.api.Assertions.assertEquals(1.0F, PhantomRules.crowdVolume(1));
+        org.junit.jupiter.api.Assertions.assertEquals(0.5F, PhantomRules.crowdVolume(4), 1.0E-6F);
+        org.junit.jupiter.api.Assertions.assertEquals(PhantomRules.CROWD_FLOOR, PhantomRules.crowdVolume(40));
+        // Its swoop heard close by: at most 16 blocks (a volume of 1 or less).
+        org.junit.jupiter.api.Assertions.assertTrue(PhantomRules.SWOOP_VOLUME * PhantomRules.VOLUME <= 1.0F);
+    }
 }

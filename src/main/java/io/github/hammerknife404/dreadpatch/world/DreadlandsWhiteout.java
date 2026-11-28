@@ -1,5 +1,6 @@
 package io.github.hammerknife404.dreadpatch.world;
 
+import net.minecraft.core.BlockPos;
 import java.util.ArrayList;
 import java.util.List;
 import com.iafenvoy.iceandfire.entity.util.IDreadMob;
@@ -36,6 +37,22 @@ public final class DreadlandsWhiteout {
     public static void register(IEventBus gameBus) {
         gameBus.addListener(DreadlandsWhiteout::onLevelTick);
         gameBus.addListener(DreadlandsWhiteout::onJoin);
+        gameBus.addListener(DreadlandsWhiteout::onEntityTick);
+    }
+
+    /**
+     * Its cold puts out fire under the open sky, every tick (0.98.31, the owner: "Fire aspect like burning on mobs is put
+     * out in whiteout dominion or during a whiteout storm"), as her Whiteout Dominion's does inside it (0.66.1): every
+     * tick, as a Fire Aspect blade relights with each hit. Only what's burning is looked at further.
+     */
+    private static void onEntityTick(net.neoforged.neoforge.event.tick.EntityTickEvent.Post event) {
+        Entity entity = event.getEntity();
+        if (!entity.isOnFire() || !(entity.level() instanceof ServerLevel level) || !Dreadlands.is(level) || !level.isRaining()
+                || !DreadlandsData.get(level.getServer()).storms().whiteout
+                || !level.canSeeSky(BlockPos.containing(entity.getX(), entity.getEyeY(), entity.getZ()))) {
+            return;
+        }
+        entity.clearFire();
     }
 
     private static void onLevelTick(LevelTickEvent.Post event) {
@@ -64,7 +81,9 @@ public final class DreadlandsWhiteout {
         for (Entity entity : all) {
             if (entity instanceof LivingEntity living && living.isAlive() && !(living instanceof IDreadMob) && !living.isSpectator()
                     && DreadlandsStorms.exposed(level, living)) {
-                living.addEffect(new MobEffectInstance(ModRegistries.WHITEOUT, WeatherRules.EFFECT_TICKS, 0, true, true));
+                if (WeatherEffects.due(living, ModRegistries.WHITEOUT, 0)) {
+                    living.addEffect(new MobEffectInstance(ModRegistries.WHITEOUT, WeatherRules.EFFECT_TICKS, 0, true, true));
+                }
                 if (freeze && living.canFreeze() && living.hurt(level.damageSources().freeze(), WeatherRules.FREEZE_DAMAGE)
                         && living.isDeadOrDying() && !(living instanceof Player) && WhiteoutDominion.canRise(living)
                         && level.getRandom().nextFloat() < WeatherRules.RISE_CHANCE) {

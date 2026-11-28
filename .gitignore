@@ -46,3 +46,5 @@ __pycache__/
 
 ### Modpack exports dropped in for reference ###
 *.mrpack
+# The owner's pack exports as instance zips (1.3.6d on)
+/The Living World*.zip

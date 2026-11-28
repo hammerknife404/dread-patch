@@ -68,8 +68,6 @@ public final class ThrallWeapons {
         gameBus.addListener(ThrallWeapons::onIncoming);
         gameBus.addListener(ThrallWeapons::onHit);
         gameBus.addListener(ThrallWeapons::onTick);
-        gameBus.addListener(ThrallWeapons::keepBow);
-        gameBus.addListener(ThrallWeapons::giveBowBack);
         gameBus.addListener(ThrallWeapons::onImpact);
     }
 
@@ -87,12 +85,14 @@ public final class ThrallWeapons {
             if (thrall.getMainHandItem().isEmpty()) {
                 ItemStack weapon = switch (ThrallArms.weapon(thrall.getRandom().nextDouble())) {
                     case NONE -> ItemStack.EMPTY;
-                    case BOW -> new ItemStack(Items.BOW);
                     case CROSSBOW -> new ItemStack(Items.CROSSBOW);
                     case DREAD_SWORD -> new ItemStack(IafItems.DREAD_SWORD.get());
                 };
                 thrall.setItemSlot(EquipmentSlot.MAINHAND, weapon);
             }
+        }
+        if (thrall.getMainHandItem().is(Items.BOW)) {
+            thrall.setItemSlot(EquipmentSlot.MAINHAND, crossbowFor(thrall.getMainHandItem()));
         }
         // Over its melee goal (2): the same flags, so only one of them runs.
         thrall.goalSelector.addGoal(1, new ShootGoal(thrall));
@@ -116,27 +116,19 @@ public final class ThrallWeapons {
     }
 
     /**
-     * Its bow kept (0.95.0): Ice and Fire's thrall puts a bone in its hand in place of a bow every tick
-     * ({@code DreadThrallEntity.aiStep}), so the bows 0.84.4 gave thralls never shot (only crossbows did). Its bow is noted
-     * before its tick and handed back after: its goals (in {@code aiStep}, before the swap) see the bow, and its equipment
-     * is sent at the start of a tick, so the bone is never seen or saved.
+     * No bows (0.98.32, the owner: "remove dread thralls from carrying bows, to avoid them carrying a bone visually, instead
+     * they only carry crossbows"): Ice and Fire's thrall puts a bone in its hand for a bow every tick, and 0.95.0's way round
+     * that still let the bone show now and then. A thrall holding a bow (one armed before, or given one) has it swapped for a
+     * crossbow as it joins, its enchantments kept where a crossbow takes them.
      */
-    private static void keepBow(EntityTickEvent.Pre event) {
-        if (event.getEntity() instanceof DreadThrallEntity thrall && !thrall.level().isClientSide && thrall.getMainHandItem().is(Items.BOW)) {
-            BOWS.put(thrall, thrall.getMainHandItem().copy());
+    private static ItemStack crossbowFor(ItemStack bow) {
+        ItemStack crossbow = new ItemStack(Items.CROSSBOW);
+        crossbow.set(net.minecraft.core.component.DataComponents.ENCHANTMENTS, bow.get(net.minecraft.core.component.DataComponents.ENCHANTMENTS));
+        if (bow.has(net.minecraft.core.component.DataComponents.CUSTOM_NAME)) {
+            crossbow.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, bow.get(net.minecraft.core.component.DataComponents.CUSTOM_NAME));
         }
+        return crossbow;
     }
-
-    private static void giveBowBack(EntityTickEvent.Post event) {
-        if (event.getEntity() instanceof DreadThrallEntity thrall && !thrall.level().isClientSide) {
-            ItemStack bow = BOWS.remove(thrall);
-            if (bow != null && thrall.getMainHandItem().is(Items.BONE)) {
-                thrall.setItemSlot(EquipmentSlot.MAINHAND, bow);
-            }
-        }
-    }
-
-    private static final Map<DreadThrallEntity, ItemStack> BOWS = new WeakHashMap<>();
 
     private static void onTick(EntityTickEvent.Post event) {
         if (!(event.getEntity() instanceof DreadThrallEntity thrall) || thrall.level().isClientSide) {

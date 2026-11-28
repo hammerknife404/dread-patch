@@ -6,18 +6,15 @@ import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.ContainerHelper;
-import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -27,11 +24,11 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * What lies on a Dread Campfire (0.98.4): up to {@link CampfireRules#SLOTS} pieces of food, as on a campfire, each with
  * how long it's lain. Lit, each sublimates after {@link CampfireRules#SUBLIMATE_TICKS}: gone, with a burst of rime smoke
- * and a hiss, and {@link CampfireRules#ASH} of Ice and Fire's ash dropped. Sent to clients to be drawn as a campfire's
+ * and a hiss, nothing left (0.98.31, the owner: "Food cooked on a rime campfire is destroyed in a few particles, not turned
+ * into an ash block"; Ice and Fire's ash dropped until then). Sent to clients to be drawn as a campfire's
  * food is ({@code client/DreadCampfireRenderer}).
  */
 public class DreadCampfireBlockEntity extends BlockEntity {
-    private static final ResourceLocation ASH = ResourceLocation.fromNamespaceAndPath("iceandfire", "ash");
     private final NonNullList<ItemStack> items = NonNullList.withSize(CampfireRules.SLOTS, ItemStack.EMPTY);
     private final int[] lain = new int[CampfireRules.SLOTS];
 
@@ -66,8 +63,6 @@ public class DreadCampfireBlockEntity extends BlockEntity {
                 campfire.items.set(i, ItemStack.EMPTY);
                 campfire.lain[i] = 0;
                 changed = true;
-                Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5,
-                        new ItemStack(BuiltInRegistries.ITEM.get(ASH), CampfireRules.ASH));
                 if (level instanceof ServerLevel server) {
                     server.sendParticles(ModRegistries.RIME_SMOKE_SMALL.get(), pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5, 12, 0.2, 0.1, 0.2, 0.02);
                     server.sendParticles(ParticleTypes.SNOWFLAKE, pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5, 6, 0.2, 0.1, 0.2, 0.02);
