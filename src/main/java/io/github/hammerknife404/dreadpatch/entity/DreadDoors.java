@@ -93,33 +93,77 @@ public final class DreadDoors {
     static final class IronDoorGoal extends BreakDoorGoal {
         IronDoorGoal(Mob mob) {
             super(mob, IRON_TIMES * 240, DreadPatchConfig::dreadBreakIronDoors);
+            // Its feet held while it works (0.98.30): 24 s at a door it can't see through, it forgot what it was after,
+            // and wandering walked it off before the door gave (the smoke test's flaky door, the rest of the time).
+            this.setFlags(java.util.EnumSet.of(Flag.MOVE));
         }
 
         @Override
         public boolean canUse() {
-            if (!this.mob.horizontalCollision || !(this.mob.getNavigation() instanceof GroundPathNavigation navigation)
+            if (!(this.mob.getNavigation() instanceof GroundPathNavigation navigation)
                     || !DreadPatchConfig.dreadBreakIronDoors(this.mob.level().getDifficulty())
                     || !EventHooks.canEntityGrief(this.mob.level(), this.mob)) {
                 return false;
             }
-            Path path = navigation.getPath();
-            if (path == null || path.isDone()) {
-                return false;
-            }
             this.hasDoor = false;
-            for (int i = 0; i < Math.min(path.getNextNodeIndex() + 2, path.getNodeCount()) && !this.hasDoor; i++) {
-                Node node = path.getNode(i);
-                BlockPos pos = new BlockPos(node.x, node.y + 1, node.z);
-                if (this.mob.distanceToSqr(pos.getX(), this.mob.getY(), pos.getZ()) <= 2.25 && iron(this.mob.level().getBlockState(pos))) {
-                    this.doorPos = pos;
-                    this.hasDoor = true;
+            Path path = navigation.getPath();
+            // Pushing into it along its path, as vanilla's.
+            if (this.mob.horizontalCollision && path != null && !path.isDone()) {
+                for (int i = 0; i < Math.min(path.getNextNodeIndex() + 2, path.getNodeCount()) && !this.hasDoor; i++) {
+                    Node node = path.getNode(i);
+                    BlockPos pos = new BlockPos(node.x, node.y + 1, node.z);
+                    if (this.mob.distanceToSqr(pos.getX(), this.mob.getY(), pos.getZ()) <= 2.25 && iron(this.mob.level().getBlockState(pos))) {
+                        this.doorPos = pos;
+                        this.hasDoor = true;
+                    }
                 }
             }
             if (!this.hasDoor) {
-                this.doorPos = this.mob.blockPosition().above();
-                this.hasDoor = iron(this.mob.level().getBlockState(this.doorPos));
+                // Or standing at it with what it fights beyond (0.98.30): a knight 1.5 times a man's size stands with its
+                // middle a block short of the door, not in it, and its path was often dropped as it stood stuck there, so
+                // vanilla's look (its path, else the block it stands in) found no door and it waited (the smoke test's
+                // flaky door: half its runs).
+                BlockPos ahead = this.ahead();
+                if (ahead != null) {
+                    this.doorPos = ahead;
+                    this.hasDoor = true;
+                }
             }
             return this.hasDoor && !this.isOpen();
+        }
+
+        /**
+         * Kept at it within 2 blocks of the door plus its own width (0.98.30): vanilla's 2 is a zombie's, and a knight
+         * 1.5 times a man's size, shoved back half a block as it worked, lost the door and started over, 24 s each time.
+         */
+        @Override
+        public boolean canContinueToUse() {
+            return this.breakTime <= this.getDoorBreakTime() && !this.isOpen()
+                    && this.doorPos.closerToCenterThan(this.mob.position(), 2.0 + this.mob.getBbWidth())
+                    && DreadPatchConfig.dreadBreakIronDoors(this.mob.level().getDifficulty())
+                    && this.mob.level().getBlockState(this.doorPos).getBlock() instanceof DoorBlock;
+        }
+
+        /** An iron door touching its front, between it and its target; null if none. */
+        private BlockPos ahead() {
+            net.minecraft.world.entity.LivingEntity target = this.mob.getTarget();
+            if (target == null) {
+                return null;
+            }
+            net.minecraft.world.phys.Vec3 toward = target.position().subtract(this.mob.position()).multiply(1.0, 0.0, 1.0);
+            if (toward.lengthSqr() < 1.0E-4) {
+                return null;
+            }
+            toward = toward.normalize();
+            double reach = this.mob.getBbWidth() * 0.5 + 0.5;
+            for (int up = 0; up <= 1; up++) {
+                BlockPos pos = BlockPos.containing(this.mob.getX() + toward.x * reach, this.mob.getY() + up, this.mob.getZ() + toward.z * reach);
+                if (iron(this.mob.level().getBlockState(pos))) {
+                    // Its upper half, as vanilla's goal holds a door by.
+                    return this.mob.level().getBlockState(pos).getValue(DoorBlock.HALF) == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER ? pos.above() : pos;
+                }
+            }
+            return null;
         }
 
         @Override

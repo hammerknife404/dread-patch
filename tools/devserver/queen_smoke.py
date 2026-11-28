@@ -16,6 +16,8 @@ import sys
 import time
 
 PROPERTIES = pathlib.Path(__file__).resolve().parents[2] / "run" / "server.properties"
+# The server's log: the run fails on any warning or error of ours logged since the server started (0.98.30).
+SERVER_LOG = pathlib.Path(__file__).resolve().parents[2] / "run" / "logs" / "latest.log"
 # The server config, which NeoForge reloads when it changes on disk.
 SERVER_CONFIG = pathlib.Path(__file__).resolve().parents[2] / "run" / "config" / "dreadpatch-server.toml"
 
@@ -69,7 +71,29 @@ class Rcon:
         return self._send(2, command)[1]
 
 
+def our_log_trouble(since):
+    """Warnings and errors of ours (our logger, our messages, or a stack trace through our code) logged after byte {since}."""
+    try:
+        with open(SERVER_LOG, "rb") as log:
+            log.seek(since)
+            lines = log.read().decode("utf-8", "replace").splitlines()
+    except OSError:
+        return []
+    trouble, last_level = [], None
+    for line in lines:
+        level = re.search(r"/(WARN|ERROR)\]", line)
+        if line.startswith("["):
+            last_level = level.group(1) if level else None
+        ours = "io.gi.ha.dr." in line or "dreadpatch" in line.lower() or "Dread Patch" in line or "io.github.hammerknife404" in line
+        if ours and (level or (last_level and line.lstrip().startswith(("at ", "Caused by")))):
+            trouble.append(line.strip()[:220])
+    return trouble
+
+
 def main():
+    # From the server's start (latest.log is this run of the server's): what fails to load (an advancement, a loot
+    # table) is logged as it boots, before the run.
+    log_start = 0
     props = server_properties()
     if props.get("enable-rcon") != "true":
         raise SystemExit("Set enable-rcon=true (and rcon.password) in " + str(PROPERTIES) + ", then restart the server")
@@ -3648,6 +3672,9 @@ def main():
     rcon.run("forceload remove 0 0 31 15")
 
     rcon.run("difficulty " + (first_difficulty.group(1).lower() if first_difficulty else "easy"))
+    # Nothing of ours went wrong in the log meanwhile (0.98.30; the review: a handler's exception logged and carried on).
+    trouble = our_log_trouble(log_start)
+    record("no warning or error of ours in the server log", not trouble, "\n      ".join(trouble[:15]) + (f"\n      ... {len(trouble)} in all" if len(trouble) > 15 else ""))
     print(f"{sum(results)}/{len(results)} passed")
     if "--keep" not in sys.argv:
         rcon.run("stop")
