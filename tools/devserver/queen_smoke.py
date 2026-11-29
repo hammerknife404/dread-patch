@@ -3507,9 +3507,11 @@ def main():
     time.sleep(1.2)
     check("and its own pace once it's not", "attribute 0000004b-0000-004b-0000-004b00000014 minecraft:generic.movement_speed get", "is 0.3")
     rcon.run("kill 0000004b-0000-004b-0000-004b00000014")
-    rcon.run('summon minecraft:horse 117.5 219 8.5 {UUID:[I;75,75,75,22],NoAI:1b,PersistenceRequired:1b,Silent:1b}')
-    rcon.run('summon iceandfire:dread_horse 124.5 219 8.5 {UUID:[I;75,75,75,23],NoAI:1b,PersistenceRequired:1b,Silent:1b}')
-    rcon.run('summon iceandfire:dread_knight 119.5 219 8.5 {UUID:[I;75,75,75,24],PersistenceRequired:1b,Silent:1b}')
+    # (1.0.0: the Dread Horse the nearer: the knight goes for the living horse, and mid-fight takes only a horse nearer
+    # than what it fights.)
+    rcon.run('summon minecraft:horse 115.5 219 8.5 {UUID:[I;75,75,75,22],NoAI:1b,PersistenceRequired:1b,Silent:1b}')
+    rcon.run('summon iceandfire:dread_horse 123.5 219 8.5 {UUID:[I;75,75,75,23],NoAI:1b,PersistenceRequired:1b,Silent:1b}')
+    rcon.run('summon iceandfire:dread_knight 120.5 219 8.5 {UUID:[I;75,75,75,24],PersistenceRequired:1b,Silent:1b}')
     mounted = False
     for _ in range(40):
         time.sleep(0.5)

@@ -10,6 +10,8 @@ package io.github.hammerknife404.dreadpatch.magic;
 public final class SizeRules {
     /** How much of its size's difference from 1 its damage takes. */
     public static final double DAMAGE_SHARE = 0.5;
+    /** Below this a size was never rolled (it's 0 then: summoned with data, skipping Ice and Fire's roll): left alone. */
+    public static final float MIN_ROLLED = 0.1F;
 
     private SizeRules() {
     }

@@ -43,7 +43,9 @@ public final class DreadSizes {
             return;
         }
         float size = size(living);
-        if (Float.isNaN(size)) {
+        // Unrolled (1.0.0, the smoke test): one summoned with data skips Ice and Fire's finalizeSpawn, so its size stays 0,
+        // and scaling by it cut its max health to 1. It keeps its kind's.
+        if (Float.isNaN(size) || size < SizeRules.MIN_ROLLED) {
             return;
         }
         boolean full = living.getHealth() >= living.getMaxHealth();
