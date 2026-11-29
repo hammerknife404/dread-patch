@@ -239,7 +239,8 @@ public final class DreadKnights {
 
         @Override
         public boolean canUse() {
-            if (this.knight.isPassenger()) {
+            // Not mid-fight (0.99.0, the reviews: a free horse it couldn't reach froze a fighting knight, this goal over all).
+            if (this.knight.isPassenger() || this.knight.getTarget() != null && this.knight.getTarget().isAlive()) {
                 this.near = java.util.List.of();
                 return false;
             }
@@ -253,13 +254,15 @@ public final class DreadKnights {
             if (this.near.isEmpty()) {
                 return false;
             }
-            this.horse = this.near.getFirst();
-            return true;
+            this.horse = this.near.stream().filter(h -> h.isAlive() && !h.isVehicle())
+                    .min(java.util.Comparator.comparingDouble(this.knight::distanceToSqr)).orElse(null);
+            return this.horse != null;
         }
 
         @Override
         public boolean canContinueToUse() {
-            return !this.knight.isPassenger() && this.horse != null && this.horse.isAlive() && !this.horse.isVehicle();
+            return !this.knight.isPassenger() && this.horse != null && this.horse.isAlive() && !this.horse.isVehicle()
+                    && (this.knight.getTarget() == null || !this.knight.getTarget().isAlive());
         }
 
         @Override
@@ -305,6 +308,7 @@ public final class DreadKnights {
             return;
         }
         aimFromSaddle(knight);
+        dismountIfStuck(knight);
         Pose pose = knight.getPose();
         if (pose != Pose.STANDING && pose != Pose.CROUCHING) {
             return;
@@ -314,6 +318,34 @@ public final class DreadKnights {
             knight.setPose(Pose.CROUCHING);
         } else if (!low && pose == Pose.CROUCHING) {
             knight.setPose(Pose.STANDING);
+        }
+    }
+
+    /** How long each mounted knight's path hasn't reached its target. */
+    private static final java.util.Map<DreadKnightEntity, Integer> SHORT = new java.util.WeakHashMap<>();
+    /** A mounted knight whose way to its target falls short this long gets down. */
+    static final int DISMOUNT_AFTER = 60;
+
+    /**
+     * Down from its horse to go on foot (0.99.0, the reviews): riding, it paths as the horse (too big for a doorway, and
+     * no door breaker), so a villager behind a door it could break was out of reach for good. Its path (the horse's)
+     * falling short of its target for {@link #DISMOUNT_AFTER} ticks, it gets off; it won't mount again while it fights.
+     */
+    private static void dismountIfStuck(DreadKnightEntity knight) {
+        net.minecraft.world.entity.LivingEntity target = knight.getTarget();
+        if (!(knight.getVehicle() instanceof com.iafenvoy.iceandfire.entity.DreadHorseEntity) || target == null || !target.isAlive()) {
+            SHORT.remove(knight);
+            return;
+        }
+        Path path = knight.getNavigation().getPath();
+        if (path != null && path.canReach() || knight.distanceToSqr(target) < 16.0) {
+            SHORT.remove(knight);
+            return;
+        }
+        int ticks = SHORT.merge(knight, 1, Integer::sum);
+        if (ticks >= DISMOUNT_AFTER) {
+            SHORT.remove(knight);
+            knight.stopRiding();
         }
     }
 
@@ -360,10 +392,32 @@ public final class DreadKnights {
         @Override
         protected PathFinder createPathFinder(int maxVisitedNodes) {
             this.nodeEvaluator = new WalkNodeEvaluator() {
+                /** Whether it may break iron doors now: then a closed one is a way through, to plan into (0.99.0). */
+                private boolean ironDoors;
+
                 @Override
                 public void prepare(PathNavigationRegion region, Mob mob) {
                     super.prepare(region, mob);
                     this.entityHeight = (int) Math.floor(KnightRules.crouchedHeight(mob.getBbHeight()) + 1.0F);
+                    this.ironDoors = DreadDoors.mayBreakIron(mob);
+                }
+
+                /**
+                 * A closed iron door read as a door it can pass, as vanilla reads a wooden one for a zombie (0.99.0, two
+                 * reviews of the owner's "They still have issues targetting the villagers i used for testing behind iron
+                 * doors"): with only its malus at 0, vanilla's pathfinder still never stepped on past one (from a closed
+                 * door's node it sweeps the mob's box from where it stands now, through the panel), so a path to a
+                 * villager in a house ended at the bit of wall nearest it, and the knight pushed at the wall, the door
+                 * never in its way.
+                 */
+                @Override
+                public java.util.Set<net.minecraft.world.level.pathfinder.PathType> getPathTypeWithinMobBB(
+                        net.minecraft.world.level.pathfinder.PathfindingContext context, int x, int y, int z) {
+                    java.util.Set<net.minecraft.world.level.pathfinder.PathType> types = super.getPathTypeWithinMobBB(context, x, y, z);
+                    if (this.ironDoors && types.remove(net.minecraft.world.level.pathfinder.PathType.DOOR_IRON_CLOSED)) {
+                        types.add(net.minecraft.world.level.pathfinder.PathType.WALKABLE_DOOR);
+                    }
+                    return types;
                 }
             };
             this.nodeEvaluator.setCanPassDoors(true);

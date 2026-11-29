@@ -46,10 +46,14 @@ public class DreadFishRenderer extends MobRenderer<DreadFish, DreadFishModel> {
         @Override
         public void render(PoseStack poseStack, MultiBufferSource buffers, int light, DreadFish fish, float limbSwing, float limbSwingAmount,
                            float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
-            if (fish.isInvisible() || this.lure && !fish.lureLit()) {
+            float level = this.lure ? fish.lureLevel(partialTick) : 1.0F;
+            if (fish.isInvisible() || level <= 0.01F) {
                 return;
             }
-            this.getParentModel().renderToBuffer(poseStack, buffers.getBuffer(this.type), 0xF000F0, OverlayTexture.NO_OVERLAY);
+            // Drawn added onto what's behind it: darker is dimmer, so its brightness is its colour (0.99.0: easing).
+            int channel = Math.round(255.0F * Math.min(1.0F, level));
+            int colour = 0xFF000000 | channel << 16 | channel << 8 | channel;
+            this.getParentModel().renderToBuffer(poseStack, buffers.getBuffer(this.type), 0xF000F0, OverlayTexture.NO_OVERLAY, colour);
         }
     }
 }

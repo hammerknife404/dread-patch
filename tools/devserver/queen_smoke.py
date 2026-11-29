@@ -3732,6 +3732,86 @@ def main():
     rcon.run(dl + "fill 995 260 -5 1005 264 5 minecraft:air")
     rcon.run(dl + "forceload remove 1000 0")
 
+    # 0.99.0, two reviews of the owner's "They still have issues targetting the villagers i used for testing behind iron
+    # doors": a knight never hit, starting 12 off, notices a villager shut in a 5x5 stone room (an iron door mid-wall, the
+    # villager in a back corner), paths into the door, and breaks it; mounted, it gets down to. (Probed: 4 of 5 before the
+    # range went to 20; the fifth started past 16.)
+    set_config("dread_break_iron_doors", "true")
+    was = re.search(r"The difficulty is (\w+)", rcon.run("difficulty"))
+    rcon.run("difficulty hard")
+    rcon.run("forceload add 80 80 120 120")
+
+    def shut_in(mounted):
+        rcon.run("kill @e[type=!minecraft:player,x=80,y=195,z=80,dx=40,dy=25,dz=40]")
+        rcon.run("fill 80 199 80 120 199 120 minecraft:stone")
+        rcon.run("fill 80 200 80 120 215 120 minecraft:air")
+        rcon.run("fill 100 200 100 106 203 106 minecraft:stone")
+        rcon.run("fill 101 200 101 105 202 105 minecraft:air")
+        rcon.run("setblock 103 201 106 minecraft:glass")
+        rcon.run("setblock 100 200 103 minecraft:iron_door[half=lower,facing=east]")
+        rcon.run("setblock 100 201 103 minecraft:iron_door[half=upper,facing=east]")
+        rcon.run('summon minecraft:villager 104.5 200 104.5 {NoAI:1b,PersistenceRequired:1b,Tags:["s_shut_v"],'
+                 'active_effects:[{id:"minecraft:resistance",amplifier:4b,duration:-1}]}')
+        if mounted:
+            rcon.run('summon iceandfire:dread_horse 92.5 200 98.5 {PersistenceRequired:1b,Tags:["s_shut_h"]}')
+        rcon.run('summon iceandfire:dread_knight 92.5 200 98.5 {PersistenceRequired:1b,Tags:["s_shut_k"],HandItems:[{id:"iceandfire:dread_sword",count:1},{}]}')
+        if mounted:
+            time.sleep(0.5)
+            rcon.run("ride @e[tag=s_shut_k,limit=1] mount @e[tag=s_shut_h,limit=1]")
+        for _ in range(140):
+            time.sleep(0.5)
+            if "Test failed" in rcon.run("execute if block 100 200 103 minecraft:iron_door"):
+                return True
+        return False
+    record("a knight finds a villager shut behind an iron door and breaks in (0.99.0)", shut_in(False), "the door stood 70 s")
+    record("and a mounted one gets down to (0.99.0)", shut_in(True), "the door stood 70 s")
+    rcon.run("kill @e[type=!minecraft:player,x=80,y=195,z=80,dx=40,dy=25,dz=40]")
+    rcon.run("fill 80 199 80 120 215 120 minecraft:air")
+    rcon.run("forceload remove 80 80 120 120")
+    rcon.run("difficulty " + (was.group(1).lower() if was else "easy"))
+
+    # 0.99.0: shields and back banners rolled as the Dread first join (thralls and liches shields, knights and liches
+    # banners, knights no shield), the Dread Banner on a boss's Syndrigossa, and beasts' and scuttlers' health with size.
+    rcon.run("forceload add 40 40 70 70")
+    rcon.run("fill 40 199 40 70 199 70 minecraft:stone")
+    rcon.run("fill 40 200 40 70 215 70 minecraft:air")
+    rcon.run("kill @e[type=!minecraft:player,x=40,y=195,z=40,dx=30,dy=25,dz=30]")
+
+    def how_many(selector):
+        out = rcon.run(f"execute if entity {selector}")
+        return int(out.rsplit(" ", 1)[1]) if "count:" in out else 0
+    gear = {}
+    for kind, n in (("dread_thrall", 60), ("dread_lich", 40), ("dread_knight", 40)):
+        for i in range(n):
+            rcon.run(f'summon iceandfire:{kind} {41 + (i % 28)}.5 200 {41 + (i // 28) * 2}.5 {{NoAI:1b,PersistenceRequired:1b,Tags:["s_gear"]}}')
+        time.sleep(1.0)
+        gear[kind] = (how_many('@e[tag=s_gear,nbt={HandItems:[{},{id:"minecraft:shield"}]}]'),
+                      how_many('@e[tag=s_gear,nbt={body_armor_item:{id:"minecraft:black_banner"}}]'))
+        rcon.run("kill @e[tag=s_gear]")
+    record("some thralls and liches bear Dread Shields, knights none (0.99.0)",
+           gear["dread_thrall"][0] > 0 and gear["dread_lich"][0] > 0 and gear["dread_knight"][0] == 0, str(gear))
+    record("some knights and liches carry the Dread Banner, thralls none (0.99.0)",
+           gear["dread_knight"][1] > 0 and gear["dread_lich"][1] > 0 and gear["dread_thrall"][1] == 0, str(gear))
+    sizes = []
+    for i in range(5):
+        rcon.run(f"summon iceandfire:dread_scuttler {44 + i * 4}.5 200 50.5")
+    time.sleep(2.5)
+    for k in range(5):
+        rcon.run(f"tag @e[type=iceandfire:dread_scuttler,tag=!s_sized,limit=1] add s_size{k}")
+        rcon.run(f"tag @e[tag=s_size{k}] add s_sized")
+        m = re.search(r"is ([\d.]+)", rcon.run(f"attribute @e[tag=s_size{k},limit=1] minecraft:generic.max_health get"))
+        sizes.append(round(float(m.group(1)), 1) if m else None)
+    record("scuttlers' health goes with their size (0.99.0)", all(sizes) and len(set(sizes)) > 1 and any(h != 40.0 for h in sizes), f"max health {sizes}")
+    rcon.run("kill @e[type=!minecraft:player,x=40,y=195,z=40,dx=30,dy=25,dz=30]")
+    rcon.run('summon dreadpatch:dread_queen 55.5 200 55.5 {WithSyndrigossa:1b,PersistenceRequired:1b,Tags:["s_banner_q"]}')
+    time.sleep(2.0)
+    check("a boss's Syndrigossa bears the Dread Banner (0.99.0)", "data get entity @e[type=dreadpatch:syndrigossa,limit=1,sort=nearest] Banner", "1b")
+    rcon.run("kill @e[type=dreadpatch:syndrigossa]")
+    rcon.run("kill @e[type=dreadpatch:dread_queen]")
+    rcon.run("kill @e[type=!minecraft:player,x=40,y=195,z=40,dx=30,dy=60,dz=30]")
+    rcon.run("fill 40 199 40 70 215 70 minecraft:air")
+    rcon.run("forceload remove 40 40 70 70")
+
     rcon.run("difficulty " + (first_difficulty.group(1).lower() if first_difficulty else "easy"))
     # Nothing of ours went wrong in the log meanwhile (0.98.30; the review: a handler's exception logged and carried on).
     trouble = our_log_trouble(log_start)

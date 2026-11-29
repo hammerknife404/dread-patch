@@ -57,6 +57,7 @@ public final class DreadDoors {
             if (mob instanceof DreadKnightEntity) {
                 mob.goalSelector.addGoal(1, new IronDoorGoal(mob));
             }
+            mob.targetSelector.addGoal(3, new ShutInGoal(mob));
             update(mob);
         }
     }
@@ -76,10 +77,25 @@ public final class DreadDoors {
         if (!(mob instanceof com.iafenvoy.iceandfire.entity.util.IDreadMob)) {
             return;
         }
+        // Its own, not its mount's (0.99.0, a review: riding, getNavigation is the horse's).
+        if (mob.isPassenger()) {
+            return;
+        }
         boolean griefing = net.neoforged.neoforge.event.EventHooks.canEntityGrief(mob.level(), mob);
         ((GroundPathNavigation) mob.getNavigation()).setCanOpenDoors(griefing && DreadPatchConfig.dreadBreakDoors(mob.level().getDifficulty()));
         boolean iron = griefing && mob instanceof DreadKnightEntity && DreadPatchConfig.dreadBreakIronDoors(mob.level().getDifficulty());
         mob.setPathfindingMalus(PathType.DOOR_IRON_CLOSED, iron ? 0.0F : -1.0F);
+    }
+
+    /** Whether {@code mob} may break iron doors now: a Dread Knight, on the config's difficulties, with mob griefing. */
+    public static boolean mayBreakIron(Mob mob) {
+        return mob instanceof DreadKnightEntity && DreadPatchConfig.dreadBreakIronDoors(mob.level().getDifficulty())
+                && EventHooks.canEntityGrief(mob.level(), mob);
+    }
+
+    /** Whether {@code mob} may break any door now (wooden ones, or a knight's iron ones). */
+    static boolean mayBreakDoors(Mob mob) {
+        return mayBreakIron(mob) || DreadPatchConfig.dreadBreakDoors(mob.level().getDifficulty()) && EventHooks.canEntityGrief(mob.level(), mob);
     }
 
     static boolean iron(BlockState state) {
@@ -112,7 +128,8 @@ public final class DreadDoors {
                 for (int i = 0; i < Math.min(path.getNextNodeIndex() + 2, path.getNodeCount()) && !this.hasDoor; i++) {
                     Node node = path.getNode(i);
                     BlockPos pos = new BlockPos(node.x, node.y + 1, node.z);
-                    if (this.mob.distanceToSqr(pos.getX(), this.mob.getY(), pos.getZ()) <= 2.25 && iron(this.mob.level().getBlockState(pos))) {
+                    double reach = 1.0 + this.mob.getBbWidth() * 0.5 + 0.25;
+                    if (this.mob.distanceToSqr(pos.getX() + 0.5, this.mob.getY(), pos.getZ() + 0.5) <= reach * reach && iron(this.mob.level().getBlockState(pos))) {
                         this.doorPos = pos;
                         this.hasDoor = true;
                     }
@@ -144,26 +161,33 @@ public final class DreadDoors {
                     && this.mob.level().getBlockState(this.doorPos).getBlock() instanceof DoorBlock;
         }
 
-        /** An iron door touching its front, between it and its target; null if none. */
+        /**
+         * An iron door it stands at (0.99.0, a review: one point straight toward its target found the wall beside a door
+         * when its target was off to one side): the nearest in or round its box, at its feet or a block up, the one it
+         * stands in among them (vanilla's look); only with a target, so it doesn't break doors it merely brushes.
+         */
         private BlockPos ahead() {
-            net.minecraft.world.entity.LivingEntity target = this.mob.getTarget();
-            if (target == null) {
+            if (this.mob.getTarget() == null || !this.mob.getTarget().isAlive()) {
                 return null;
             }
-            net.minecraft.world.phys.Vec3 toward = target.position().subtract(this.mob.position()).multiply(1.0, 0.0, 1.0);
-            if (toward.lengthSqr() < 1.0E-4) {
-                return null;
-            }
-            toward = toward.normalize();
-            double reach = this.mob.getBbWidth() * 0.5 + 0.5;
-            for (int up = 0; up <= 1; up++) {
-                BlockPos pos = BlockPos.containing(this.mob.getX() + toward.x * reach, this.mob.getY() + up, this.mob.getZ() + toward.z * reach);
-                if (iron(this.mob.level().getBlockState(pos))) {
+            net.minecraft.world.phys.AABB box = this.mob.getBoundingBox().inflate(0.6, 0.0, 0.6);
+            BlockPos best = null;
+            double nearest = Double.MAX_VALUE;
+            for (BlockPos at : BlockPos.betweenClosed(net.minecraft.util.Mth.floor(box.minX), net.minecraft.util.Mth.floor(this.mob.getY()),
+                    net.minecraft.util.Mth.floor(box.minZ), net.minecraft.util.Mth.floor(box.maxX), net.minecraft.util.Mth.floor(this.mob.getY()) + 1,
+                    net.minecraft.util.Mth.floor(box.maxZ))) {
+                BlockState state = this.mob.level().getBlockState(at);
+                if (!iron(state)) {
+                    continue;
+                }
+                double d = this.mob.distanceToSqr(at.getX() + 0.5, this.mob.getY(), at.getZ() + 0.5);
+                if (d < nearest) {
+                    nearest = d;
                     // Its upper half, as vanilla's goal holds a door by.
-                    return this.mob.level().getBlockState(pos).getValue(DoorBlock.HALF) == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER ? pos.above() : pos;
+                    best = state.getValue(DoorBlock.HALF) == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER ? at.above().immutable() : at.immutable();
                 }
             }
-            return null;
+            return best;
         }
 
         @Override
@@ -173,6 +197,37 @@ public final class DreadDoors {
                 this.mob.level().levelEvent(1020, this.doorPos, 0);
             }
             super.tick();
+        }
+    }
+
+    /**
+     * A villager shut in where it can't be seen, noticed all the same (0.99.0, two reviews of the owner's "They still have
+     * issues targetting the villagers i used for testing behind iron doors"): Ice and Fire's targeting picks only what a
+     * mob sees, whatever its goals' "must see" says (vanilla's combat targeting tests sight unless told not to), and a
+     * closed door, a wall or glass hides a villager; one that fled home (it fears the Dread) was never picked. While it may
+     * break doors, a Dread mob notices a villager within {@link #RANGE} (8 up or down) unseen, and keeps it unseen.
+     */
+    static final class ShutInGoal extends net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal<net.minecraft.world.entity.npc.AbstractVillager> {
+        static final double RANGE = 20.0;
+
+        ShutInGoal(Mob mob) {
+            super(mob, net.minecraft.world.entity.npc.AbstractVillager.class, 10, false, false, null);
+            this.targetConditions = net.minecraft.world.entity.ai.targeting.TargetingConditions.forCombat().range(RANGE).ignoreLineOfSight();
+        }
+
+        @Override
+        public boolean canUse() {
+            return (this.mob.getTarget() == null || !this.mob.getTarget().isAlive()) && mayBreakDoors(this.mob) && super.canUse();
+        }
+
+        @Override
+        protected net.minecraft.world.phys.AABB getTargetSearchArea(double distance) {
+            return this.mob.getBoundingBox().inflate(RANGE, 8.0, RANGE);
+        }
+
+        @Override
+        protected double getFollowDistance() {
+            return RANGE;
         }
     }
 }
