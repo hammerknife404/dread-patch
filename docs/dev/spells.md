@@ -46,6 +46,7 @@ Her spells (levels 1–5; Create Rimefrost Dragon and Summon Dread Phantoms have
   - hers: 8 + 5% (8% on Hard), and 4.5 s of rime (15% until 0.51.0);
   - the spell: (6 + 2/level) + (2 + level)% (`RimeBoltRules`: 3% at level 1, 7% at 5; 8% flat until 0.51.0).
 - **Pass-through:** a queen's bolt passes through the Dread, and anyone's passes through its caster's own husk.
+- **It heals its shooter** (0.99.1, the owner: "Withering Rime-Bolt heals the caster for half of the percentage of heath damage bonus"; asked: everyone who fires it, the queen, a player's spell and the scuttlers' weaker bolt; half the bonus damage dealt): `RimeBoltRules.heal`, of the health and absorption the target lost to the hit, the share that was the max-health bonus (bonus / the hit's damage before armour), halved. Probed: a villager at 4 casting it at 5 into a 1,000-health golem (14 + 20, all landing) rose to 14.
 - **Look:** drawn only by particles: Syndrigossa's breath mix, smaller.
 
 **Rimefire Crown** (`entity/RimefireCrown`, `magic/CrownShape`, `spell/RimefireCrownSpell`)

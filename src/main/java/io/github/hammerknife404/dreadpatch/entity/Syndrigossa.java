@@ -334,7 +334,8 @@ public class Syndrigossa extends RimefrostDragon {
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         this.queenId = tag.hasUUID(QUEEN_KEY) ? tag.getUUID(QUEEN_KEY) : null;
-        this.setBanner(tag.getBoolean(BANNER_KEY));
+        // None for now (0.99.1, the owner: "remove the banner carrying for now"): one saved in 0.99.0 isn't kept.
+        this.setBanner(false);
         if (tag.getBoolean(ANCIENT_KEY) && this.getAgeInDays() < DragonAge.ANCIENT_DAYS) {
             this.makeAncient();
             return;

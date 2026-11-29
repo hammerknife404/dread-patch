@@ -525,6 +525,18 @@ def main():
     record("her bolt's share is capped at 20", 963 <= hp <= 967, f"golem health {hp}, expected about 966 (uncapped it'd be 906)")
     rcon.run("kill @e[tag=smoke_target]")
     rcon.run("kill @e[tag=smoke_caster]")
+    # 0.99.1: its shooter heals half the health bonus that landed: a villager at 4 casts it into the same big golem
+    # (14 + 20 bonus, all landing on a golem, which has no armour: half the 20, 10, to 14).
+    rcon.run('summon minecraft:iron_golem 8.5 200 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_target"],'
+             'attributes:[{id:"minecraft:generic.max_health",base:1000.0d}],Health:1000.0f}')
+    rcon.run('summon minecraft:villager 2.5 200 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_caster"],Rotation:[-90f,0f],Health:4.0f}')
+    time.sleep(0.5)
+    rcon.run("cast @e[tag=smoke_caster,limit=1] dreadpatch:withering_rime_bolt 5")
+    time.sleep(1.0)
+    healed = health("@e[tag=smoke_caster,limit=1]")
+    record("its shooter heals half the health bonus that landed (0.99.1)", 13.5 <= healed <= 14.5, f"caster health {healed}, expected about 14")
+    rcon.run("kill @e[tag=smoke_target]")
+    rcon.run("kill @e[tag=smoke_caster]")
 
     # Sublimate (0.74.0): an instant piercing cone, 12 blocks at level 5, from an armor stand facing +x: a golem
     # 6 off and one 10 off behind it are both struck (8 damage) and left Rimefrost I; one 6 off but 8 to the
@@ -3790,8 +3802,8 @@ def main():
         rcon.run("kill @e[tag=s_gear]")
     record("some thralls and liches bear Dread Shields, knights none (0.99.0)",
            gear["dread_thrall"][0] > 0 and gear["dread_lich"][0] > 0 and gear["dread_knight"][0] == 0, str(gear))
-    record("some knights and liches carry the Dread Banner, thralls none (0.99.0)",
-           gear["dread_knight"][1] > 0 and gear["dread_lich"][1] > 0 and gear["dread_thrall"][1] == 0, str(gear))
+    record("none carries a banner (0.99.1: \"remove the banner carrying for now\")",
+           all(g[1] == 0 for g in gear.values()), str(gear))
     sizes = []
     for i in range(5):
         rcon.run(f"summon iceandfire:dread_scuttler {44 + i * 4}.5 200 50.5")
@@ -3805,7 +3817,7 @@ def main():
     rcon.run("kill @e[type=!minecraft:player,x=40,y=195,z=40,dx=30,dy=25,dz=30]")
     rcon.run('summon dreadpatch:dread_queen 55.5 200 55.5 {WithSyndrigossa:1b,PersistenceRequired:1b,Tags:["s_banner_q"]}')
     time.sleep(2.0)
-    check("a boss's Syndrigossa bears the Dread Banner (0.99.0)", "data get entity @e[type=dreadpatch:syndrigossa,limit=1,sort=nearest] Banner", "1b")
+    check("nor a boss's Syndrigossa (0.99.1)", "data get entity @e[type=dreadpatch:syndrigossa,limit=1,sort=nearest] Banner", "0b")
     rcon.run("kill @e[type=dreadpatch:syndrigossa]")
     rcon.run("kill @e[type=dreadpatch:dread_queen]")
     rcon.run("kill @e[type=!minecraft:player,x=40,y=195,z=40,dx=30,dy=60,dz=30]")

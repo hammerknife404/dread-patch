@@ -23,6 +23,18 @@ public final class RimeBoltRules {
     }
 
     /** The queen's bolt on a difficulty (its id: 0 Peaceful to 3 Hard). */
+    /**
+     * What its shooter heals from a hit (0.99.1, the owner: "Withering Rime-Bolt heals the caster for half of the
+     * percentage of heath damage bonus"; asked: everyone who fires it, half the bonus damage dealt): of the health the
+     * target lost, the share that was the max-health bonus ({@code bonus} of {@code total} before armour), halved.
+     */
+    public static float heal(float lost, float bonus, float total) {
+        if (lost <= 0.0F || bonus <= 0.0F || total <= 0.0F) {
+            return 0.0F;
+        }
+        return 0.5F * lost * Math.min(1.0F, bonus / total);
+    }
+
     public static float queenShare(int difficulty) {
         return difficulty >= HARD ? QUEEN_HARD_SHARE : QUEEN_SHARE;
     }
