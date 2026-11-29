@@ -116,6 +116,10 @@ dependencies {
     // JEI 19.76 (the pack's since 1.3.6d) no longer bundles MezzConfig; the pack ships it as its own mod. Its slug isn't
     // known to Modrinth's maven, so by project id.
     localRuntime "maven.modrinth:7tEfOcA7:${mezz_config_version}"
+    // Jade (what you look at: its health, armour, effects) and Neat (health bars over mobs), as the pack has them, for
+    // seeing the Dread's numbers in a dev client (0.99.1). Never required.
+    localRuntime "maven.modrinth:nvQzSEkH:${jade_version}"
+    localRuntime "maven.modrinth:Ins7SzzR:${neat_version}"
 
     // Plain JUnit for pure logic (no Minecraft bootstrap).
     testImplementation platform('org.junit:junit-bom:5.11.4')

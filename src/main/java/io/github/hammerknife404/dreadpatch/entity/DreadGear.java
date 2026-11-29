@@ -27,6 +27,10 @@ public final class DreadGear {
     }
 
     private static void onJoin(EntityJoinLevelEvent event) {
+        if (!event.getLevel().isClientSide() && event.getEntity() instanceof Mob carrier && (carrier instanceof DreadKnightEntity || carrier instanceof DreadLichEntity)
+                && carrier.getItemBySlot(EquipmentSlot.BODY).getItem() instanceof net.minecraft.world.item.BannerItem) {
+            carrier.setItemSlot(EquipmentSlot.BODY, net.minecraft.world.item.ItemStack.EMPTY);
+        }
         if (event.getLevel().isClientSide() || !(event.getEntity() instanceof Mob mob)
                 || !(mob instanceof DreadThrallEntity || mob instanceof DreadLichEntity || mob instanceof DreadKnightEntity)
                 || mob.getPersistentData().getBoolean(ROLLED)) {
@@ -37,9 +41,7 @@ public final class DreadGear {
         if (mob.getOffhandItem().isEmpty() && DreadGearRules.comesUp(shield, mob.getRandom().nextDouble())) {
             mob.setItemSlot(EquipmentSlot.OFFHAND, DreadBanner.shield(mob.registryAccess()));
         }
-        int banner = mob instanceof DreadKnightEntity ? DreadGearRules.KNIGHT_BANNER_ONE_IN : mob instanceof DreadLichEntity ? DreadGearRules.LICH_BANNER_ONE_IN : 0;
-        if (mob.getItemBySlot(EquipmentSlot.BODY).isEmpty() && DreadGearRules.comesUp(banner, mob.getRandom().nextDouble())) {
-            mob.setItemSlot(EquipmentSlot.BODY, DreadBanner.banner(mob.registryAccess()));
-        }
+        // No back banners for now (0.99.1, the owner: "remove the banner carrying for now on all dread mobs"): none rolled,
+        // and one given in 0.99.0 taken off as it joins.
     }
 }
