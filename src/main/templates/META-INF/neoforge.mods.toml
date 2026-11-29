@@ -11,7 +11,7 @@ authors="${mod_authors}"
 description='''${mod_description}'''
 displayURL="https://github.com/hammerknife404/dread-patch"
 logoFile="dreadpatch_logo.png"
-credits='''The Dread Queen's model geometry is Ice and Fire's unused ModelDreadQueen (Alexthe666 and contributors, LGPL-3.0); her textures, name, sword and staff come from Ice and Fire CE at runtime. The music is hammerknife404's own.'''
+credits='''An unofficial add-on, not made by or affiliated with the developers of Ice and Fire CE or Iron's Spells 'n Spellbooks. Built on Ice and Fire: Community Edition (IAFEnvoy and its contributors; the original Ice and Fire by Alexthe666 and contributors) and Iron's Spells 'n Spellbooks (Iron431 and Lab3). The Dread Queen's model geometry is Ice and Fire's unused ModelDreadQueen (Alexthe666 and contributors, LGPL-3.0); her textures, name, sword and staff come from Ice and Fire CE at runtime. The music is hammerknife404's own.'''
 
 [[dependencies.${mod_id}]]
     modId="neoforge"
