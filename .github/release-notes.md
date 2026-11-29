@@ -1,4 +1,4 @@
-**A beta, not a stable release:** expect rough edges, and back up your world before adding it to one you care about.
+**A beta** (listed so on Modrinth): expect rough edges, and back up your world before adding it to one you care about.
 
 **Dread Patch** finishes Ice and Fire CE's unused Dread Queen: a necromancer boss atop the spires of her own frozen dimension, the Dreadlands, with the Rimefrost (undead frost dragons, among them her Syndrigossa), the Dread rising and patrolling, her spells as an Iron's Spells school, and her regalia. The full guide is the [wiki](https://github.com/hammerknife404/dread-patch/wiki).
 
