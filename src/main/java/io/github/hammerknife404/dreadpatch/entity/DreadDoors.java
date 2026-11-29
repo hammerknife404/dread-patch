@@ -211,13 +211,19 @@ public final class DreadDoors {
         static final double RANGE = 20.0;
 
         ShutInGoal(Mob mob) {
-            super(mob, net.minecraft.world.entity.npc.AbstractVillager.class, 10, false, false, null);
-            this.targetConditions = net.minecraft.world.entity.ai.targeting.TargetingConditions.forCombat().range(RANGE).ignoreLineOfSight();
+            // Never one of the Dread (a risen villager), nor its own summoner (1.0.0, the smoke test: a villager's summoned
+            // beast went after the villager).
+            super(mob, net.minecraft.world.entity.npc.AbstractVillager.class, 10, false, false,
+                    villager -> !RisenDread.dread(villager) && !SummonedCourt.serves(mob, villager));
+            this.targetConditions = net.minecraft.world.entity.ai.targeting.TargetingConditions.forCombat().range(RANGE).ignoreLineOfSight()
+                    .selector(villager -> !RisenDread.dread(villager) && !SummonedCourt.serves(mob, villager));
         }
 
         @Override
         public boolean canUse() {
-            return (this.mob.getTarget() == null || !this.mob.getTarget().isAlive()) && mayBreakDoors(this.mob) && super.canUse();
+            // Not for a summoned or raised one: it fights for its caster or raiser.
+            return (this.mob.getTarget() == null || !this.mob.getTarget().isAlive()) && !SummonedCourt.isMember(this.mob)
+                    && RisenDread.raiserId(this.mob) == null && mayBreakDoors(this.mob) && super.canUse();
         }
 
         @Override

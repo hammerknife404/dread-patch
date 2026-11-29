@@ -239,8 +239,8 @@ public final class DreadKnights {
 
         @Override
         public boolean canUse() {
-            // Not mid-fight (0.99.0, the reviews: a free horse it couldn't reach froze a fighting knight, this goal over all).
-            if (this.knight.isPassenger() || this.knight.getTarget() != null && this.knight.getTarget().isAlive()) {
+            Long down = GOT_DOWN.get(this.knight);
+            if (this.knight.isPassenger() || down != null && this.knight.level().getGameTime() - down < STAY_DOWN) {
                 this.near = java.util.List.of();
                 return false;
             }
@@ -254,19 +254,39 @@ public final class DreadKnights {
             if (this.near.isEmpty()) {
                 return false;
             }
-            this.horse = this.near.stream().filter(h -> h.isAlive() && !h.isVehicle())
+            this.horse = this.near.stream().filter(h -> h.isAlive() && !h.isVehicle() && this.worth(h))
                     .min(java.util.Comparator.comparingDouble(this.knight::distanceToSqr)).orElse(null);
             return this.horse != null;
         }
 
+        /**
+         * Worth going for (0.99.0, the reviews: a free horse it couldn't reach froze a fighting knight, this goal over all;
+         * 1.0.0: not mounting at all mid-fight left a knight that lost its horse on foot): any, at peace; fighting, only one
+         * within {@link #FIGHTING_REACH} and nearer than what it fights.
+         */
+        private boolean worth(com.iafenvoy.iceandfire.entity.DreadHorseEntity horse) {
+            net.minecraft.world.entity.LivingEntity target = this.knight.getTarget();
+            if (target == null || !target.isAlive()) {
+                return true;
+            }
+            double d = this.knight.distanceToSqr(horse);
+            return d <= FIGHTING_REACH * FIGHTING_REACH && d < this.knight.distanceToSqr(target);
+        }
+
+        static final double FIGHTING_REACH = 6.0;
+        /** Given up on after this long without reaching it. */
+        static final int GIVE_UP = 100;
+        private int going;
+
         @Override
         public boolean canContinueToUse() {
             return !this.knight.isPassenger() && this.horse != null && this.horse.isAlive() && !this.horse.isVehicle()
-                    && (this.knight.getTarget() == null || !this.knight.getTarget().isAlive());
+                    && this.going < GIVE_UP;
         }
 
         @Override
         public void start() {
+            this.going = 0;
             this.horse.getNavigation().stop();
         }
 
@@ -278,6 +298,7 @@ public final class DreadKnights {
 
         @Override
         public void tick() {
+            this.going++;
             this.knight.getLookControl().setLookAt(this.horse, 30.0F, 30.0F);
             this.knight.getNavigation().moveTo(this.horse, 1.2);
             // Ice and Fire's 2 blocks, grown with the two of them.
@@ -325,6 +346,9 @@ public final class DreadKnights {
     private static final java.util.Map<DreadKnightEntity, Integer> SHORT = new java.util.WeakHashMap<>();
     /** A mounted knight whose way to its target falls short this long gets down. */
     static final int DISMOUNT_AFTER = 60;
+    /** When each got down to go on foot: it stays off for {@link #STAY_DOWN} (1.0.0: it was back up at once). */
+    static final java.util.Map<DreadKnightEntity, Long> GOT_DOWN = new java.util.WeakHashMap<>();
+    static final int STAY_DOWN = 600;
 
     /**
      * Down from its horse to go on foot (0.99.0, the reviews): riding, it paths as the horse (too big for a doorway, and
@@ -346,6 +370,7 @@ public final class DreadKnights {
         if (ticks >= DISMOUNT_AFTER) {
             SHORT.remove(knight);
             knight.stopRiding();
+            GOT_DOWN.put(knight, knight.level().getGameTime());
         }
     }
 
