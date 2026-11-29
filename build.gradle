@@ -154,6 +154,13 @@ var generateModMetadata = tasks.register('generateModMetadata', ProcessResources
 sourceSets.main.resources.srcDir generateModMetadata
 neoForge.ideSyncTask generateModMetadata
 
+// The licence and notice go in the jar too (1.0.1), named for the mod so they don't clash with another jar's at its root.
+def licenseSuffix = "_${mod_id}"
+tasks.named('jar', Jar) {
+    from(rootProject.file('LICENSE')) { rename { "LICENSE${licenseSuffix}" } }
+    from(rootProject.file('NOTICE')) { rename { "NOTICE${licenseSuffix}" } }
+}
+
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.compilerArgs << '-Xlint:deprecation'

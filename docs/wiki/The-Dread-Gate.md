@@ -1,5 +1,7 @@
 # The Dread Gate
 
+<img src="images/dread-gate.jpg" alt="A Dread Gate, snow gathering at its foot" width="420">
+
 1. Build a frame of Ice and Fire's dreadstone (any of its stone, bricks, tiles or chiseled skulls) round an opening 2 to 21 blocks wide and 3 to 21 tall, as a Nether portal's can be. The corners can be left out.
 2. Right-click the frame with a **Gravemaster's Key**, Ice and Fire's Mausoleum key, which the gate uses up.
 3. The opening fills with a dark, cold-fire gate: a way to **[the Dreadlands](The-Dreadlands)**. Step into it and it takes you there. Anyone who follows through the same gate arrives where you did.

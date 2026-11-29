@@ -15,5 +15,7 @@ Her scrolls (from her drops) teach her spells to players. They're **Rimefrost** 
 - **Barrow-Step** takes you to where you look (11 to 15 blocks, by level) and leaves your own husk behind: rime-glass in your shape and skin.
 - **Whiteout Dominion** (16 to 32 blocks round and 25 to 45 seconds, by level, on a two-minute cooldown) fogs, slows and freezes whoever you'd harm in it (a boss is slowed but keeps its sight, so it won't lose you in the snow), and freezes its water over too, but only hers raises the dead. The Dread walk through anyone's storm untouched.
 
+  ![A Whiteout Dominion closing over a village](images/whiteout-dominion.jpg)
+
 ---
 *Kept in step with the mod's [README](https://github.com/hammerknife404/dread-patch#readme); edits go in `docs/wiki/` in the repository.*
