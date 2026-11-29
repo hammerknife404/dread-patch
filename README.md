@@ -2,6 +2,8 @@
 
 Ice and Fire's unfinished Dread Queen, finished: a boss, her Dreadlands, and the Rimefrost.
 
+![A Rimefrost dragon over a snowy village](docs/wiki/images/rimefrost-dragon.jpg)
+
 [Ice and Fire: Community Edition](https://modrinth.com/mod/iceandfire-ce) ships a Dread Queen (her class, textures, name, sword and staff) but never puts her in the game. This NeoForge mod finishes her, and gives her the Rimefrost, undead frost dragons of the Dread, among them her own: Syndrigossa.
 
 **Requires:** Minecraft 1.21.1, NeoForge 21.1.230+, Ice and Fire CE 2.1 (2.1-beta.1 or newer, not yet 2.2; with Uranus, Jupiter and GeckoLib, which it requires anyway), and Iron's Spells 'n Spellbooks 1.21.1-3.16.3+ (with its own libraries). Optional: Better Combat with Better Mob Combat Reimagined, JEI, Lootr.

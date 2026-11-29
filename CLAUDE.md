@@ -17,6 +17,7 @@ This file holds the rules and the shape of the code. How each part works, what I
 - **README (since 2026-11-27, the owner: "cleanup the readme, its far too long as a single document"):** a short overview: one line for each wiki page, linked, plus trying her out, settings, building and credits. The detail goes on the wiki, not here; touch the README only when a new part (a new wiki page) or a headline feature arrives.
 - **Release notes (since 0.98.27):** `.github/release-notes.md` goes above every release's generated notes: what the mod is, what it needs, its known issues. Keep its requirements and known issues true as they change.
 - **Wiki (since 2026-11-22):** `docs/wiki/` (one page per part of the mod, plus Home, `_Sidebar`, Commands and a Settings table of every server config value), mirrored to the GitHub wiki by `.github/workflows/wiki.yml` (the owner's shared copy, catspells-nosumagro's) on each push to `main` that touches it. Edit pages there, never on github.com (the sync overwrites the wiki). It's the full player guide (what the README described in full until 2026-11-27): change its page with each user-visible change, and add any new config value to Settings.
+- **Screenshots (since 2026-11-29):** the owner's are in the untracked `custom_marketing/screenshots/`. Used ones go in `docs/wiki/images/` as JPEGs at most 1600 wide (the sync carries them to the wiki; the README links them there too), one or so per page: the owner is gathering more, so use them sparingly.
 - **`docs/dev/`:** change a part's page with its code. A new decision of the owner's goes in `decisions.md`, with its version. Keep feature detail out of this file. These pages aren't in `docs/wiki/`, so they never reach the wiki.
 
 ## The notes (`docs/dev/`)
@@ -142,7 +143,7 @@ Design proposals: the owner's two chats with another assistant, `proposed_stuff_
 - Bump `mod_version` with user-visible changes; merging the bump releases it. Keep the wiki in step (and the README's overview, for a new part).
 - **Before committing (the owner's checklist, pasted 2026-11-22 for the second drop, followed since):**
   - one branch for each group of work;
-  - stage files by name (never `git add .` or `-A`; `compat_mods_testing_better_combat/`, `custom_mods/`, the `.mrpack`s and the pack's `.zip` exports stay untracked), after checking the diff for debug leftovers;
+  - stage files by name (never `git add .` or `-A`; `compat_mods_testing_better_combat/`, `custom_mods/`, `custom_marketing/`, `custom_music/`, the `.mrpack`s and the pack's `.zip` exports stay untracked), after checking the diff for debug leftovers;
   - `./gradlew build` (unit tests included) passes before the merge; **the smoke test runs only before `beta` merges into `main` or a release** (the owner, 2026-11-26: "can we skip smoke test until a full beta release or actual release. Id like to speed up these iterative sessions"), its failures fixed or understood and flagged then. Still give each new feature its smoke check as it's built;
   - the PR says what changed, what was assumed, and what still needs testing by hand;
   - no commit or PR until all that's done, or a blocker is resolved or clearly flagged.

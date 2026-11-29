@@ -2,6 +2,8 @@
 
 A dimension of bleak frozen waste: snowfields lying nearly flat, the wind's low drifts on them, over packed and blue ice, black dreadstone breaking through here and there, under a grey sky with snow drifting and the wind moaning, ice cracking somewhere out on the waste, something rumbling deep below, and now and then, far off and never from the same quarter twice, a dragon's roar. Its day, night and weather are the overworld's.
 
+![A Dreadlands spire, a Rimefrost dragon circling it](images/dread-spire.jpg)
+
 - **Its lands:** four kinds, side by side, each stretching hundreds of blocks.
   - **The plains:** the snowfields above, nearly flat, lying about y 80, a few blocks of swell at most.
   - **The Sastrugi Wastes:** a dry seabed a little lower (about 8 blocks), nearly flat, low wind-cut ridges over it and, far apart, hollows 3 to 8 blocks deep, reached down shelves or low bluffs of packed ice and dreadstone. Now and then a small pond lies in a hollow's bottom, shelving from a block deep at its edge to as much as four in its middle, freezing in from its edges, sometimes with a Dread Fish in it. A gale blows across them, driving snow past even in clear weather, and harder in their storms. Spires rise there too.
