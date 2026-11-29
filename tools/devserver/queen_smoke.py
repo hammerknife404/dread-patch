@@ -500,6 +500,7 @@ def main():
     # The Dread don't take it.
     rcon.run('summon iceandfire:dread_thrall 4.5 200 4.5 {NoAI:1b,Tags:["smoke_target"]}')
     check("the Dread are immune to Withering Rime", "effect give " + target + " dreadpatch:withering_rime 5", "Unable to apply")
+    check("and to Wither (0.99.2)", "effect give " + target + " minecraft:wither 5", "Unable to apply")
     rcon.run("kill @e[tag=smoke_target]")
 
     # Her bolt as a player's spell: an armor stand casts it (level 5: 14 damage + 7% of 100: the share by level
@@ -3743,6 +3744,18 @@ def main():
     rcon.run(dl + "kill @e[type=minecraft:pig,x=990,y=250,z=-10,dx=20,dy=30,dz=20]")
     rcon.run(dl + "fill 995 260 -5 1005 264 5 minecraft:air")
     rcon.run(dl + "forceload remove 1000 0")
+
+    # 0.99.2: in the Dreadlands any mob shrugs off Wither (its wither roses), and a player doesn't.
+    dlw = "execute in dreadpatch:dreadlands run "
+    rcon.run(dlw + "forceload add 1000 0")
+    time.sleep(1.0)
+    rcon.run(dlw + 'summon minecraft:zombie 1000.5 300 0.5 {NoAI:1b,NoGravity:1b,PersistenceRequired:1b,Tags:["s_wither_z"]}')
+    rcon.run('summon minecraft:zombie 0.5 260 0.5 {NoAI:1b,NoGravity:1b,PersistenceRequired:1b,Tags:["s_wither_o"]}')
+    check("a zombie in the Dreadlands takes no Wither (0.99.2)", dlw + "effect give @e[tag=s_wither_z,limit=1] minecraft:wither 5", "Unable to apply")
+    check("but one in the overworld does", "effect give @e[tag=s_wither_o,limit=1] minecraft:wither 5", "Applied")
+    rcon.run(dlw + "kill @e[tag=s_wither_z]")
+    rcon.run("kill @e[tag=s_wither_o]")
+    rcon.run(dlw + "forceload remove 1000 0")
 
     # 0.99.0, two reviews of the owner's "They still have issues targetting the villagers i used for testing behind iron
     # doors": a knight never hit, starting 12 off, notices a villager shut in a 5x5 stone room (an iron door mid-wall, the
