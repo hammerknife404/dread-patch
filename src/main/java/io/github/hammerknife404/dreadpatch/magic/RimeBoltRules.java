@@ -23,6 +23,17 @@ public final class RimeBoltRules {
     }
 
     /** The queen's bolt on a difficulty (its id: 0 Peaceful to 3 Hard). */
+    /**
+     * What its shooter heals from a hit (0.99.1, the owner: "Withering Rime-Bolt heals the caster for half of the
+     * percentage of heath damage bonus"; 0.99.3, the owner: "Wither rime-bolts initial heal is based on the percentage
+     * bonus itself. So the players version has 5% bonus, so the player is healed for 5% of their max hp"): its share of the
+     * shooter's own max health, on a hit that hurts, at most {@link DreadDamage#CAP} (as its damage bonus is: her 8% on
+     * Hard would heal her 24 a bolt).
+     */
+    public static float heal(float share, float shooterMaxHealth) {
+        return DreadDamage.maxHealthShare(shooterMaxHealth, share);
+    }
+
     public static float queenShare(int difficulty) {
         return difficulty >= HARD ? QUEEN_HARD_SHARE : QUEEN_SHARE;
     }

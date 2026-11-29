@@ -49,6 +49,7 @@ public final class DreadPatchClient {
         modBus.addListener(EntityRenderersEvent.AddLayers.class, SaddleLayer::onAddLayers);
         modBus.addListener(EntityRenderersEvent.AddLayers.class, ThrallArmorLayer::onAddLayers);
         modBus.addListener(EntityRenderersEvent.AddLayers.class, DreadSwingArms::onAddLayers);
+        modBus.addListener(EntityRenderersEvent.AddLayers.class, DreadBanners::onAddLayers);
         NeoForge.EVENT_BUS.addListener(DreadPatchClient::onTooltip);
         NeoForge.EVENT_BUS.addListener(RenderLivingEvent.Pre.class, SaddleLayer::onRenderLiving);
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.ClientTickEvent.Post.class, DreadRecolors::dragonArmor);

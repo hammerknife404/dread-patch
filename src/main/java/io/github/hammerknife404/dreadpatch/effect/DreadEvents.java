@@ -36,6 +36,14 @@ public final class DreadEvents {
                 || event.getEffectInstance().is(ModRegistries.RIMEFROST) || infection(event.getEffectInstance()))) {
             event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
         }
+        // Wither neither (0.99.2, the owner: "Also add wither immunity to all dreadlands mobs. The withering roses cause them
+        // harm and thats silly"): the Dread anywhere, and every other mob while it's in the Dreadlands (its strays, zombies,
+        // ice spiders), where the plains' grave patches grow wither roses. Players still feel them.
+        if (event.getEffectInstance().is(net.minecraft.world.effect.MobEffects.WITHER)
+                && (io.github.hammerknife404.dreadpatch.entity.RisenDread.dread(event.getEntity())
+                || event.getEntity() instanceof net.minecraft.world.entity.Mob && io.github.hammerknife404.dreadpatch.world.Dreadlands.is(event.getEntity().level()))) {
+            event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
+        }
     }
 
     /**

@@ -56,6 +56,27 @@ public class Syndrigossa extends RimefrostDragon {
 
     /** Saved, and what makes a summon or a spawn egg's entity data ancient ({@code Ancient:1b}). */
     public static final String ANCIENT_KEY = "Ancient";
+    /**
+     * Saved and sent to clients: whether she bears the Dread Banner (0.99.0, the owner: "Dread banner is carried on
+     * Syndragossa as a boss when spawned with the Dread Queen"), drawn behind her saddle ({@code client/DreadBanners}).
+     */
+    public static final String BANNER_KEY = "Banner";
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> BANNER =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(Syndrigossa.class, net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
+
+    @Override
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(BANNER, false);
+    }
+
+    public boolean hasBanner() {
+        return this.entityData.get(BANNER);
+    }
+
+    public void setBanner(boolean banner) {
+        this.entityData.set(BANNER, banner);
+    }
 
     /** Her corpse (Dread: no flesh, blood or heart to take), her bones, and what she leaves in place of a heart (her egg too, if she's ancient). */
     public static final ResourceLocation CORPSE_LOOT = DreadPatch.id("entities/syndrigossa/corpse");
@@ -294,6 +315,7 @@ public class Syndrigossa extends RimefrostDragon {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putBoolean(ANCIENT_KEY, this.ancient);
+        tag.putBoolean(BANNER_KEY, this.hasBanner());
         if (this.healthDifficulty != null) {
             tag.putInt(HEALTH_DIFFICULTY_KEY, this.healthDifficulty.getId());
         }
@@ -312,6 +334,8 @@ public class Syndrigossa extends RimefrostDragon {
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         this.queenId = tag.hasUUID(QUEEN_KEY) ? tag.getUUID(QUEEN_KEY) : null;
+        // None for now (0.99.1, the owner: "remove the banner carrying for now"): one saved in 0.99.0 isn't kept.
+        this.setBanner(false);
         if (tag.getBoolean(ANCIENT_KEY) && this.getAgeInDays() < DragonAge.ANCIENT_DAYS) {
             this.makeAncient();
             return;

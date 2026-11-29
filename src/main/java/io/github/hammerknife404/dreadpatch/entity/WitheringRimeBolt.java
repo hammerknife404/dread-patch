@@ -81,6 +81,13 @@ public class WitheringRimeBolt extends AbstractMagicProjectile {
             amount += DreadDamage.maxHealthShare(living.getMaxHealth(), this.maxHealthShare);
         }
         boolean hurt = DamageSources.applyDamage(target, amount, ModRegistries.WITHERING_RIME_BOLT_SPELL.get().getDamageSource(this, this.getOwner()));
+        // Its shooter heals its share of their own max health on a hit (0.99.3, RimeBoltRules.heal).
+        if (hurt && target instanceof LivingEntity && this.getOwner() instanceof LivingEntity shooter && shooter.isAlive()) {
+            float heal = io.github.hammerknife404.dreadpatch.magic.RimeBoltRules.heal(this.maxHealthShare, shooter.getMaxHealth());
+            if (heal > 0.0F) {
+                shooter.heal(heal);
+            }
+        }
         if (hurt && target instanceof LivingEntity living && living.isAlive()) {
             living.addEffect(new MobEffectInstance(ModRegistries.WITHERING_RIME, this.rimeTicks), this.getOwner());
         }

@@ -510,8 +510,16 @@ public class DreadFish extends Monster implements IDreadMob {
 
     /** On a client: whether its lure burns now (its flicker, or just after a pulse). */
     public boolean lureLit() {
-        return this.hasLantern() && (this.tickCount - this.flaredAt < DreadFishRules.FLARE_TICKS
-                || DreadFishRules.lureLit(this.getUUID().hashCode(), this.tickCount));
+        return this.lureLevel(0.0F) >= 0.5F;
+    }
+
+    /** On a client: how bright its lure burns now, 0 to 1 (its slow flicker, eased; or a pulse's flare, easing out). */
+    public float lureLevel(float partialTick) {
+        if (!this.hasLantern()) {
+            return 0.0F;
+        }
+        float time = this.tickCount + partialTick;
+        return Math.max(DreadFishRules.flareLevel(time - this.flaredAt), DreadFishRules.lureLevel(this.getUUID().hashCode(), time));
     }
 
     /** A bite: its own damage, then a chance of Withering Rime (laid by it, so the queen's siphon passes it by). */

@@ -21,7 +21,7 @@ She fights like a necromancer. She keeps her distance, circling at casting range
 
 Her abilities:
 
-- **Withering Rime-Bolt:** from range, a flame-sized streak of cold cyan dread fire and soot. It takes a share of the target's own life on top of its damage (5% of their max health, 8% on Hard), and leaves Withering Rime.
+- **Withering Rime-Bolt:** from range, a flame-sized streak of cold cyan dread fire and soot. It takes a share of the target's own life on top of its damage (5% of their max health, 8% on Hard), and as it lands she heals the same share of her own health (at most 20). It leaves Withering Rime.
 - **Rimefire Crown:** a ring of ice spikes round her target, wreathed in cold cyan dread fire over cyan and black smoke. It roots everyone inside and drinks every other fire within it. She then shatters it with her bolt for a burst of shrapnel.
 - **Sublimate:** when two or more of her foes are in reach (12 blocks), she turns on them with a level 5 Sublimate, a cone of rime that catches as many of them as it can, up close too. Never on just one, and at most every 8 seconds.
 - **Barrow-Step:** when cornered, she steps 10 to 15 blocks away through the cold, leaving a husk of rime-glass in her shape where she stood. Whatever was hunting her turns on the husk, and when it's struck, or after 5 seconds, it shatters, rooting everyone near it for 2 seconds and touching them with Withering Rime.

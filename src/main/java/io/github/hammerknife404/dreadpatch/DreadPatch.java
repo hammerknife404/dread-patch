@@ -83,6 +83,8 @@ public final class DreadPatch {
         ScuttlerClimbing.register(NeoForge.EVENT_BUS);
         io.github.hammerknife404.dreadpatch.entity.ScuttlerJockeys.register(NeoForge.EVENT_BUS);
         io.github.hammerknife404.dreadpatch.entity.DreadLichCasting.register(NeoForge.EVENT_BUS);
+        io.github.hammerknife404.dreadpatch.entity.DreadSizes.register(NeoForge.EVENT_BUS);
+        io.github.hammerknife404.dreadpatch.entity.DreadGear.register(NeoForge.EVENT_BUS);
         io.github.hammerknife404.dreadpatch.entity.ScuttlerWebs.register(NeoForge.EVENT_BUS);
         io.github.hammerknife404.dreadpatch.entity.DreadKnights.register(NeoForge.EVENT_BUS);
         WhiteoutDominion.register(NeoForge.EVENT_BUS);
