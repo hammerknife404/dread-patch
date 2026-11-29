@@ -83,9 +83,16 @@ public final class DreadFishRules {
     public static final double FOOD_SEARCH = 8.0;
     public static final int EAT_TICKS = 10;
 
-    /** Its lure flickers in steps of this many ticks, lit on about this share of them. */
-    public static final int FLICKER_STEP = 3;
-    public static final double LIT_SHARE = 0.28;
+    /**
+     * Its lure's light in steps of this many ticks, lit on about this share of them, easing between dark and lit over
+     * {@link #FADE_TICKS}, each lit step at its own brightness from {@link #DIMMEST_LIT} up (0.99.0, the owner: "Dread fish
+     * lanterns should blink less chaotically or on/off so quick. Add a small dimming as it brightens or dims"; until then
+     * on or off in 3-tick steps, a lit one stuttering).
+     */
+    public static final int FLICKER_STEP = 20;
+    public static final double LIT_SHARE = 0.35;
+    public static final float FADE_TICKS = 10.0F;
+    public static final float DIMMEST_LIT = 0.7F;
     /** And burns bright this long after a pulse. */
     public static final int FLARE_TICKS = 10;
 
@@ -322,13 +329,35 @@ public final class DreadFishRules {
     }
 
     public static boolean lureLit(int seed, int tick) {
-        int step = Math.floorDiv(tick, FLICKER_STEP);
-        double here = hash(seed, step);
-        if (here >= LIT_SHARE) {
-            return false;
+        return lureLevel(seed, tick) >= 0.5F;
+    }
+
+    /** How bright one step of its lure is: 0 dark, else {@link #DIMMEST_LIT} to 1, by a hash of its seed and the step. */
+    static float stepLevel(int seed, int step) {
+        if (hash(seed, step) >= LIT_SHARE) {
+            return 0.0F;
         }
-        // Lit steps stutter: a lit one sometimes drops out for a tick.
-        return Math.floorMod(tick, FLICKER_STEP) != 1 || hash(seed ^ 0x5bd1e995, step) > 0.3;
+        return DIMMEST_LIT + (1.0F - DIMMEST_LIT) * (float) hash(seed ^ 0x5bd1e995, step);
+    }
+
+    /** Its lure's brightness at {@code time} (ticks, partial too), 0 to 1: the step's, eased in from the last step's. */
+    public static float lureLevel(int seed, float time) {
+        int step = (int) Math.floor(time / FLICKER_STEP);
+        float into = time - step * (float) FLICKER_STEP;
+        float from = stepLevel(seed, step - 1);
+        float to = stepLevel(seed, step);
+        float t = Math.min(1.0F, into / FADE_TICKS);
+        float eased = t * t * (3.0F - 2.0F * t);
+        return from + (to - from) * eased;
+    }
+
+    /** A flare after a pulse, {@code since} ticks ago: full, then easing out over its last half. */
+    public static float flareLevel(float since) {
+        if (since < 0.0F || since >= FLARE_TICKS) {
+            return 0.0F;
+        }
+        float half = FLARE_TICKS / 2.0F;
+        return since <= half ? 1.0F : 1.0F - (since - half) / half;
     }
 
     /** A pseudo-random [0, 1) from two ints. */

@@ -173,6 +173,8 @@ public class DreadQueen extends DreadQueenEntity {
         dragon.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
         EventHooks.finalizeMobSpawn(dragon, level, level.getCurrentDifficultyAt(this.blockPosition()), MobSpawnType.MOB_SUMMONED, null);
         dragon.makeAncient();
+        // Her boss's banner (0.99.0).
+        dragon.setBanner(true);
         dragon.bondTo(this);
         this.dragonId = dragon.getUUID();
         level.addFreshEntity(dragon);

@@ -70,9 +70,24 @@ class DreadFishRulesTest {
             differs |= DreadFishRules.lureLit(1234, tick) != DreadFishRules.lureLit(99, tick);
         }
         double share = lit / (double) ticks;
-        assertTrue(share > 0.15 && share < 0.35, "lit " + share);
+        assertTrue(share > 0.2 && share < 0.45, "lit " + share);
         assertTrue(differs, "each fish flickers its own way");
         assertEquals(DreadFishRules.lureLit(7, -5), DreadFishRules.lureLit(7, -5));
+    }
+
+    @Test
+    void itsLureEasesRatherThanBlinks() {
+        // 0.99.0, the owner: "blink less chaotically or on/off so quick. Add a small dimming as it brightens or dims".
+        float last = DreadFishRules.lureLevel(42, 0.0F);
+        float most = 0.0F;
+        for (int tick = 1; tick < 20_000; tick++) {
+            float now = DreadFishRules.lureLevel(42, tick);
+            most = Math.max(most, Math.abs(now - last));
+            last = now;
+        }
+        assertTrue(most <= 0.2F, "at most a fifth of its light a tick: " + most);
+        assertEquals(1.0F, DreadFishRules.flareLevel(0.0F));
+        assertEquals(0.0F, DreadFishRules.flareLevel(DreadFishRules.FLARE_TICKS));
     }
 
     @Test
