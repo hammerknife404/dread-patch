@@ -1,0 +1,25 @@
+Dread Patch
+Copyright (C) 2026 hammerknife404
+
+Dread Patch is free software, licensed under the GNU General Public License,
+version 3 or (at your option) any later version. The full text is in LICENSE
+(LICENSE_dreadpatch inside the mod's jar). The source is at
+https://github.com/hammerknife404/dread-patch
+
+Dread Patch is an unofficial add-on. It isn't made by, or affiliated with, the
+developers of Ice and Fire: Community Edition or Iron's Spells 'n Spellbooks.
+
+Third-party material
+--------------------
+
+- The Dread Queen's model geometry (client/DreadQueenModel.java) is that of
+  Ice and Fire's unused ModelDreadQueen, by Alexthe666 and contributors,
+  licensed under the GNU Lesser General Public License, version 3
+  (https://github.com/AlexModGuy/Ice_and_Fire). It is used here under the GPL,
+  as the LGPL allows.
+
+Nothing else of another mod's or of Minecraft's is included. The Dread Queen's
+textures, name, sword and staff, and the sounds the mod plays, are loaded at
+runtime from Ice and Fire CE and Minecraft, which the player already has.
+The music ("Entombed In Rimefrost", "Beneath the Permafrost") is
+hammerknife404's own.

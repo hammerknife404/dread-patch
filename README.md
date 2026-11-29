@@ -38,4 +38,10 @@ Dread Patch's server settings are in the mods list: select Dread Patch and press
 
 ## Credits
 
+Dread Patch is an unofficial add-on: it isn't made by, or affiliated with, the developers of Ice and Fire CE or Iron's Spells 'n Spellbooks. It's built on [Ice and Fire: Community Edition](https://modrinth.com/mod/iceandfire-ce) (IAFEnvoy and its contributors; the original Ice and Fire by Alexthe666 and contributors) and [Iron's Spells 'n Spellbooks](https://modrinth.com/mod/irons-spells-n-spellbooks) (Iron431 and Lab3).
+
 Her model is the geometry of Ice and Fire's unused `ModelDreadQueen` (Alexthe666 and contributors, LGPL-3.0). Her textures, name, sword, staff and behavior come from Ice and Fire CE at runtime. The Dreadlands' music, "Entombed In Rimefrost", and her theme, "Beneath the Permafrost", are hammerknife404's own.
+
+## License
+
+GPL-3.0-or-later ([LICENSE](LICENSE)); what's third-party, and under what licence, is in [NOTICE](NOTICE).
