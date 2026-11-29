@@ -9,6 +9,9 @@ Serpentine dread anglerfish of the Dreadlands' dark water: a big, bone-pale angl
 - **What it hunts:** players and any mob not of the Dread (not dragons or bosses). It's of the Dread: allied with the queen and her court, untouched by Withering Rime, Whiteout and Rimefrost.
 - **Its lure:** flickers slowly, off more often than on, brightening and dimming over half a second rather than blinking. In a fight it pulses every 3 to 5 seconds, laying 4 seconds of Rimefrost (25% slower) or Whiteout on everything within 5 blocks that isn't of the Dread, and lighting up (Glowing, 4 seconds) everything within it but Dread Fish, the Dread included. If the pulse catches anything, the fish goes into a **Frenzy** for 4 seconds and bites twice as fast. Fish without a lure never pulse.
 - **Glowing prey:** any fish whose prey is Glowing (from a lure's pulse, a spectral arrow, anything) goes into a Frenzy while it glows, so one lantern fish sets the fish round it on whatever it lights. A fish notices Glowing prey from twice as far off, and goes for it before anything else.
+
+  ![Villagers lit up by a Dread Fish lure's pulse, Dread Fish and a Rime Wyrm closing in](images/dread-fish-glowing.jpg)
+
 - **It swims like a dolphin:** quick and restless, and near the surface it breaches now and then, leaping out along its way and diving back in.
 - **The leap:** from just under the surface it leaps out at prey on the bank or above the water, up to 4 blocks high and 7 across, biting what it touches, or snatching food lying by the water, then waits 3 to 8 seconds before it can leap again. On land it springs at its prey the same way, every 2 seconds.
 - **Its bite:** by its size, once a second (twice in a Frenzy), with a 10% chance of 3 seconds of Withering Rime. On land it lunges at its target from up to 5 blocks, then waits 2 seconds before the next.
