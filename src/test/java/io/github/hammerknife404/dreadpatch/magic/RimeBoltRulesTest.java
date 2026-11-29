@@ -20,12 +20,10 @@ class RimeBoltRulesTest {
     }
 
     @Test
-    void itsShooterHealsHalfTheBonusThatLanded() {
-        // 8 flat + 8 bonus (8% of 100), all landed: heals 4.
-        org.junit.jupiter.api.Assertions.assertEquals(4.0F, RimeBoltRules.heal(16.0F, 8.0F, 16.0F), 1e-5F);
-        // Armour took half: heals 2.
-        org.junit.jupiter.api.Assertions.assertEquals(2.0F, RimeBoltRules.heal(8.0F, 8.0F, 16.0F), 1e-5F);
-        org.junit.jupiter.api.Assertions.assertEquals(0.0F, RimeBoltRules.heal(0.0F, 8.0F, 16.0F));
-        org.junit.jupiter.api.Assertions.assertEquals(0.0F, RimeBoltRules.heal(10.0F, 0.0F, 10.0F));
+    void itsShooterHealsItsShareOfTheirOwnHealth() {
+        // A player's at level 3 (5%), 20 health: 1.
+        org.junit.jupiter.api.Assertions.assertEquals(1.0F, RimeBoltRules.heal(RimeBoltRules.spellShare(3), 20.0F), 1e-5F);
+        // Her 8% on Hard of 300 would be 24: capped at 20.
+        org.junit.jupiter.api.Assertions.assertEquals(20.0F, RimeBoltRules.heal(RimeBoltRules.QUEEN_HARD_SHARE, 300.0F), 1e-5F);
     }
 }

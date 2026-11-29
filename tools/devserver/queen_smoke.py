@@ -526,8 +526,8 @@ def main():
     record("her bolt's share is capped at 20", 963 <= hp <= 967, f"golem health {hp}, expected about 966 (uncapped it'd be 906)")
     rcon.run("kill @e[tag=smoke_target]")
     rcon.run("kill @e[tag=smoke_caster]")
-    # 0.99.1: its shooter heals half the health bonus that landed: a villager at 4 casts it into the same big golem
-    # (14 + 20 bonus, all landing on a golem, which has no armour: half the 20, 10, to 14).
+    # 0.99.3: its shooter heals its share of their own max health on a hit: a villager at 4 of 20 casts it at level 5
+    # (7%) into the same big golem: 1.4, to 5.4.
     rcon.run('summon minecraft:iron_golem 8.5 200 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_target"],'
              'attributes:[{id:"minecraft:generic.max_health",base:1000.0d}],Health:1000.0f}')
     rcon.run('summon minecraft:villager 2.5 200 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_caster"],Rotation:[-90f,0f],Health:4.0f}')
@@ -535,7 +535,7 @@ def main():
     rcon.run("cast @e[tag=smoke_caster,limit=1] dreadpatch:withering_rime_bolt 5")
     time.sleep(1.0)
     healed = health("@e[tag=smoke_caster,limit=1]")
-    record("its shooter heals half the health bonus that landed (0.99.1)", 13.5 <= healed <= 14.5, f"caster health {healed}, expected about 14")
+    record("its shooter heals its share of their own max health (0.99.3)", 5.2 <= healed <= 5.6, f"caster health {healed}, expected 5.4")
     rcon.run("kill @e[tag=smoke_target]")
     rcon.run("kill @e[tag=smoke_caster]")
 
