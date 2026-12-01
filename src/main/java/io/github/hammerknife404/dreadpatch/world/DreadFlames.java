@@ -85,7 +85,7 @@ public final class DreadFlames {
         return null;
     }
 
-    /** {@code to}, with every property it shares with {@code from} copied. */
+    /** {@code to}, with every property it shares with {@code from} (facing, half, shape, axis, type, waterlogged) copied; the villages' blocks become dread ones through it too. */
     public static BlockState shaped(BlockState from, BlockState to) {
         BlockState result = to;
         for (Property<?> property : from.getProperties()) {

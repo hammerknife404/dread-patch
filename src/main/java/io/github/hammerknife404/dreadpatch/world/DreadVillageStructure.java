@@ -20,7 +20,6 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -155,7 +154,7 @@ public class DreadVillageStructure extends Structure {
         if (!state.getBlock().builtInRegistryHolder().key().location().getNamespace().equals(DreadPatch.MODID)) {
             for (var shape : WOOD_SHAPES) {
                 if (state.is(shape.getKey())) {
-                    return shaped(state, shape.getValue().get().defaultBlockState());
+                    return DreadFlames.shaped(state, shape.getValue().get().defaultBlockState());
                 }
             }
         }
@@ -163,7 +162,7 @@ public class DreadVillageStructure extends Structure {
             return IafBlocks.DREADWOOD_PLANKS.get().defaultBlockState();
         }
         if (state.is(BlockTags.LOGS)) {
-            return shaped(state, IafBlocks.DREADWOOD_LOG.get().defaultBlockState());
+            return DreadFlames.shaped(state, IafBlocks.DREADWOOD_LOG.get().defaultBlockState());
         }
         if (state.is(Blocks.COBBLESTONE) || state.is(Blocks.STONE_BRICKS)) {
             return (state.is(Blocks.COBBLESTONE) ? IafBlocks.DREAD_STONE : IafBlocks.DREAD_STONE_BRICKS).get().defaultBlockState();
@@ -176,28 +175,13 @@ public class DreadVillageStructure extends Structure {
         }
         if (state.is(Blocks.COBBLESTONE_STAIRS) || state.is(Blocks.STONE_BRICK_STAIRS) || state.is(Blocks.MOSSY_COBBLESTONE_STAIRS)
                 || state.is(Blocks.MOSSY_STONE_BRICK_STAIRS) || state.is(Blocks.STONE_STAIRS)) {
-            return shaped(state, IafBlocks.DREAD_STONE_BRICKS_STAIRS.get().defaultBlockState());
+            return DreadFlames.shaped(state, IafBlocks.DREAD_STONE_BRICKS_STAIRS.get().defaultBlockState());
         }
         if (state.is(Blocks.COBBLESTONE_SLAB) || state.is(Blocks.STONE_BRICK_SLAB) || state.is(Blocks.MOSSY_COBBLESTONE_SLAB)
                 || state.is(Blocks.MOSSY_STONE_BRICK_SLAB) || state.is(Blocks.STONE_SLAB)) {
-            return shaped(state, IafBlocks.DREAD_STONE_BRICKS_SLAB.get().defaultBlockState());
+            return DreadFlames.shaped(state, IafBlocks.DREAD_STONE_BRICKS_SLAB.get().defaultBlockState());
         }
         return null;
-    }
-
-    /** {@code to}, with every property it shares with {@code from} (facing, half, shape, axis, type, waterlogged) copied. */
-    private static BlockState shaped(BlockState from, BlockState to) {
-        BlockState result = to;
-        for (Property<?> property : from.getProperties()) {
-            if (result.hasProperty(property)) {
-                result = copy(from, result, property);
-            }
-        }
-        return result;
-    }
-
-    private static <T extends Comparable<T>> BlockState copy(BlockState from, BlockState to, Property<T> property) {
-        return to.setValue(property, from.getValue(property));
     }
 
     @Override
