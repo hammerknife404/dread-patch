@@ -2,6 +2,13 @@ package io.github.hammerknife404.dreadpatch.client;
 
 import java.util.ArrayDeque;
 
+import static io.github.hammerknife404.dreadpatch.client.SkinPixels.abgr;
+import static io.github.hammerknife404.dreadpatch.client.SkinPixels.alpha;
+import static io.github.hammerknife404.dreadpatch.client.SkinPixels.lerp;
+import static io.github.hammerknife404.dreadpatch.client.SkinPixels.luminance;
+import static io.github.hammerknife404.dreadpatch.client.SkinPixels.noise;
+import static io.github.hammerknife404.dreadpatch.client.SkinPixels.withAlpha;
+
 /**
  * Game-free: rots a dragon's skin into an undead one, from Ice and Fire's body texture and the
  * skeleton texture it draws dead dragons with (same layout: the bones sit under the scales). Scales
@@ -60,7 +67,7 @@ public final class UndeadSkin {
 
     /** How rotted the skin is at a pixel, 0 to 1: coarse patches with ragged edges. */
     static double rot(int x, int y) {
-        return 0.7 * valueNoise(x, y, 16, SEED) + 0.3 * valueNoise(x, y, 5, SEED + 1);
+        return 0.7 * noise(x, y, 16, SEED) + 0.3 * noise(x, y, 5, SEED + 1);
     }
 
     /** Steps to the nearest bone pixel (4-way), capped at {@link #MEMBRANE_DISTANCE}. */
@@ -93,54 +100,5 @@ public final class UndeadSkin {
             }
         }
         return distance;
-    }
-
-    private static double valueNoise(int x, int y, int cell, long seed) {
-        int cx = Math.floorDiv(x, cell);
-        int cy = Math.floorDiv(y, cell);
-        double fx = smooth((x - cx * cell) / (double) cell);
-        double fy = smooth((y - cy * cell) / (double) cell);
-        double top = hash(cx, cy, seed) + (hash(cx + 1, cy, seed) - hash(cx, cy, seed)) * fx;
-        double bottom = hash(cx, cy + 1, seed) + (hash(cx + 1, cy + 1, seed) - hash(cx, cy + 1, seed)) * fx;
-        return top + (bottom - top) * fy;
-    }
-
-    private static double smooth(double t) {
-        return t * t * (3.0 - 2.0 * t);
-    }
-
-    private static double hash(int x, int y, long seed) {
-        long h = seed ^ (x * 0x9E3779B97F4A7C15L) ^ (y * 0xC2B2AE3D27D4EB4FL);
-        h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
-        h = (h ^ (h >>> 27)) * 0x94D049BB133111EBL;
-        h ^= h >>> 31;
-        return (h >>> 11) * 0x1.0p-53;
-    }
-
-    static int abgr(int a, int r, int g, int b) {
-        return (a << 24) | (b << 16) | (g << 8) | r;
-    }
-
-    static int alpha(int c) {
-        return c >>> 24;
-    }
-
-    static double luminance(int c) {
-        int r = c & 0xFF;
-        int g = (c >> 8) & 0xFF;
-        int b = (c >> 16) & 0xFF;
-        return (0.299 * r + 0.587 * g + 0.114 * b) / 255.0;
-    }
-
-    private static int withAlpha(int c, int a) {
-        return (c & 0x00FFFFFF) | (a << 24);
-    }
-
-    private static int lerp(int from, int to, double t) {
-        double k = Math.max(0.0, Math.min(1.0, t));
-        int r = (int) Math.round((from & 0xFF) + ((to & 0xFF) - (from & 0xFF)) * k);
-        int g = (int) Math.round(((from >> 8) & 0xFF) + (((to >> 8) & 0xFF) - ((from >> 8) & 0xFF)) * k);
-        int b = (int) Math.round(((from >> 16) & 0xFF) + (((to >> 16) & 0xFF) - ((from >> 16) & 0xFF)) * k);
-        return abgr(255, r, g, b);
     }
 }

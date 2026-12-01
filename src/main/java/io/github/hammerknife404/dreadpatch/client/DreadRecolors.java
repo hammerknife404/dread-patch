@@ -30,7 +30,6 @@ import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -139,7 +138,7 @@ public final class DreadRecolors {
         if (made != null) {
             return made;
         }
-        try (NativeImage image = read(source)) {
+        try (NativeImage image = TextureFiles.read(source)) {
             recolor(image);
             NativeImage copy = new NativeImage(image.getWidth(), image.getHeight(), false);
             copy.copyFrom(image);
@@ -171,16 +170,6 @@ public final class DreadRecolors {
         dragonArmorMade = false;
     }
 
-    private static NativeImage read(ResourceLocation location) throws IOException {
-        Optional<Resource> resource = Minecraft.getInstance().getResourceManager().getResource(location);
-        if (resource.isEmpty()) {
-            throw new IOException("no texture " + location);
-        }
-        try (InputStream in = resource.get().open()) {
-            return NativeImage.read(in);
-        }
-    }
-
     /**
      * Dread dragonsteel dragon armour on a dragon (0.84.4; 0.84.0's blacksteel armour's way): Ice and Fire draws a
      * dragon's armour from {@code iceandfire:textures/entity/dragon_armor/armor_<part>_<material>.png}, each piece a
@@ -200,7 +189,7 @@ public final class DreadRecolors {
             String path = "textures/entity/dragon_armor/armor_" + part.getId() + "_";
             ResourceLocation target = ResourceLocation.fromNamespaceAndPath("iceandfire",
                     path + DreadDragonArmor.DREAD_DRAGONSTEEL.name() + ".png");
-            try (NativeImage image = read(ResourceLocation.fromNamespaceAndPath("iceandfire", path + "dragon_steel_ice.png"))) {
+            try (NativeImage image = TextureFiles.read(ResourceLocation.fromNamespaceAndPath("iceandfire", path + "dragon_steel_ice.png"))) {
                 recolor(image);
                 NativeImage copy = new NativeImage(image.getWidth(), image.getHeight(), false);
                 copy.copyFrom(image);
