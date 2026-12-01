@@ -1,14 +1,20 @@
 package io.github.hammerknife404.dreadpatch;
 
+import com.electronwill.nightconfig.core.UnmodifiableConfig;
 import io.github.hammerknife404.dreadpatch.magic.ColdRules;
 import io.github.hammerknife404.dreadpatch.magic.CourtRules;
+import io.github.hammerknife404.dreadpatch.magic.DreadFishRules;
+import io.github.hammerknife404.dreadpatch.magic.DreadWeatherRules;
 import io.github.hammerknife404.dreadpatch.magic.DreadlandsSpawning;
 import io.github.hammerknife404.dreadpatch.magic.EscalationRules;
-import io.github.hammerknife404.dreadpatch.magic.DreadFishRules;
 import io.github.hammerknife404.dreadpatch.magic.RisenRules;
 import io.github.hammerknife404.dreadpatch.magic.WeatherRules;
-import java.util.List;
+import net.minecraft.world.Difficulty;
 import net.neoforged.neoforge.common.ModConfigSpec;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * The server config ({@code config/dreadpatch-server.toml}): how a court raised by
@@ -45,7 +51,7 @@ public final class DreadPatchConfig {
     private static final ModConfigSpec.BooleanValue DREAD_WEATHER_COLD;
     private static final ModConfigSpec.BooleanValue DREAD_WEATHER_ANYWHERE;
     private static final ModConfigSpec.BooleanValue BREAK_DOORS;
-    private static final ModConfigSpec.EnumValue<net.minecraft.world.Difficulty> BREAK_DOORS_FROM;
+    private static final ModConfigSpec.EnumValue<Difficulty> BREAK_DOORS_FROM;
     private static final ModConfigSpec.BooleanValue BREAK_IRON_DOORS;
     private static final ModConfigSpec.IntValue DREAD_WEATHER_ONE_IN;
     private static final ModConfigSpec.IntValue PHANTOMS;
@@ -131,7 +137,7 @@ public final class DreadPatchConfig {
                 "as the Dreadlands do, the rest one or two of the lesser Dread now and then.")
                 .define("dread_weather_anywhere", false);
         DREAD_WEATHER_ONE_IN = builder.comment("With either on, one overworld rain in this many is a dread storm, for as long as it rains.")
-                .defineInRange("dread_weather_one_in", io.github.hammerknife404.dreadpatch.magic.DreadWeatherRules.STORM_ONE_IN, 1, 1000);
+                .defineInRange("dread_weather_one_in", DreadWeatherRules.STORM_ONE_IN, 1, 1000);
         builder.pop();
         builder.comment("Risen Dread: bats, parrots and water creatures the Dread raise, and those stirring on their own; and Dread Fish.").push("risen");
         CAVE_PHANTOMS = builder.comment("Risen Dread stirring on their own, in the overworld and the Dreadlands: each player has a one-in-this chance",
@@ -169,7 +175,7 @@ public final class DreadPatchConfig {
                 "doors in their way, as zombies do, where mob griefing is on. Off: they never do, and don't path through doors.")
                 .define("dread_break_doors", true);
         BREAK_DOORS_FROM = builder.comment("The least difficulty they break doors at: HARD as zombies, NORMAL or EASY for more.")
-                .defineEnum("dread_break_doors_from", net.minecraft.world.Difficulty.HARD);
+                .defineEnum("dread_break_doors_from", Difficulty.HARD);
         BREAK_IRON_DOORS = builder.comment("Whether Dread Knights (only they) also break iron doors (more slowly), on Hard only, where mob griefing is on.",
                 "Apart from dread_break_doors: either can be on without the other.")
                 .define("dread_break_iron_doors", true);
@@ -259,15 +265,15 @@ public final class DreadPatchConfig {
     }
 
     /** Whether the Dread break wooden doors at {@code difficulty} (0.96.0). */
-    public static boolean dreadBreakDoors(net.minecraft.world.Difficulty difficulty) {
+    public static boolean dreadBreakDoors(Difficulty difficulty) {
         boolean on = !SPEC.isLoaded() || BREAK_DOORS.get();
-        net.minecraft.world.Difficulty from = SPEC.isLoaded() ? BREAK_DOORS_FROM.get() : net.minecraft.world.Difficulty.HARD;
-        return on && difficulty != net.minecraft.world.Difficulty.PEACEFUL && difficulty.getId() >= from.getId();
+        Difficulty from = SPEC.isLoaded() ? BREAK_DOORS_FROM.get() : Difficulty.HARD;
+        return on && difficulty != Difficulty.PEACEFUL && difficulty.getId() >= from.getId();
     }
 
     /** Iron doors: on Hard only, its own switch. */
-    public static boolean dreadBreakIronDoors(net.minecraft.world.Difficulty difficulty) {
-        return (!SPEC.isLoaded() || BREAK_IRON_DOORS.get()) && difficulty == net.minecraft.world.Difficulty.HARD;
+    public static boolean dreadBreakIronDoors(Difficulty difficulty) {
+        return (!SPEC.isLoaded() || BREAK_IRON_DOORS.get()) && difficulty == Difficulty.HARD;
     }
 
     public static boolean dreadWeatherAnywhere() {
@@ -275,7 +281,7 @@ public final class DreadPatchConfig {
     }
 
     public static int dreadWeatherOneIn() {
-        return SPEC.isLoaded() ? DREAD_WEATHER_ONE_IN.get() : io.github.hammerknife404.dreadpatch.magic.DreadWeatherRules.STORM_ONE_IN;
+        return SPEC.isLoaded() ? DREAD_WEATHER_ONE_IN.get() : DreadWeatherRules.STORM_ONE_IN;
     }
 
     /** The mods (by id) whose effects the Dread refuse: infection mods. */
@@ -344,18 +350,18 @@ public final class DreadPatchConfig {
     }
 
     /** Every setting by its name (the last part of its path; they're unique), in the file's order (0.58.0, for {@code /dreadpatch config}). */
-    public static java.util.Map<String, ModConfigSpec.ConfigValue<?>> values() {
-        java.util.Map<String, ModConfigSpec.ConfigValue<?>> out = new java.util.LinkedHashMap<>();
+    public static Map<String, ModConfigSpec.ConfigValue<?>> values() {
+        Map<String, ModConfigSpec.ConfigValue<?>> out = new LinkedHashMap<>();
         collect(SPEC.getValues(), out);
         return out;
     }
 
-    private static void collect(com.electronwill.nightconfig.core.UnmodifiableConfig config, java.util.Map<String, ModConfigSpec.ConfigValue<?>> out) {
-        for (com.electronwill.nightconfig.core.UnmodifiableConfig.Entry entry : config.entrySet()) {
+    private static void collect(UnmodifiableConfig config, Map<String, ModConfigSpec.ConfigValue<?>> out) {
+        for (UnmodifiableConfig.Entry entry : config.entrySet()) {
             Object value = entry.getValue();
             if (value instanceof ModConfigSpec.ConfigValue<?> setting) {
                 out.put(entry.getKey(), setting);
-            } else if (value instanceof com.electronwill.nightconfig.core.UnmodifiableConfig section) {
+            } else if (value instanceof UnmodifiableConfig section) {
                 collect(section, out);
             }
         }

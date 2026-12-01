@@ -1,10 +1,10 @@
 package io.github.hammerknife404.dreadpatch.entity;
 
-import net.minecraft.server.level.ServerLevel;
-import io.github.hammerknife404.dreadpatch.block.RimefireBlock;
 import com.iafenvoy.iceandfire.entity.DreadMobEntity;
 import com.iafenvoy.iceandfire.entity.util.IDreadMob;
+import io.github.hammerknife404.dreadpatch.block.RimefireBlock;
 import io.github.hammerknife404.dreadpatch.magic.DreadDamage;
+import io.github.hammerknife404.dreadpatch.magic.RimeBoltRules;
 import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
 import io.redspace.ironsspellbooks.capabilities.magic.MagicManager;
 import io.redspace.ironsspellbooks.damage.DamageSources;
@@ -14,6 +14,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
@@ -83,7 +84,7 @@ public class WitheringRimeBolt extends AbstractMagicProjectile {
         boolean hurt = DamageSources.applyDamage(target, amount, ModRegistries.WITHERING_RIME_BOLT_SPELL.get().getDamageSource(this, this.getOwner()));
         // Its shooter heals its share of their own max health on a hit (0.99.3, RimeBoltRules.heal).
         if (hurt && target instanceof LivingEntity && this.getOwner() instanceof LivingEntity shooter && shooter.isAlive()) {
-            float heal = io.github.hammerknife404.dreadpatch.magic.RimeBoltRules.heal(this.maxHealthShare, shooter.getMaxHealth());
+            float heal = RimeBoltRules.heal(this.maxHealthShare, shooter.getMaxHealth());
             if (heal > 0.0F) {
                 shooter.heal(heal);
             }

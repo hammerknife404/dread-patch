@@ -1,5 +1,6 @@
 package io.github.hammerknife404.dreadpatch.magic;
 
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -56,21 +57,21 @@ class DreadDebuffsTest {
         for (int i = 0; i < 1000; i++) {
             floored += DreadDebuffs.floor(i / 1000.0F) > 0 ? 1 : 0;
         }
-        org.junit.jupiter.api.Assertions.assertEquals(50, floored);
+        Assertions.assertEquals(50, floored);
         for (DreadDebuffs.Kind kind : DreadDebuffs.Kind.values()) {
             int frost = 0;
             for (int i = 0; i < 1000; i++) {
                 frost += DreadDebuffs.roll(kind, 0.99F, i / 1000.0F).rimefrostTicks() > 0 ? 1 : 0;
             }
-            org.junit.jupiter.api.Assertions.assertTrue(frost >= 50, kind + ": " + frost);
+            Assertions.assertTrue(frost >= 50, kind + ": " + frost);
         }
-        org.junit.jupiter.api.Assertions.assertTrue(PhantomRules.RIMEFROST_CHANCE >= DreadDebuffs.RIMEFROST_FLOOR);
+        Assertions.assertTrue(PhantomRules.RIMEFROST_CHANCE >= DreadDebuffs.RIMEFROST_FLOOR);
     }
 
     @Test
     void anUnarmedThrallsClawsRollThirtyPercentEach() {
-        org.junit.jupiter.api.Assertions.assertTrue(DreadDebuffs.roll(DreadDebuffs.Kind.UNARMED_THRALL, 0.29F, 0.29F).witheringTicks() > 0);
-        org.junit.jupiter.api.Assertions.assertTrue(DreadDebuffs.roll(DreadDebuffs.Kind.UNARMED_THRALL, 0.29F, 0.29F).rimefrostTicks() > 0);
-        org.junit.jupiter.api.Assertions.assertEquals(DreadDebuffs.Hit.NONE, DreadDebuffs.roll(DreadDebuffs.Kind.UNARMED_THRALL, 0.31F, 0.31F));
+        Assertions.assertTrue(DreadDebuffs.roll(DreadDebuffs.Kind.UNARMED_THRALL, 0.29F, 0.29F).witheringTicks() > 0);
+        Assertions.assertTrue(DreadDebuffs.roll(DreadDebuffs.Kind.UNARMED_THRALL, 0.29F, 0.29F).rimefrostTicks() > 0);
+        Assertions.assertEquals(DreadDebuffs.Hit.NONE, DreadDebuffs.roll(DreadDebuffs.Kind.UNARMED_THRALL, 0.31F, 0.31F));
     }
 }

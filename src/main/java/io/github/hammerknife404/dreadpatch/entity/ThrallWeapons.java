@@ -3,10 +3,16 @@ package io.github.hammerknife404.dreadpatch.entity;
 import com.iafenvoy.iceandfire.entity.DreadThrallEntity;
 import com.iafenvoy.iceandfire.registry.IafItems;
 import io.github.hammerknife404.dreadpatch.magic.ThrallArms;
+import io.github.hammerknife404.dreadpatch.registry.DreadPotions;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
@@ -14,6 +20,8 @@ import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.phys.EntityHitResult;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.entity.PartEntity;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
@@ -21,11 +29,6 @@ import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.DamageTypes;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.phys.EntityHitResult;
 
 import java.util.EnumSet;
 import java.util.Map;
@@ -123,9 +126,9 @@ public final class ThrallWeapons {
      */
     private static ItemStack crossbowFor(ItemStack bow) {
         ItemStack crossbow = new ItemStack(Items.CROSSBOW);
-        crossbow.set(net.minecraft.core.component.DataComponents.ENCHANTMENTS, bow.get(net.minecraft.core.component.DataComponents.ENCHANTMENTS));
-        if (bow.has(net.minecraft.core.component.DataComponents.CUSTOM_NAME)) {
-            crossbow.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, bow.get(net.minecraft.core.component.DataComponents.CUSTOM_NAME));
+        crossbow.set(DataComponents.ENCHANTMENTS, bow.get(DataComponents.ENCHANTMENTS));
+        if (bow.has(DataComponents.CUSTOM_NAME)) {
+            crossbow.set(DataComponents.CUSTOM_NAME, bow.get(DataComponents.CUSTOM_NAME));
         }
         return crossbow;
     }
@@ -237,9 +240,9 @@ public final class ThrallWeapons {
             float velocity = crossbow ? ThrallArms.CROSSBOW_VELOCITY : ThrallArms.BOW_VELOCITY;
             ItemStack arrowStack = new ItemStack(Items.ARROW);
             if (this.thrall.getRandom().nextFloat() < ThrallArms.TIPPED_CHANCE) {
-                arrowStack = net.minecraft.world.item.alchemy.PotionContents.createItemStack(Items.TIPPED_ARROW,
-                        this.thrall.getRandom().nextBoolean() ? io.github.hammerknife404.dreadpatch.registry.DreadPotions.RIMEFROST
-                                : io.github.hammerknife404.dreadpatch.registry.DreadPotions.WITHERING_RIME);
+                arrowStack = PotionContents.createItemStack(Items.TIPPED_ARROW,
+                        this.thrall.getRandom().nextBoolean() ? DreadPotions.RIMEFROST
+                                : DreadPotions.WITHERING_RIME);
             }
             AbstractArrow arrow = ProjectileUtil.getMobArrow(this.thrall, arrowStack, 1.0F, weapon);
             if (weapon.getItem() instanceof BowItem bow) {

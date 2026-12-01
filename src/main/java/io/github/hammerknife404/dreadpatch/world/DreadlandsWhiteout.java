@@ -1,14 +1,12 @@
 package io.github.hammerknife404.dreadpatch.world;
 
-import net.minecraft.core.BlockPos;
-import java.util.ArrayList;
-import java.util.List;
 import com.iafenvoy.iceandfire.entity.util.IDreadMob;
 import io.github.hammerknife404.dreadpatch.DreadPatchConfig;
 import io.github.hammerknife404.dreadpatch.entity.DreadQueen;
 import io.github.hammerknife404.dreadpatch.entity.WhiteoutDominion;
 import io.github.hammerknife404.dreadpatch.magic.WeatherRules;
 import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -17,7 +15,11 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * The Dreadlands' Whiteout Dominion weather (0.54.0): as a storm starts there (the overworld's rain), about
@@ -45,7 +47,7 @@ public final class DreadlandsWhiteout {
      * out in whiteout dominion or during a whiteout storm"), as her Whiteout Dominion's does inside it (0.66.1): every
      * tick, as a Fire Aspect blade relights with each hit. Only what's burning is looked at further.
      */
-    private static void onEntityTick(net.neoforged.neoforge.event.tick.EntityTickEvent.Post event) {
+    private static void onEntityTick(EntityTickEvent.Post event) {
         Entity entity = event.getEntity();
         if (!entity.isOnFire() || !(entity.level() instanceof ServerLevel level) || !Dreadlands.is(level) || !level.isRaining()
                 || !DreadlandsData.get(level.getServer()).storms().whiteout

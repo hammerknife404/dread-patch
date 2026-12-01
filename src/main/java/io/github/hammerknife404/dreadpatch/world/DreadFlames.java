@@ -1,23 +1,24 @@
 package io.github.hammerknife404.dreadpatch.world;
 
-import io.github.hammerknife404.dreadpatch.magic.CampfireRules;
-import net.minecraft.tags.BlockTags;
-import net.minecraft.world.Containers;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.CampfireBlockEntity;
-import java.util.ArrayList;
-import java.util.List;
-
 import com.iafenvoy.iceandfire.registry.IafBlocks;
+import io.github.hammerknife404.dreadpatch.DreadPatchConfig;
+import io.github.hammerknife404.dreadpatch.block.DreadCampfireBlockEntity;
+import io.github.hammerknife404.dreadpatch.magic.CampfireRules;
+import io.github.hammerknife404.dreadpatch.registry.DreadCampfire;
 import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.Containers;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.CampfireBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.neoforged.bus.api.IEventBus;
@@ -25,7 +26,9 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -77,7 +80,7 @@ public final class DreadFlames {
             return shaped(state, IafBlocks.DREAD_TORCH_WALL.get().defaultBlockState());
         }
         if (state.is(Blocks.CAMPFIRE) || state.is(Blocks.SOUL_CAMPFIRE)) {
-            return shaped(state, io.github.hammerknife404.dreadpatch.registry.DreadCampfire.BLOCK.get().defaultBlockState());
+            return shaped(state, DreadCampfire.BLOCK.get().defaultBlockState());
         }
         return null;
     }
@@ -112,8 +115,8 @@ public final class DreadFlames {
 
     /** Ticks to a flame's next step: the config's seconds, a campfire's {@link CampfireRules#STEP_TIMES} as long (0.98.4). */
     private static int step(ServerLevel level, BlockState state) {
-        int min = io.github.hammerknife404.dreadpatch.DreadPatchConfig.flameFadeMinTicks();
-        int max = io.github.hammerknife404.dreadpatch.DreadPatchConfig.flameFadeMaxTicks();
+        int min = DreadPatchConfig.flameFadeMinTicks();
+        int max = DreadPatchConfig.flameFadeMaxTicks();
         return CampfireRules.step(min + level.getRandom().nextInt(max - min + 1), state.is(BlockTags.CAMPFIRES));
     }
 
@@ -125,7 +128,7 @@ public final class DreadFlames {
         List<ItemStack> food = new ArrayList<>();
         // A campfire's whole state, its cooking times too (0.98.13, a review: copied as bare items onto a soul campfire,
         // their cooking time was 0 and they came off cooked the next tick).
-        net.minecraft.nbt.CompoundTag saved = null;
+        CompoundTag saved = null;
         if (level.getBlockEntity(pos) instanceof CampfireBlockEntity campfire) {
             saved = campfire.saveWithoutMetadata(level.registryAccess());
             for (int i = 0; i < campfire.getItems().size(); i++) {
@@ -153,7 +156,7 @@ public final class DreadFlames {
                     campfire.getItems().set(free, stack);
                     continue;
                 }
-            } else if (after instanceof io.github.hammerknife404.dreadpatch.block.DreadCampfireBlockEntity dread && dread.place(stack)) {
+            } else if (after instanceof DreadCampfireBlockEntity dread && dread.place(stack)) {
                 continue;
             }
             Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5, stack);

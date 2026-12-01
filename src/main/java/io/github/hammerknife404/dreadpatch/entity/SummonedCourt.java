@@ -1,8 +1,8 @@
 package io.github.hammerknife404.dreadpatch.entity;
 
+import com.iafenvoy.iceandfire.entity.DreadBeastEntity;
 import com.iafenvoy.iceandfire.entity.DreadMobEntity;
 import com.iafenvoy.iceandfire.entity.util.IDreadMob;
-import com.iafenvoy.iceandfire.entity.DreadBeastEntity;
 import com.iafenvoy.iceandfire.registry.IafEntities;
 import com.iafenvoy.iceandfire.registry.IafSounds;
 import io.github.hammerknife404.dreadpatch.DreadPatchConfig;
@@ -25,9 +25,9 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
-import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -52,6 +52,7 @@ import org.joml.Vector3f;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 /**
  * A court raised by Summon Court: her court's dread mobs (Ice and Fire's, through
@@ -348,7 +349,7 @@ public final class SummonedCourt {
     }
 
     /** As {@link #dismiss}, only those {@code which} takes. */
-    static void dismiss(ServerLevel level, Entity caster, Class<? extends Mob> kind, java.util.function.Predicate<Entity> which) {
+    static void dismiss(ServerLevel level, Entity caster, Class<? extends Mob> kind, Predicate<Entity> which) {
         List<Mob> members = new ArrayList<>();
         for (Entity entity : level.getAllEntities()) {
             if (kind.isInstance(entity) && serves(entity, caster) && which.test(entity)) {

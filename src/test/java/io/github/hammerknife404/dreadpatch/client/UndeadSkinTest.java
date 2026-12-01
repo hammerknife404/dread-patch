@@ -2,6 +2,8 @@ package io.github.hammerknife404.dreadpatch.client;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.Arrays;
+
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -58,7 +60,7 @@ class UndeadSkinTest {
         int height = 32;
         int[] body = new int[width * height];
         int[] bones = new int[width * height];
-        java.util.Arrays.fill(body, WHITE);
+        Arrays.fill(body, WHITE);
         for (int i = 0; i < bones.length; i += 7) {
             bones[i] = BONE;
         }

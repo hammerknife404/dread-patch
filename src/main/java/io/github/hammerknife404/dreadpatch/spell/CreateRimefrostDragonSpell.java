@@ -30,6 +30,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -123,7 +124,7 @@ public class CreateRimefrostDragonSpell extends AbstractSpell {
     }
 
     @Override
-    public Optional<net.minecraft.sounds.SoundEvent> getCastStartSound() {
+    public Optional<SoundEvent> getCastStartSound() {
         return Optional.empty();
     }
 

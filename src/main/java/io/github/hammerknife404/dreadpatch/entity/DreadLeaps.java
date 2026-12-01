@@ -1,9 +1,13 @@
 package io.github.hammerknife404.dreadpatch.entity;
 
 import com.iafenvoy.iceandfire.entity.DragonBaseEntity;
+import com.iafenvoy.iceandfire.entity.DreadLichEntity;
+import com.iafenvoy.iceandfire.entity.DreadThrallEntity;
 import io.github.hammerknife404.dreadpatch.magic.LeapRules;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -97,8 +101,8 @@ public final class DreadLeaps {
      * crossbow (0.98.13, a review: liches and bowmen leapt a ravine at the player they were standing off from).
      */
     static boolean keepsAway(Mob mob) {
-        return mob instanceof DreadQueen || mob instanceof com.iafenvoy.iceandfire.entity.DreadLichEntity
-                || mob instanceof com.iafenvoy.iceandfire.entity.DreadThrallEntity && ThrallWeapons.ranged(mob.getMainHandItem());
+        return mob instanceof DreadQueen || mob instanceof DreadLichEntity
+                || mob instanceof DreadThrallEntity && ThrallWeapons.ranged(mob.getMainHandItem());
     }
 
     /** Its leap over the gap right ahead along {@code toward}, or null if there's none it leaps. */
@@ -183,8 +187,8 @@ public final class DreadLeaps {
 
     /** Lava or fire at {@code pos}: no place to land. */
     private static boolean hazard(Level level, BlockPos pos) {
-        return level.getFluidState(pos).is(net.minecraft.tags.FluidTags.LAVA) || level.getBlockState(pos).is(net.minecraft.tags.BlockTags.FIRE)
-                || level.getFluidState(pos.below()).is(net.minecraft.tags.FluidTags.LAVA);
+        return level.getFluidState(pos).is(FluidTags.LAVA) || level.getBlockState(pos).is(BlockTags.FIRE)
+                || level.getFluidState(pos.below()).is(FluidTags.LAVA);
     }
 
     /** Room for it to pass at {@code cell}: its height free of anything solid. */

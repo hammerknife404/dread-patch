@@ -1,30 +1,40 @@
 package io.github.hammerknife404.dreadpatch.world;
 
+import com.iafenvoy.iceandfire.data.DragonColor;
 import com.iafenvoy.iceandfire.entity.DreadLichEntity;
+import com.iafenvoy.iceandfire.entity.util.HomePosition;
 import com.iafenvoy.iceandfire.registry.IafBlocks;
 import com.iafenvoy.iceandfire.registry.IafEntities;
 import io.github.hammerknife404.dreadpatch.DreadPatch;
-import net.minecraft.core.Direction;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.level.block.ChestBlock;
-import net.minecraft.world.level.storage.loot.LootTable;
+import io.github.hammerknife404.dreadpatch.entity.RimefrostDragon;
 import io.github.hammerknife404.dreadpatch.magic.SpireShape;
+import io.github.hammerknife404.dreadpatch.registry.DreadForge;
 import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.neoforged.neoforge.event.EventHooks;
+
+import java.util.List;
 
 /**
  * A spire's blocks, placed chunk by chunk from its {@link SpireShape} (rebuilt from its seed, so a
@@ -153,7 +163,7 @@ public class SpirePiece extends StructurePiece {
 
     /** Its roost's dragon (0.98.8), on the summit's middle: wild, stage 3-4, its home the summit, never aging, kept. */
     private void raiseRoost(WorldGenLevel level, RandomSource random, BlockPos at) {
-        io.github.hammerknife404.dreadpatch.entity.RimefrostDragon dragon = ModRegistries.RIMEFROST_DRAGON.get().create(level.getLevel());
+        RimefrostDragon dragon = ModRegistries.RIMEFROST_DRAGON.get().create(level.getLevel());
         if (dragon == null) {
             return;
         }
@@ -161,9 +171,9 @@ public class SpirePiece extends StructurePiece {
         dragon.setGender(random.nextBoolean());
         dragon.growDragon(SpireShape.ROOST_MIN_DAYS + random.nextInt(SpireShape.ROOST_MAX_DAYS - SpireShape.ROOST_MIN_DAYS + 1));
         dragon.setAgingDisabled(true);
-        java.util.List<com.iafenvoy.iceandfire.data.DragonColor> colours = dragon.dragonType.colors();
+        List<DragonColor> colours = dragon.dragonType.colors();
         dragon.setVariant(colours.get(random.nextInt(colours.size())).getName());
-        dragon.homePos = new com.iafenvoy.iceandfire.entity.util.HomePosition(at, level.getLevel());
+        dragon.homePos = new HomePosition(at, level.getLevel());
         dragon.hasHomePosition = true;
         dragon.setHunger(50);
         dragon.setPersistenceRequired();
@@ -173,13 +183,13 @@ public class SpirePiece extends StructurePiece {
 
     /** One of its ice spiders (0.98.8), kept: risen as the world raises structures' mobs. */
     private void raiseSpider(WorldGenLevel level, BlockPos at) {
-        net.minecraft.resources.ResourceLocation id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("irons_spellbooks", "ice_spider");
-        if (!net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.containsKey(id)
-                || !(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(id).create(level.getLevel()) instanceof net.minecraft.world.entity.Mob spider)) {
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("irons_spellbooks", "ice_spider");
+        if (!BuiltInRegistries.ENTITY_TYPE.containsKey(id)
+                || !(BuiltInRegistries.ENTITY_TYPE.get(id).create(level.getLevel()) instanceof Mob spider)) {
             return;
         }
         spider.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.getRandom().nextInt(360), 0.0F);
-        net.neoforged.neoforge.event.EventHooks.finalizeMobSpawn(spider, level, level.getCurrentDifficultyAt(at), MobSpawnType.STRUCTURE, null);
+        EventHooks.finalizeMobSpawn(spider, level, level.getCurrentDifficultyAt(at), MobSpawnType.STRUCTURE, null);
         spider.setPersistenceRequired();
         level.addFreshEntityWithPassengers(spider);
     }
@@ -208,9 +218,9 @@ public class SpirePiece extends StructurePiece {
             case PACKED_ICE -> Blocks.PACKED_ICE.defaultBlockState();
             case BLUE_ICE -> Blocks.BLUE_ICE.defaultBlockState();
             case SNOW -> Blocks.SNOW_BLOCK.defaultBlockState();
-            case FORGE_CORE -> io.github.hammerknife404.dreadpatch.registry.DreadForge.CORE.get().defaultBlockState();
-            case FORGE_BRICK -> io.github.hammerknife404.dreadpatch.registry.DreadForge.BRICK.get().defaultBlockState();
-            case FORGE_INPUT -> io.github.hammerknife404.dreadpatch.registry.DreadForge.INPUT.get().defaultBlockState();
+            case FORGE_CORE -> DreadForge.CORE.get().defaultBlockState();
+            case FORGE_BRICK -> DreadForge.BRICK.get().defaultBlockState();
+            case FORGE_INPUT -> DreadForge.INPUT.get().defaultBlockState();
             case DRAGON_BONE -> IafBlocks.DRAGON_BONE_BLOCK.get().defaultBlockState();
         };
     }

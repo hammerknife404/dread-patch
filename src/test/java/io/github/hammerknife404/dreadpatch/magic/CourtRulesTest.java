@@ -2,6 +2,7 @@ package io.github.hammerknife404.dreadpatch.magic;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.Map;
 
@@ -94,7 +95,7 @@ class CourtRulesTest {
         double[][] distance = new double[members][targets];
         int[] current = new int[members];
         int[] caps = new int[targets];
-        java.util.Arrays.fill(caps, 1);
+        Arrays.fill(caps, 1);
         for (int m = 0; m < members; m++) {
             current[m] = 0;
             for (int t = 0; t < targets; t++) {

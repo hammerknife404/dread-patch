@@ -36,6 +36,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.function.Consumer;
 
 /**
  * A Dread Gate, open. A Gravemaster's Key (Ice and Fire's {@code dread_key}, which also opens a Mausoleum's sealed
@@ -362,7 +363,7 @@ public class DreadGate extends Entity {
         return whole[0];
     }
 
-    private void forEachPane(java.util.function.Consumer<BlockPos> action) {
+    private void forEachPane(Consumer<BlockPos> action) {
         for (int y = 0; y < this.height; y++) {
             for (int a = 0; a < this.width; a++) {
                 action.accept(this.origin.offset(this.axis == Direction.Axis.X ? a : 0, y, this.axis == Direction.Axis.Z ? a : 0));

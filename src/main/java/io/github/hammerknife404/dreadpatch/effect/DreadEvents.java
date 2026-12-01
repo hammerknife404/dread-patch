@@ -1,6 +1,12 @@
 package io.github.hammerknife404.dreadpatch.effect;
 
+import io.github.hammerknife404.dreadpatch.DreadPatchConfig;
+import io.github.hammerknife404.dreadpatch.entity.RisenDread;
 import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
+import io.github.hammerknife404.dreadpatch.world.Dreadlands;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Mob;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.living.LivingHealEvent;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
@@ -30,7 +36,7 @@ public final class DreadEvents {
      * they see and walk through its storms, and its cold doesn't slow them (Rimefrost): they're of them.
      */
     private static void onEffectApplicable(MobEffectEvent.Applicable event) {
-        if (io.github.hammerknife404.dreadpatch.entity.RisenDread.dread(event.getEntity())
+        if (RisenDread.dread(event.getEntity())
                 && (event.getEffectInstance().is(ModRegistries.WITHERING_RIME) || event.getEffectInstance().is(ModRegistries.WHITEOUT)
                 || event.getEffectInstance().is(ModRegistries.RIMEFROST) || infection(event.getEffectInstance()))) {
             event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
@@ -38,9 +44,9 @@ public final class DreadEvents {
         // Wither neither (0.99.2, the owner: "Also add wither immunity to all dreadlands mobs. The withering roses cause them
         // harm and thats silly"): the Dread anywhere, and every other mob while it's in the Dreadlands (its strays, zombies,
         // ice spiders), where the plains' grave patches grow wither roses. Players still feel them.
-        if (event.getEffectInstance().is(net.minecraft.world.effect.MobEffects.WITHER)
-                && (io.github.hammerknife404.dreadpatch.entity.RisenDread.dread(event.getEntity())
-                || event.getEntity() instanceof net.minecraft.world.entity.Mob && io.github.hammerknife404.dreadpatch.world.Dreadlands.is(event.getEntity().level()))) {
+        if (event.getEffectInstance().is(MobEffects.WITHER)
+                && (RisenDread.dread(event.getEntity())
+                || event.getEntity() instanceof Mob && Dreadlands.is(event.getEntity().level()))) {
             event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
         }
     }
@@ -51,8 +57,8 @@ public final class DreadEvents {
      * mods infect, and convert, through their effects (The Flesh That Hates' {@code flesh_that_hates:flesh_infection}),
      * so the Dread refusing them is never infected.
      */
-    static boolean infection(net.minecraft.world.effect.MobEffectInstance effect) {
-        return effect.getEffect().unwrapKey().map(key -> io.github.hammerknife404.dreadpatch.DreadPatchConfig.infectionMods()
+    static boolean infection(MobEffectInstance effect) {
+        return effect.getEffect().unwrapKey().map(key -> DreadPatchConfig.infectionMods()
                 .contains(key.location().getNamespace())).orElse(false);
     }
 }

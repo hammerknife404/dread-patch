@@ -1,5 +1,6 @@
 package io.github.hammerknife404.dreadpatch.entity;
 
+import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -7,9 +8,14 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FrostedIceBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.Map;
+import java.util.WeakHashMap;
 
 /**
  * Rimewalk, the Dread Queen's Frost Walker: water freezes under her as it does under Frost Walker II
@@ -30,23 +36,23 @@ public final class Rimewalk {
     /** Ticks after she last kept a block before it starts to melt (vanilla's 60-120 before its first check). */
     static final int MELT_AFTER = 60;
     /** Each block of hers, by level: the game time she last froze or kept it. Server thread only. */
-    private static final java.util.Map<Level, it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap> ICE = new java.util.WeakHashMap<>();
+    private static final Map<Level, Long2LongOpenHashMap> ICE = new WeakHashMap<>();
 
-    public static void register(net.neoforged.bus.api.IEventBus gameBus) {
+    public static void register(IEventBus gameBus) {
         gameBus.addListener(Rimewalk::melt);
     }
 
     private static void keep(Level level, BlockPos at) {
-        ICE.computeIfAbsent(level, l -> new it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap()).put(at.asLong(), level.getGameTime());
+        ICE.computeIfAbsent(level, l -> new Long2LongOpenHashMap()).put(at.asLong(), level.getGameTime());
     }
 
     /** Every 20 ticks, each block she's left a while ages a stage half the time, and thaws past its last. */
-    private static void melt(net.neoforged.neoforge.event.tick.LevelTickEvent.Post event) {
+    private static void melt(LevelTickEvent.Post event) {
         Level level = event.getLevel();
         if (level.isClientSide || level.getGameTime() % 20 != 0) {
             return;
         }
-        it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap ice = ICE.get(level);
+        Long2LongOpenHashMap ice = ICE.get(level);
         if (ice == null || ice.isEmpty()) {
             return;
         }

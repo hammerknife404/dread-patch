@@ -1,14 +1,30 @@
 package io.github.hammerknife404.dreadpatch.client;
 
-
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import io.github.hammerknife404.dreadpatch.DreadPatch;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.block.model.ItemOverrides;
+import net.minecraft.client.renderer.block.model.ItemTransforms;
+import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.model.BakedModelWrapper;
+import net.neoforged.neoforge.client.model.data.ModelData;
 import org.slf4j.Logger;
+
+import java.util.List;
+import java.util.function.BooleanSupplier;
 
 /**
  * Her sword and staff redrawn (0.81.0, the owner's pictures): our own voxel models
@@ -45,7 +61,7 @@ public final class RegaliaWeapons {
      * comparing with the missing model's instance never matched; its particle sprite gives it away.
      */
     private static boolean missing(BakedModel model) {
-        return model.getParticleIcon().contents().name().equals(net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation());
+        return model.getParticleIcon().contents().name().equals(MissingTextureAtlasSprite.getLocation());
     }
 
     private static ModelResourceLocation classicIcon(String piece) {
@@ -79,7 +95,7 @@ public final class RegaliaWeapons {
             return;
         }
         BakedModel classic = event.getModels().get(theirs);
-        java.util.function.BooleanSupplier useClassic = item.equals("dread_queen_sword") ? DreadPatchClientConfig::classicSword : DreadPatchClientConfig::classicStaff;
+        BooleanSupplier useClassic = item.equals("dread_queen_sword") ? DreadPatchClientConfig::classicSword : DreadPatchClientConfig::classicStaff;
         // Both kept (0.98.7): which is drawn is the client config's, chosen at every call, so a change shows at once.
         event.getModels().put(theirs, new Switch(classic, model, useClassic));
     }
@@ -89,11 +105,11 @@ public final class RegaliaWeapons {
      * was an {@code ItemOverrides} with no baker, which NeoForge's patched constructor can't take: model baking failed and
      * the game wouldn't load.
      */
-    static final class Switch extends net.neoforged.neoforge.client.model.BakedModelWrapper<BakedModel> {
+    static final class Switch extends BakedModelWrapper<BakedModel> {
         private final BakedModel redrawn;
-        private final java.util.function.BooleanSupplier useClassic;
+        private final BooleanSupplier useClassic;
 
-        Switch(BakedModel classic, BakedModel redrawn, java.util.function.BooleanSupplier useClassic) {
+        Switch(BakedModel classic, BakedModel redrawn, BooleanSupplier useClassic) {
             super(classic);
             this.redrawn = redrawn;
             this.useClassic = useClassic;
@@ -104,15 +120,15 @@ public final class RegaliaWeapons {
         }
 
         @Override
-        public java.util.List<net.minecraft.client.renderer.block.model.BakedQuad> getQuads(@org.jetbrains.annotations.Nullable net.minecraft.world.level.block.state.BlockState state,
-                @org.jetbrains.annotations.Nullable net.minecraft.core.Direction side, net.minecraft.util.RandomSource rand) {
+        public List<BakedQuad> getQuads(@org.jetbrains.annotations.Nullable BlockState state,
+                @org.jetbrains.annotations.Nullable Direction side, RandomSource rand) {
             return this.shown().getQuads(state, side, rand);
         }
 
         @Override
-        public java.util.List<net.minecraft.client.renderer.block.model.BakedQuad> getQuads(@org.jetbrains.annotations.Nullable net.minecraft.world.level.block.state.BlockState state,
-                @org.jetbrains.annotations.Nullable net.minecraft.core.Direction side, net.minecraft.util.RandomSource rand,
-                net.neoforged.neoforge.client.model.data.ModelData data, @org.jetbrains.annotations.Nullable net.minecraft.client.renderer.RenderType renderType) {
+        public List<BakedQuad> getQuads(@org.jetbrains.annotations.Nullable BlockState state,
+                @org.jetbrains.annotations.Nullable Direction side, RandomSource rand,
+                ModelData data, @org.jetbrains.annotations.Nullable RenderType renderType) {
             return this.shown().getQuads(state, side, rand, data, renderType);
         }
 
@@ -137,32 +153,32 @@ public final class RegaliaWeapons {
         }
 
         @Override
-        public net.minecraft.client.renderer.texture.TextureAtlasSprite getParticleIcon() {
+        public TextureAtlasSprite getParticleIcon() {
             return this.shown().getParticleIcon();
         }
 
         @Override
-        public net.minecraft.client.renderer.block.model.ItemTransforms getTransforms() {
+        public ItemTransforms getTransforms() {
             return this.shown().getTransforms();
         }
 
         @Override
-        public net.minecraft.client.renderer.block.model.ItemOverrides getOverrides() {
+        public ItemOverrides getOverrides() {
             return this.shown().getOverrides();
         }
 
         @Override
-        public BakedModel applyTransform(net.minecraft.world.item.ItemDisplayContext context, com.mojang.blaze3d.vertex.PoseStack poseStack, boolean leftHand) {
+        public BakedModel applyTransform(ItemDisplayContext context, PoseStack poseStack, boolean leftHand) {
             return this.shown().applyTransform(context, poseStack, leftHand);
         }
 
         @Override
-        public java.util.List<net.minecraft.client.renderer.RenderType> getRenderTypes(net.minecraft.world.item.ItemStack stack, boolean fabulous) {
+        public List<RenderType> getRenderTypes(ItemStack stack, boolean fabulous) {
             return this.shown().getRenderTypes(stack, fabulous);
         }
 
         @Override
-        public java.util.List<BakedModel> getRenderPasses(net.minecraft.world.item.ItemStack stack, boolean fabulous) {
+        public List<BakedModel> getRenderPasses(ItemStack stack, boolean fabulous) {
             return this.shown().getRenderPasses(stack, fabulous);
         }
     }

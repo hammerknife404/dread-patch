@@ -30,6 +30,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
@@ -101,7 +102,7 @@ public final class Escalation {
         event.registrar("1").playToClient(DefeatStorm.TYPE, DefeatStorm.CODEC, (payload, context) -> DefeatStormClient.set(payload.until()));
     }
 
-    private static void tell(net.minecraft.world.entity.player.Player player) {
+    private static void tell(Player player) {
         if (player instanceof ServerPlayer server) {
             PacketDistributor.sendToPlayer(server, new DefeatStorm(DreadlandsData.get(server.server).defeatStormUntil()));
         }
@@ -211,7 +212,7 @@ public final class Escalation {
                     DreadPatrols.raiseLoose(level, at, count, random);
                 }
             }
-            if (patrol && !DreadPatrols.patrolNear(level, player.position(), io.github.hammerknife404.dreadpatch.magic.DreadlandsSpawning.PATROL_SPACING)) {
+            if (patrol && !DreadPatrols.patrolNear(level, player.position(), DreadlandsSpawning.PATROL_SPACING)) {
                 Vec3 at = DreadlandsSpawns.ground(level, player, DreadlandsSpawning.PATROL_MIN_DISTANCE, DreadlandsSpawning.PATROL_MAX_DISTANCE, random, ground);
                 if (at != null) {
                     BlockPos toward = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,

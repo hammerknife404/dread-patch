@@ -8,6 +8,7 @@ import io.redspace.ironsspellbooks.api.spells.ISpellContainer;
 import io.redspace.ironsspellbooks.api.spells.ISpellContainerMutable;
 import io.redspace.ironsspellbooks.registries.ComponentRegistry;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.util.Unit;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
@@ -43,7 +44,7 @@ public final class DreadLichStaff {
     private static void onModifyDefaultComponents(ModifyDefaultComponentsEvent event) {
         event.modify(IafItems.LICH_STAFF.get(), components -> components
                 .set(ComponentRegistry.SPELL_CONTAINER.get(), spells())
-                .set(ComponentRegistry.CASTING_IMPLEMENT.get(), net.minecraft.util.Unit.INSTANCE)
+                .set(ComponentRegistry.CASTING_IMPLEMENT.get(), Unit.INSTANCE)
                 .set(DataComponents.ATTRIBUTE_MODIFIERS, attributes()));
     }
 

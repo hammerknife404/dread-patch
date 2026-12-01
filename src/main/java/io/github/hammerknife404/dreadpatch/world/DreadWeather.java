@@ -40,6 +40,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -96,7 +97,7 @@ public final class DreadWeather {
         gameBus.addListener(DreadWeather::onLevelTick);
         gameBus.addListener((PlayerEvent.PlayerLoggedInEvent event) -> tell(event.getEntity()));
         gameBus.addListener((PlayerEvent.PlayerChangedDimensionEvent event) -> tell(event.getEntity()));
-        gameBus.addListener((net.neoforged.neoforge.event.server.ServerStoppedEvent event) -> wasRaining = null);
+        gameBus.addListener((ServerStoppedEvent event) -> wasRaining = null);
     }
 
     private static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {

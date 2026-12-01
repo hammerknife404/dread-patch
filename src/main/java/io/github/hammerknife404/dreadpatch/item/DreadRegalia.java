@@ -13,6 +13,8 @@ import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
 import io.github.hammerknife404.dreadpatch.spell.RimefrostSchool;
 import io.redspace.ironsspellbooks.api.events.SpellOnCastEvent;
 import io.redspace.ironsspellbooks.api.registry.AttributeRegistry;
+import io.redspace.ironsspellbooks.api.spells.ISpellContainer;
+import io.redspace.ironsspellbooks.registries.ComponentRegistry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -20,9 +22,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
@@ -105,8 +107,8 @@ public final class DreadRegalia {
     private static void onModifyDefaultComponents(ModifyDefaultComponentsEvent event) {
         DreadGear.regalia().forEach(piece -> event.modify(piece.get(), components -> components
                 .set(DataComponents.UNBREAKABLE, new Unbreakable(true))
-                .set(io.redspace.ironsspellbooks.registries.ComponentRegistry.SPELL_CONTAINER.get(),
-                        io.redspace.ironsspellbooks.api.spells.ISpellContainer.create(RegaliaBonuses.IMBUED_SPELLS, true, true))));
+                .set(ComponentRegistry.SPELL_CONTAINER.get(),
+                        ISpellContainer.create(RegaliaBonuses.IMBUED_SPELLS, true, true))));
     }
 
     /** +150 max mana, and its mage buffs ({@link RegaliaBonuses}), in the piece's own slot. */

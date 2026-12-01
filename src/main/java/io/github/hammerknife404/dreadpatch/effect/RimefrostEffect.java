@@ -1,6 +1,7 @@
 package io.github.hammerknife404.dreadpatch.effect;
 
 import io.github.hammerknife404.dreadpatch.DreadPatch;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -20,7 +21,7 @@ public class RimefrostEffect extends MobEffect {
     public static final double SLOW_MILD = 0.10;
     /** The level (amplifier) that slows by {@link #SLOW}. */
     public static final int HEAVY = 1;
-    private static final net.minecraft.resources.ResourceLocation ID = DreadPatch.id("rimefrost");
+    private static final ResourceLocation ID = DreadPatch.id("rimefrost");
 
     public RimefrostEffect() {
         super(MobEffectCategory.HARMFUL, COLOR);

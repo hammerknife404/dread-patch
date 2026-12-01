@@ -1,19 +1,19 @@
 package io.github.hammerknife404.dreadpatch.entity;
 
-import io.github.hammerknife404.dreadpatch.magic.QueenSmoke;
-
-import io.github.hammerknife404.dreadpatch.spell.CreateRimefrostDragonSpell;
-import io.github.hammerknife404.dreadpatch.magic.RimefrostRaising;
-import com.iafenvoy.iceandfire.entity.IceDragonEntity;
 import com.iafenvoy.iceandfire.entity.DreadQueenEntity;
+import com.iafenvoy.iceandfire.entity.IceDragonEntity;
 import com.iafenvoy.uranus.animation.AnimationHandler;
 import io.github.hammerknife404.dreadpatch.magic.DragonAge;
+import io.github.hammerknife404.dreadpatch.magic.QueenSmoke;
 import io.github.hammerknife404.dreadpatch.magic.RimeBoltRules;
+import io.github.hammerknife404.dreadpatch.magic.RimefrostRaising;
+import io.github.hammerknife404.dreadpatch.magic.SublimateRules;
 import io.github.hammerknife404.dreadpatch.magic.WhiteoutStorm;
 import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
 import io.github.hammerknife404.dreadpatch.spell.BarrowStepSpell;
+import io.github.hammerknife404.dreadpatch.spell.CreateRimefrostDragonSpell;
+import io.github.hammerknife404.dreadpatch.spell.SublimateSpell;
 import io.redspace.ironsspellbooks.api.util.Utils;
-import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -21,19 +21,22 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
@@ -41,6 +44,9 @@ import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.EventHooks;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+import java.util.UUID;
 
 /**
  * Ice and Fire's Dread Queen with what its class leaves out. Ice and Fire's other dread mobs call
@@ -97,7 +103,7 @@ public class DreadQueen extends DreadQueenEntity {
     private int crownCooldown = 100;
     private int barrowStepCooldown;
     private int stormCooldown = FIRST_STORM;
-    private int sublimateCooldown = io.github.hammerknife404.dreadpatch.magic.SublimateRules.QUEEN_LOOK_EVERY;
+    private int sublimateCooldown = SublimateRules.QUEEN_LOOK_EVERY;
     @Nullable
     private WhiteoutDominion storm;
     private final DreadCourt court = new DreadCourt(this);
@@ -321,8 +327,8 @@ public class DreadQueen extends DreadQueenEntity {
             return;
         }
         if (this.sublimateCooldown == 0) {
-            this.sublimateCooldown = this.sublimate(target) ? io.github.hammerknife404.dreadpatch.magic.SublimateRules.QUEEN_COOLDOWN
-                    : io.github.hammerknife404.dreadpatch.magic.SublimateRules.QUEEN_LOOK_EVERY;
+            this.sublimateCooldown = this.sublimate(target) ? SublimateRules.QUEEN_COOLDOWN
+                    : SublimateRules.QUEEN_LOOK_EVERY;
         }
         if (this.crownCooldown == 0 && distance <= CROWN_RANGE && this.hasLineOfSight(target)) {
             this.raiseCrown(target);
@@ -371,15 +377,15 @@ public class DreadQueen extends DreadQueenEntity {
      * whatever's after her or last hurt her (up close too), and players she may harm; never her own. Whether she cast.
      */
     private boolean sublimate(LivingEntity target) {
-        if (!(this.level() instanceof net.minecraft.server.level.ServerLevel server)) {
+        if (!(this.level() instanceof ServerLevel server)) {
             return false;
         }
-        int level = io.github.hammerknife404.dreadpatch.magic.SublimateRules.QUEEN_LEVEL;
-        double range = io.github.hammerknife404.dreadpatch.magic.SublimateRules.range(level);
+        int level = SublimateRules.QUEEN_LEVEL;
+        double range = SublimateRules.range(level);
         Vec3 eye = this.getEyePosition();
-        java.util.List<LivingEntity> foes = this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(range + 1.0),
+        List<LivingEntity> foes = this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(range + 1.0),
                 e -> e != this && e.isAlive() && !e.isSpectator() && RimefireCrown.canHarm(this, e) && this.foe(e, target) && this.hasLineOfSight(e));
-        if (foes.size() < io.github.hammerknife404.dreadpatch.magic.SublimateRules.QUEEN_MIN_FOES) {
+        if (foes.size() < SublimateRules.QUEEN_MIN_FOES) {
             return false;
         }
         double[][] offsets = new double[foes.size()][];
@@ -387,18 +393,18 @@ public class DreadQueen extends DreadQueenEntity {
             Vec3 at = foes.get(i).getBoundingBox().getCenter().subtract(eye);
             offsets[i] = new double[]{at.x, at.y, at.z, foes.get(i).getBbWidth() * 0.5};
         }
-        int[] aim = io.github.hammerknife404.dreadpatch.magic.SublimateRules.bestAim(offsets, range);
-        if (aim[0] < 0 || aim[1] < io.github.hammerknife404.dreadpatch.magic.SublimateRules.QUEEN_MIN_FOES) {
+        int[] aim = SublimateRules.bestAim(offsets, range);
+        if (aim[0] < 0 || aim[1] < SublimateRules.QUEEN_MIN_FOES) {
             return false;
         }
         Vec3 to = foes.get(aim[0]).getBoundingBox().getCenter().subtract(eye);
-        float yaw = (float) (net.minecraft.util.Mth.atan2(to.z, to.x) * (180.0 / Math.PI)) - 90.0F;
-        float pitch = (float) -(net.minecraft.util.Mth.atan2(to.y, Math.sqrt(to.x * to.x + to.z * to.z)) * (180.0 / Math.PI));
+        float yaw = (float) (Mth.atan2(to.z, to.x) * (180.0 / Math.PI)) - 90.0F;
+        float pitch = (float) -(Mth.atan2(to.y, Math.sqrt(to.x * to.x + to.z * to.z)) * (180.0 / Math.PI));
         this.setYRot(yaw);
         this.setYHeadRot(yaw);
         this.setYBodyRot(yaw);
         this.setXRot(pitch);
-        io.github.hammerknife404.dreadpatch.spell.SublimateSpell spell = ModRegistries.SUBLIMATE_SPELL.get();
+        SublimateSpell spell = ModRegistries.SUBLIMATE_SPELL.get();
         spell.blast(server, this, level, spell.getDamage(level, this));
         this.swing(InteractionHand.OFF_HAND);
         this.playSound(SoundEvents.PLAYER_HURT_FREEZE, 1.0F, 0.6F);
@@ -407,8 +413,8 @@ public class DreadQueen extends DreadQueenEntity {
 
     /** One she'd turn Sublimate on: her target, what's after her or hurt her, a player. */
     private boolean foe(LivingEntity e, @Nullable LivingEntity target) {
-        return e == target || e == this.getLastHurtByMob() || e instanceof net.minecraft.world.entity.player.Player
-                || e instanceof net.minecraft.world.entity.Mob mob && mob.getTarget() == this;
+        return e == target || e == this.getLastHurtByMob() || e instanceof Player
+                || e instanceof Mob mob && mob.getTarget() == this;
     }
 
     /** Rimefire Crown round her target, then a bolt to shatter it ({@link #CROWN_FOLLOW_UP}). */

@@ -1,12 +1,19 @@
 package io.github.hammerknife404.dreadpatch.world;
 
+import com.iafenvoy.iceandfire.entity.DreadLichEntity;
 import com.iafenvoy.iceandfire.registry.IafBlocks;
+import com.iafenvoy.iceandfire.registry.IafEntities;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.github.hammerknife404.dreadpatch.DreadPatch;
+import io.github.hammerknife404.dreadpatch.DreadPatchConfig;
+import io.github.hammerknife404.dreadpatch.registry.Dreadwood;
 import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
@@ -20,9 +27,13 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
+import net.neoforged.neoforge.event.EventHooks;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.function.Supplier;
 
 /**
  * An abandoned village of the Dreadlands (0.53.0, the owner's second drop: "Abandoned Villages ...
@@ -38,16 +49,15 @@ import java.util.Optional;
  */
 public class DreadVillageStructure extends Structure {
     /** A village's wooden stairs, slabs, fences, gates, doors, trapdoors, buttons and plates, and the dreadwood ones they become. */
-    private static final java.util.List<java.util.Map.Entry<net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block>,
-            java.util.function.Supplier<? extends net.minecraft.world.level.block.Block>>> WOOD_SHAPES = java.util.List.of(
-            java.util.Map.entry(BlockTags.WOODEN_STAIRS, io.github.hammerknife404.dreadpatch.registry.Dreadwood.STAIRS),
-            java.util.Map.entry(BlockTags.WOODEN_SLABS, io.github.hammerknife404.dreadpatch.registry.Dreadwood.SLAB),
-            java.util.Map.entry(BlockTags.WOODEN_FENCES, io.github.hammerknife404.dreadpatch.registry.Dreadwood.FENCE),
-            java.util.Map.entry(BlockTags.FENCE_GATES, io.github.hammerknife404.dreadpatch.registry.Dreadwood.FENCE_GATE),
-            java.util.Map.entry(BlockTags.WOODEN_DOORS, io.github.hammerknife404.dreadpatch.registry.Dreadwood.DOOR),
-            java.util.Map.entry(BlockTags.WOODEN_TRAPDOORS, io.github.hammerknife404.dreadpatch.registry.Dreadwood.TRAPDOOR),
-            java.util.Map.entry(BlockTags.WOODEN_BUTTONS, io.github.hammerknife404.dreadpatch.registry.Dreadwood.BUTTON),
-            java.util.Map.entry(BlockTags.WOODEN_PRESSURE_PLATES, io.github.hammerknife404.dreadpatch.registry.Dreadwood.PRESSURE_PLATE));
+    private static final List<Map.Entry<TagKey<Block>, Supplier<? extends Block>>> WOOD_SHAPES = List.of(
+            Map.entry(BlockTags.WOODEN_STAIRS, Dreadwood.STAIRS),
+            Map.entry(BlockTags.WOODEN_SLABS, Dreadwood.SLAB),
+            Map.entry(BlockTags.WOODEN_FENCES, Dreadwood.FENCE),
+            Map.entry(BlockTags.FENCE_GATES, Dreadwood.FENCE_GATE),
+            Map.entry(BlockTags.WOODEN_DOORS, Dreadwood.DOOR),
+            Map.entry(BlockTags.WOODEN_TRAPDOORS, Dreadwood.TRAPDOOR),
+            Map.entry(BlockTags.WOODEN_BUTTONS, Dreadwood.BUTTON),
+            Map.entry(BlockTags.WOODEN_PRESSURE_PLATES, Dreadwood.PRESSURE_PLATE));
 
     public static final MapCodec<DreadVillageStructure> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             settingsCodec(i),
@@ -102,7 +112,7 @@ public class DreadVillageStructure extends Structure {
             return;
         }
         BlockPos heart = pieces.pieces().get(0).getBoundingBox().getCenter();
-        int oneIn = io.github.hammerknife404.dreadpatch.DreadPatchConfig.villageLichOneIn();
+        int oneIn = DreadPatchConfig.villageLichOneIn();
         if (heart.getX() < chunkBox.minX() || heart.getX() > chunkBox.maxX() || heart.getZ() < chunkBox.minZ() || heart.getZ() > chunkBox.maxZ()
                 || oneIn <= 0 || random.nextInt(oneIn) != 0) {
             return;
@@ -117,13 +127,13 @@ public class DreadVillageStructure extends Structure {
         if (at.getY() <= box.minY() - 8) {
             return;
         }
-        com.iafenvoy.iceandfire.entity.DreadLichEntity lich = com.iafenvoy.iceandfire.registry.IafEntities.DREAD_LICH.get().create(level.getLevel());
+        DreadLichEntity lich = IafEntities.DREAD_LICH.get().create(level.getLevel());
         if (lich == null) {
             return;
         }
         lich.moveTo(at.getX() + 0.5, at.getY() + 1, at.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
-        net.neoforged.neoforge.event.EventHooks.finalizeMobSpawn(lich, level, level.getCurrentDifficultyAt(at.above()),
-                net.minecraft.world.entity.MobSpawnType.STRUCTURE, null);
+        EventHooks.finalizeMobSpawn(lich, level, level.getCurrentDifficultyAt(at.above()),
+                MobSpawnType.STRUCTURE, null);
         lich.setPersistenceRequired();
         level.addFreshEntityWithPassengers(lich);
     }
@@ -142,7 +152,7 @@ public class DreadVillageStructure extends Structure {
             return flame;
         }
         // Wood's other shapes (0.65.0): dreadwood's, shape and state kept (spruce's stayed until there were any).
-        if (!state.getBlock().builtInRegistryHolder().key().location().getNamespace().equals(io.github.hammerknife404.dreadpatch.DreadPatch.MODID)) {
+        if (!state.getBlock().builtInRegistryHolder().key().location().getNamespace().equals(DreadPatch.MODID)) {
             for (var shape : WOOD_SHAPES) {
                 if (state.is(shape.getKey())) {
                     return shaped(state, shape.getValue().get().defaultBlockState());

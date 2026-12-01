@@ -1,15 +1,19 @@
 package io.github.hammerknife404.dreadpatch.entity;
 
 import com.iafenvoy.iceandfire.entity.DreadScuttlerEntity;
+import io.github.hammerknife404.dreadpatch.DreadPatch;
 import io.github.hammerknife404.dreadpatch.magic.WebRules;
 import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
 /**
@@ -30,21 +34,21 @@ public final class ScuttlerWebs {
     }
 
     /** 0.75.1: it notices what's 24 blocks off (its follow range, Ice and Fire's 12, raised), and it's 10% faster. Transient, set as it joins. */
-    private static void onJoin(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
+    private static void onJoin(EntityJoinLevelEvent event) {
         if (!(event.getEntity() instanceof DreadScuttlerEntity scuttler)) {
             return;
         }
-        var follow = scuttler.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE);
+        var follow = scuttler.getAttribute(Attributes.FOLLOW_RANGE);
         if (follow != null) {
             double raise = Math.max(0.0, WebRules.SCUTTLER_FOLLOW_RANGE - follow.getBaseValue());
-            follow.addOrUpdateTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
-                    io.github.hammerknife404.dreadpatch.DreadPatch.id("scuttler_reach"), raise, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
+            follow.addOrUpdateTransientModifier(new AttributeModifier(
+                    DreadPatch.id("scuttler_reach"), raise, AttributeModifier.Operation.ADD_VALUE));
         }
-        var speed = scuttler.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+        var speed = scuttler.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) {
-            speed.addOrUpdateTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
-                    io.github.hammerknife404.dreadpatch.DreadPatch.id("scuttler_speed"), WebRules.SCUTTLER_SPEED_BONUS,
-                    net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+            speed.addOrUpdateTransientModifier(new AttributeModifier(
+                    DreadPatch.id("scuttler_speed"), WebRules.SCUTTLER_SPEED_BONUS,
+                    AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
         }
     }
 

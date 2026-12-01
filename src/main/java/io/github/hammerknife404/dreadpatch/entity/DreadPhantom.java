@@ -1,15 +1,18 @@
 package io.github.hammerknife404.dreadpatch.entity;
 
 import com.iafenvoy.iceandfire.entity.util.IDreadMob;
-import io.github.hammerknife404.dreadpatch.magic.PhantomRules;
+import io.github.hammerknife404.dreadpatch.effect.RimefrostEffect;
 import io.github.hammerknife404.dreadpatch.magic.DreadFishRules;
+import io.github.hammerknife404.dreadpatch.magic.PhantomRules;
 import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -27,6 +30,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.target.TargetGoal;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.animal.Cat;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.Phantom;
 import net.minecraft.world.entity.player.Player;
@@ -143,9 +147,9 @@ public class DreadPhantom extends Phantom implements IDreadMob {
         }
         BlockPos.MutableBlockPos at = BlockPos.containing(entity.getEyePosition()).mutable();
         int depth = 0;
-        while (depth <= PhantomRules.MAX_DEPTH && entity.level().getFluidState(at).is(net.minecraft.tags.FluidTags.WATER)) {
+        while (depth <= PhantomRules.MAX_DEPTH && entity.level().getFluidState(at).is(FluidTags.WATER)) {
             depth++;
-            at.move(net.minecraft.core.Direction.UP);
+            at.move(Direction.UP);
         }
         return depth;
     }
@@ -194,7 +198,7 @@ public class DreadPhantom extends Phantom implements IDreadMob {
         boolean hit = super.doHurtTarget(target);
         if (hit && target instanceof LivingEntity victim) {
             if (PhantomRules.rimefrost(this.random.nextFloat())) {
-                victim.addEffect(new MobEffectInstance(ModRegistries.RIMEFROST, PhantomRules.RIMEFROST_TICKS, io.github.hammerknife404.dreadpatch.effect.RimefrostEffect.HEAVY), this);
+                victim.addEffect(new MobEffectInstance(ModRegistries.RIMEFROST, PhantomRules.RIMEFROST_TICKS, RimefrostEffect.HEAVY), this);
             }
             if (PhantomRules.witheringRime(this.random.nextFloat())) {
                 victim.addEffect(new MobEffectInstance(ModRegistries.WITHERING_RIME, PhantomRules.WITHERING_TICKS), this);
@@ -416,10 +420,10 @@ public class DreadPhantom extends Phantom implements IDreadMob {
     static final double FEED_SEARCH = 16.0;
 
     class FeedGoal extends FlightGoal {
-        private @Nullable net.minecraft.world.entity.item.ItemEntity food;
+        private @Nullable ItemEntity food;
         private int timer;
 
-        private boolean wanted(net.minecraft.world.entity.item.ItemEntity item) {
+        private boolean wanted(ItemEntity item) {
             return item.isAlive() && !item.hasPickUpDelay() && DreadFeeding.eats(item.getItem()) && PhantomRules.withinDepth(depth(item));
         }
 
@@ -428,9 +432,9 @@ public class DreadPhantom extends Phantom implements IDreadMob {
             if (DreadPhantom.this.getTarget() != null || DreadPhantom.this.random.nextInt(10) != 0) {
                 return false;
             }
-            this.food = DreadPhantom.this.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+            this.food = DreadPhantom.this.level().getEntitiesOfClass(ItemEntity.class,
                             DreadPhantom.this.getBoundingBox().inflate(FEED_SEARCH), this::wanted)
-                    .stream().min(java.util.Comparator.comparingDouble(DreadPhantom.this::distanceToSqr)).orElse(null);
+                    .stream().min(Comparator.comparingDouble(DreadPhantom.this::distanceToSqr)).orElse(null);
             return this.food != null;
         }
 
