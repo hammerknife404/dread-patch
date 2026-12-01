@@ -1,18 +1,14 @@
 package io.github.hammerknife404.dreadpatch.spell;
 
-import io.github.hammerknife404.dreadpatch.DreadPatch;
 import io.github.hammerknife404.dreadpatch.entity.SummonedCourt;
 import io.github.hammerknife404.dreadpatch.magic.SummonRules;
 import io.redspace.ironsspellbooks.api.config.DefaultConfig;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
-import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
 import io.redspace.ironsspellbooks.api.spells.CastType;
-import io.redspace.ironsspellbooks.api.spells.SchoolType;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -26,38 +22,20 @@ import java.util.List;
  * ({@link SummonedCourt#raiseFishSpell}); each sized (an alpha, a Rime Wyrm, now and then) and lit as a wild one is. Made
  * at Iron's Scroll Forge (dread shard focus, from common ink); in her loot and the spire summit chest's.
  */
-public class SummonDreadFishSpell extends AbstractSpell {
-    private final ResourceLocation id = DreadPatch.id("summon_dread_fish");
-    private final DefaultConfig defaultConfig = new DefaultConfig()
-            .setMinRarity(SpellRarity.COMMON)
-            .setSchoolResource(DreadSpells.RIMEFROST)
-            .setMaxLevel(SummonRules.FISH_SPELL_MAX_LEVEL)
-            .setCooldownSeconds(60)
-            .setAllowCrafting(true)
-            .build();
-
+public class SummonDreadFishSpell extends RimefrostSpell {
     public SummonDreadFishSpell() {
+        super("summon_dread_fish", new DefaultConfig()
+                .setMinRarity(SpellRarity.COMMON)
+                .setSchoolResource(DreadSpells.RIMEFROST)
+                .setMaxLevel(SummonRules.FISH_SPELL_MAX_LEVEL)
+                .setCooldownSeconds(60)
+                .setAllowCrafting(true)
+                .build());
         this.baseSpellPower = 1;
         this.spellPowerPerLevel = 0;
         this.baseManaCost = 30;
         this.manaCostPerLevel = 10;
         this.castTime = 0;
-    }
-
-    @Override
-    public ResourceLocation getSpellResource() {
-        return this.id;
-    }
-
-    @Override
-    public DefaultConfig getDefaultConfig() {
-        return this.defaultConfig;
-    }
-
-    /** Rimefrost, whatever an older world's Iron's config says ({@link DreadSpells}). */
-    @Override
-    public SchoolType getSchoolType() {
-        return DreadSpells.school();
     }
 
     @Override

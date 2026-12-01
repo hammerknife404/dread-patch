@@ -2,17 +2,14 @@ package io.github.hammerknife404.dreadpatch.spell;
 
 import com.iafenvoy.iceandfire.entity.IceDragonEntity;
 import com.iafenvoy.iceandfire.registry.IafSounds;
-import io.github.hammerknife404.dreadpatch.DreadPatch;
 import io.github.hammerknife404.dreadpatch.entity.RimefrostDragon;
 import io.github.hammerknife404.dreadpatch.magic.RimefrostRaising;
 import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
 import io.redspace.ironsspellbooks.api.config.DefaultConfig;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
-import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
 import io.redspace.ironsspellbooks.api.spells.CastType;
 import io.redspace.ironsspellbooks.api.spells.ICastDataSerializable;
-import io.redspace.ironsspellbooks.api.spells.SchoolType;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.api.util.RaycastBuilder;
 import io.redspace.ironsspellbooks.api.util.Utils;
@@ -27,7 +24,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -62,44 +58,26 @@ import java.util.Optional;
  * what's left of the window ({@link #onRecastFinished}), so it's always 3 minutes from the first
  * cast. Iron's won't cast a spell with recasts from a scroll: it's cast from a spellbook.
  */
-public class CreateRimefrostDragonSpell extends AbstractSpell {
+public class CreateRimefrostDragonSpell extends RimefrostSpell {
     public static final int MANA = 500;
     /** Its cooldown, and the window its one recast is open for: 3 minutes. */
     public static final int WINDOW_TICKS = 3600;
     /** How far off the corpse may be. */
     public static final int RANGE = 24;
 
-    private final ResourceLocation id = DreadPatch.id("create_rimefrost_dragon");
-    private final DefaultConfig defaultConfig = new DefaultConfig()
-            .setMinRarity(SpellRarity.LEGENDARY)
-            .setSchoolResource(DreadSpells.RIMEFROST)
-            .setMaxLevel(1)
-            .setCooldownSeconds(WINDOW_TICKS / 20.0)
-            .setAllowCrafting(false)
-            .build();
-
     public CreateRimefrostDragonSpell() {
+        super("create_rimefrost_dragon", new DefaultConfig()
+                .setMinRarity(SpellRarity.LEGENDARY)
+                .setSchoolResource(DreadSpells.RIMEFROST)
+                .setMaxLevel(1)
+                .setCooldownSeconds(WINDOW_TICKS / 20.0)
+                .setAllowCrafting(false)
+                .build());
         this.baseSpellPower = 1;
         this.spellPowerPerLevel = 0;
         this.baseManaCost = MANA;
         this.manaCostPerLevel = 0;
         this.castTime = 0;
-    }
-
-    @Override
-    public ResourceLocation getSpellResource() {
-        return this.id;
-    }
-
-    @Override
-    public DefaultConfig getDefaultConfig() {
-        return this.defaultConfig;
-    }
-
-    /** Rimefrost, whatever an older world's Iron's config says ({@link DreadSpells}). */
-    @Override
-    public SchoolType getSchoolType() {
-        return DreadSpells.school();
     }
 
     @Override

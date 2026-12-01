@@ -1,20 +1,16 @@
 package io.github.hammerknife404.dreadpatch.spell;
 
-import io.github.hammerknife404.dreadpatch.DreadPatch;
 import io.github.hammerknife404.dreadpatch.entity.LichSkull;
 import io.github.hammerknife404.dreadpatch.entity.SummonedCourt;
 import io.github.hammerknife404.dreadpatch.magic.SkullRules;
 import io.redspace.ironsspellbooks.api.config.DefaultConfig;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
-import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
 import io.redspace.ironsspellbooks.api.spells.CastType;
-import io.redspace.ironsspellbooks.api.spells.SchoolType;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.damage.DamageSources;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -35,37 +31,20 @@ import java.util.List;
  * in sight within {@link SkullRules#RANGE} and against the caster (a monster, what's after them, what they've hurt or
  * what's hurt them, a mob caster's target), nearest the aim first. Rimefrost; made at the Scroll Forge.
  */
-public class LichSkullSpell extends AbstractSpell {
-    private final ResourceLocation id = DreadPatch.id("lich_skull");
-    private final DefaultConfig defaultConfig = new DefaultConfig()
-            .setMinRarity(SpellRarity.COMMON)
-            .setSchoolResource(DreadSpells.RIMEFROST)
-            .setMaxLevel(SkullRules.MAX_SKULLS)
-            .setCooldownSeconds(3)
-            .setAllowCrafting(true)
-            .build();
-
+public class LichSkullSpell extends RimefrostSpell {
     public LichSkullSpell() {
+        super("lich_skull", new DefaultConfig()
+                .setMinRarity(SpellRarity.COMMON)
+                .setSchoolResource(DreadSpells.RIMEFROST)
+                .setMaxLevel(SkullRules.MAX_SKULLS)
+                .setCooldownSeconds(3)
+                .setAllowCrafting(true)
+                .build());
         this.baseSpellPower = (int) SkullRules.DAMAGE;
         this.spellPowerPerLevel = 0;
         this.baseManaCost = 15;
         this.manaCostPerLevel = 5;
         this.castTime = 0;
-    }
-
-    @Override
-    public ResourceLocation getSpellResource() {
-        return this.id;
-    }
-
-    @Override
-    public DefaultConfig getDefaultConfig() {
-        return this.defaultConfig;
-    }
-
-    @Override
-    public SchoolType getSchoolType() {
-        return DreadSpells.school();
     }
 
     @Override

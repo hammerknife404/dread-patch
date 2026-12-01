@@ -1,22 +1,18 @@
 package io.github.hammerknife404.dreadpatch.spell;
 
-import io.github.hammerknife404.dreadpatch.DreadPatch;
 import io.github.hammerknife404.dreadpatch.entity.RimefireCrown;
 import io.github.hammerknife404.dreadpatch.magic.SublimateRules;
 import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
 import io.redspace.ironsspellbooks.api.config.DefaultConfig;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
-import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
 import io.redspace.ironsspellbooks.api.spells.CastType;
-import io.redspace.ironsspellbooks.api.spells.SchoolType;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.api.util.Utils;
 import io.redspace.ironsspellbooks.damage.DamageSources;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
@@ -38,36 +34,19 @@ import java.util.List;
  * Made at the Scroll Forge from Epic up (the dump: "Craftable at Epic and up"), and found on Dread Liches and in
  * spire summit chests; kept out of Iron's random loot, as all of hers.
  */
-public class SublimateSpell extends AbstractSpell {
-    private final ResourceLocation id = DreadPatch.id("sublimate");
-    private final DefaultConfig defaultConfig = new DefaultConfig()
-            .setMinRarity(SpellRarity.EPIC)
-            .setSchoolResource(DreadSpells.RIMEFROST)
-            .setMaxLevel(5)
-            .setCooldownSeconds(8)
-            .build();
-
+public class SublimateSpell extends RimefrostSpell {
     public SublimateSpell() {
+        super("sublimate", new DefaultConfig()
+                .setMinRarity(SpellRarity.EPIC)
+                .setSchoolResource(DreadSpells.RIMEFROST)
+                .setMaxLevel(5)
+                .setCooldownSeconds(8)
+                .build());
         this.baseSpellPower = 4;
         this.spellPowerPerLevel = 1;
         this.baseManaCost = 30;
         this.manaCostPerLevel = 5;
         this.castTime = 0;
-    }
-
-    @Override
-    public ResourceLocation getSpellResource() {
-        return this.id;
-    }
-
-    @Override
-    public DefaultConfig getDefaultConfig() {
-        return this.defaultConfig;
-    }
-
-    @Override
-    public SchoolType getSchoolType() {
-        return DreadSpells.school();
     }
 
     @Override

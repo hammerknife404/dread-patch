@@ -1,22 +1,18 @@
 package io.github.hammerknife404.dreadpatch.spell;
 
 import com.iafenvoy.iceandfire.registry.IafParticles;
-import io.github.hammerknife404.dreadpatch.DreadPatch;
 import io.github.hammerknife404.dreadpatch.entity.BarrowHusk;
 import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
 import io.redspace.ironsspellbooks.api.config.DefaultConfig;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
-import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
 import io.redspace.ironsspellbooks.api.spells.CastType;
-import io.redspace.ironsspellbooks.api.spells.SchoolType;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.api.util.Utils;
 import io.redspace.ironsspellbooks.spells.ender.TeleportSpell;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
@@ -31,17 +27,15 @@ import java.util.List;
  * roots whoever strikes it. The Dread Queen steps away from whoever corners her instead. Only she
  * drops it, like her other spells.
  */
-public class BarrowStepSpell extends AbstractSpell {
-    private final ResourceLocation id = DreadPatch.id("barrow_step");
-    private final DefaultConfig defaultConfig = new DefaultConfig()
-            .setMinRarity(SpellRarity.EPIC)
-            .setSchoolResource(DreadSpells.RIMEFROST)
-            .setMaxLevel(5)
-            .setCooldownSeconds(12)
-            .setAllowCrafting(false)
-            .build();
-
+public class BarrowStepSpell extends RimefrostSpell {
     public BarrowStepSpell() {
+        super("barrow_step", new DefaultConfig()
+                .setMinRarity(SpellRarity.EPIC)
+                .setSchoolResource(DreadSpells.RIMEFROST)
+                .setMaxLevel(5)
+                .setCooldownSeconds(12)
+                .setAllowCrafting(false)
+                .build());
         this.baseSpellPower = 1;
         this.spellPowerPerLevel = 0;
         this.baseManaCost = 30;
@@ -52,22 +46,6 @@ public class BarrowStepSpell extends AbstractSpell {
     /** How far it can take the caster: 11 blocks at level 1 up to 15 at level 5. */
     public static float distance(int spellLevel) {
         return 10.0F + spellLevel;
-    }
-
-    @Override
-    public ResourceLocation getSpellResource() {
-        return this.id;
-    }
-
-    @Override
-    public DefaultConfig getDefaultConfig() {
-        return this.defaultConfig;
-    }
-
-    /** Rimefrost, whatever an older world's Iron's config says ({@link DreadSpells}). */
-    @Override
-    public SchoolType getSchoolType() {
-        return DreadSpells.school();
     }
 
     @Override

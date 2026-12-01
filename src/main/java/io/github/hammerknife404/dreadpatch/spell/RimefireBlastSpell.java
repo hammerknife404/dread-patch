@@ -1,13 +1,10 @@
 package io.github.hammerknife404.dreadpatch.spell;
 
-import io.github.hammerknife404.dreadpatch.DreadPatch;
 import io.github.hammerknife404.dreadpatch.entity.RimefireBlastProjectile;
 import io.redspace.ironsspellbooks.api.config.DefaultConfig;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
-import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
 import io.redspace.ironsspellbooks.api.spells.CastType;
-import io.redspace.ironsspellbooks.api.spells.SchoolType;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.api.util.Utils;
 import io.redspace.ironsspellbooks.spells.EntityCastData;
@@ -15,7 +12,6 @@ import io.redspace.ironsspellbooks.entity.spells.AbstractConeProjectile;
 import io.redspace.ironsspellbooks.registries.SoundRegistry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -31,40 +27,23 @@ import java.util.Optional;
  * touches. Rimefrost school; the one spell of hers made at Iron's Scroll Forge, from a dread shard
  * focus and ink (the owner bent the old her-loot-only rule for it). Also among her scrolls.
  */
-public class RimefireBlastSpell extends AbstractSpell {
+public class RimefireBlastSpell extends RimefrostSpell {
     /** Its damage a hit: this, and this much a point of spell power. */
     public static final float BASE_DAMAGE = 0.5F;
     public static final float DAMAGE_PER_POWER = 0.4F;
 
-    private final ResourceLocation id = DreadPatch.id("rimefire_blast");
-    private final DefaultConfig defaultConfig = new DefaultConfig()
-            .setMinRarity(SpellRarity.COMMON)
-            .setSchoolResource(DreadSpells.RIMEFROST)
-            .setMaxLevel(10)
-            .setCooldownSeconds(12.0)
-            .build();
-
     public RimefireBlastSpell() {
+        super("rimefire_blast", new DefaultConfig()
+                .setMinRarity(SpellRarity.COMMON)
+                .setSchoolResource(DreadSpells.RIMEFROST)
+                .setMaxLevel(10)
+                .setCooldownSeconds(12.0)
+                .build());
         this.manaCostPerLevel = 1;
         this.baseSpellPower = 0;
         this.spellPowerPerLevel = 1;
         this.castTime = 100;
         this.baseManaCost = 5;
-    }
-
-    @Override
-    public ResourceLocation getSpellResource() {
-        return this.id;
-    }
-
-    @Override
-    public DefaultConfig getDefaultConfig() {
-        return this.defaultConfig;
-    }
-
-    @Override
-    public SchoolType getSchoolType() {
-        return DreadSpells.school();
     }
 
     @Override
