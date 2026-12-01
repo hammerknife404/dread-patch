@@ -1,6 +1,5 @@
 package io.github.hammerknife404.dreadpatch.effect;
 
-import com.iafenvoy.iceandfire.entity.util.IDreadMob;
 import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.living.LivingHealEvent;
