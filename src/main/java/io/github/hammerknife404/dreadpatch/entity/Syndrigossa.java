@@ -246,10 +246,6 @@ public class Syndrigossa extends RimefrostDragon {
         }
     }
 
-    public boolean isAncient() {
-        return this.ancient;
-    }
-
     /**
      * Ice and Fire's stats for her age, but her health is hers by difficulty (the owner's numbers:
      * 500 Easy, 750 Normal, 1,000 Hard at full strength, {@link DragonAge#fullHealth}), grown with her

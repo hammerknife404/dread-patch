@@ -58,10 +58,6 @@ public class SyndrigossaEggEntity extends Entity {
         return this.level().getBlockState(below).is(DreadGateBlock.FRAME);
     }
 
-    public int getSoaked() {
-        return this.soaked;
-    }
-
     /** A full storm has passed over it: one closer to hatching, if it lies on dreadstone. */
     public void soak() {
         if (!(this.level() instanceof ServerLevel level) || this.isRemoved() || !this.onDreadstone()) {

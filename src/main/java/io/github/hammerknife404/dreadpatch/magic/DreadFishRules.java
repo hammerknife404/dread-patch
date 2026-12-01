@@ -72,8 +72,6 @@ public final class DreadFishRules {
     /** On land, in combat: a lunge at a target 1.5-5 blocks off, then 2 s before the next (ours). */
     public static final double LUNGE_MIN = 1.5;
     public static final double LUNGE_MAX = 7.0;  // 5 until 0.90.1, when its lunge became the leap
-    public static final double LUNGE_SPEED = 0.7;
-    public static final double LUNGE_LIFT = 0.3;
     public static final int LUNGE_TICKS = 40;
 
     /** Out of water it looks for water this far round (and this far up or down). */
