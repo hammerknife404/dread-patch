@@ -2,73 +2,87 @@ package io.github.hammerknife404.dreadpatch.registry;
 
 import io.github.hammerknife404.dreadpatch.DreadPatch;
 import io.github.hammerknife404.dreadpatch.block.DreadGateBlock;
+import io.github.hammerknife404.dreadpatch.block.DreadWallLanternBlock;
+import io.github.hammerknife404.dreadpatch.block.DreadWebBlock;
 import io.github.hammerknife404.dreadpatch.block.RimefireBlock;
-import net.minecraft.world.level.material.MapColor;
 import io.github.hammerknife404.dreadpatch.effect.BrittleEffect;
-import io.github.hammerknife404.dreadpatch.effect.RimefrostEffect;
 import io.github.hammerknife404.dreadpatch.effect.RimeboundEffect;
+import io.github.hammerknife404.dreadpatch.effect.RimefrostEffect;
 import io.github.hammerknife404.dreadpatch.effect.WhiteoutEffect;
 import io.github.hammerknife404.dreadpatch.effect.WitheringRimeEffect;
 import io.github.hammerknife404.dreadpatch.entity.BarrowHusk;
+import io.github.hammerknife404.dreadpatch.entity.DreadFish;
 import io.github.hammerknife404.dreadpatch.entity.DreadGate;
 import io.github.hammerknife404.dreadpatch.entity.DreadPhantom;
 import io.github.hammerknife404.dreadpatch.entity.DreadQueen;
+import io.github.hammerknife404.dreadpatch.entity.LichSkull;
+import io.github.hammerknife404.dreadpatch.entity.MiniatureDreadPhantom;
+import io.github.hammerknife404.dreadpatch.entity.RimefireBlastProjectile;
 import io.github.hammerknife404.dreadpatch.entity.RimefireCrown;
-import io.github.hammerknife404.dreadpatch.entity.ShatterSpineCore;
-import io.github.hammerknife404.dreadpatch.entity.SovereignsEclipse;
-import io.github.hammerknife404.dreadpatch.entity.ShatterSpineShard;
 import io.github.hammerknife404.dreadpatch.entity.RimefrostDragon;
+import io.github.hammerknife404.dreadpatch.entity.ScuttlerWeb;
+import io.github.hammerknife404.dreadpatch.entity.ShatterSpineCore;
+import io.github.hammerknife404.dreadpatch.entity.ShatterSpineShard;
+import io.github.hammerknife404.dreadpatch.entity.SovereignsEclipse;
 import io.github.hammerknife404.dreadpatch.entity.Syndrigossa;
 import io.github.hammerknife404.dreadpatch.entity.SyndrigossaEggEntity;
-import io.github.hammerknife404.dreadpatch.item.SyndrigossaEggItem;
 import io.github.hammerknife404.dreadpatch.entity.WhiteoutDominion;
 import io.github.hammerknife404.dreadpatch.entity.WitheringRimeBolt;
+import io.github.hammerknife404.dreadpatch.item.DreadLanternItem;
+import io.github.hammerknife404.dreadpatch.item.SyndrigossaEggItem;
 import io.github.hammerknife404.dreadpatch.spell.BarrowStepSpell;
-import io.github.hammerknife404.dreadpatch.spell.RimefireCrownSpell;
 import io.github.hammerknife404.dreadpatch.spell.CreateRimefrostDragonSpell;
-import io.github.hammerknife404.dreadpatch.spell.SummonCourtSpell;
-import io.github.hammerknife404.dreadpatch.spell.SummonDreadPhantomsSpell;
+import io.github.hammerknife404.dreadpatch.spell.LichSkullSpell;
 import io.github.hammerknife404.dreadpatch.spell.RimefireBlastSpell;
+import io.github.hammerknife404.dreadpatch.spell.RimefireCrownSpell;
 import io.github.hammerknife404.dreadpatch.spell.RimefrostSchool;
-import io.github.hammerknife404.dreadpatch.entity.RimefireBlastProjectile;
-import io.redspace.ironsspellbooks.api.attribute.MagicPercentAttribute;
-import io.redspace.ironsspellbooks.api.registry.SchoolRegistry;
-import io.redspace.ironsspellbooks.api.spells.SchoolType;
-import io.redspace.ironsspellbooks.registries.SoundRegistry;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
-import net.minecraft.tags.TagKey;
-import net.minecraft.world.entity.ai.attributes.Attribute;
+import io.github.hammerknife404.dreadpatch.spell.SublimateSpell;
+import io.github.hammerknife404.dreadpatch.spell.SummonCourtSpell;
+import io.github.hammerknife404.dreadpatch.spell.SummonDreadBeastSpell;
+import io.github.hammerknife404.dreadpatch.spell.SummonDreadFishSpell;
+import io.github.hammerknife404.dreadpatch.spell.SummonDreadPhantomsSpell;
 import io.github.hammerknife404.dreadpatch.spell.WhiteoutDominionSpell;
 import io.github.hammerknife404.dreadpatch.spell.WitheringRimeBoltSpell;
+import io.github.hammerknife404.dreadpatch.world.DreadVillageStructure;
+import io.github.hammerknife404.dreadpatch.world.NearStructure;
 import io.github.hammerknife404.dreadpatch.world.SpirePiece;
 import io.github.hammerknife404.dreadpatch.world.SpireStructure;
-import io.github.hammerknife404.dreadpatch.world.DreadVillageStructure;
-import net.minecraft.world.level.levelgen.structure.StructureType;
-import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
+import io.redspace.ironsspellbooks.api.attribute.MagicPercentAttribute;
+import io.redspace.ironsspellbooks.api.registry.SchoolRegistry;
 import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
+import io.redspace.ironsspellbooks.api.spells.SchoolType;
+import io.redspace.ironsspellbooks.registries.SoundRegistry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.tags.TagKey;
+import net.minecraft.util.Unit;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.Level;
-import org.jetbrains.annotations.Nullable;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.util.Unit;
 import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.JukeboxSong;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
+import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
@@ -76,6 +90,7 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import org.jetbrains.annotations.Nullable;
 
 public final class ModRegistries {
     private static final DeferredRegister<EntityType<?>> ENTITY_TYPES = DeferredRegister.create(Registries.ENTITY_TYPE, DreadPatch.MODID);
@@ -109,7 +124,7 @@ public final class ModRegistries {
     /** The Dreadlands' spires (0.46.0): a structure of ours, one piece drawn from its shape. */
     public static final DeferredHolder<StructureType<?>, StructureType<SpireStructure>> SPIRE = STRUCTURE_TYPES.register("spire", () -> () -> SpireStructure.CODEC);
     /** A structure placed only near another set's (0.98.12: Ice and Fire's graveyards near the villages). */
-    public static final DeferredHolder<StructureType<?>, StructureType<io.github.hammerknife404.dreadpatch.world.NearStructure>> NEAR_STRUCTURE = STRUCTURE_TYPES.register("near_structure", () -> () -> io.github.hammerknife404.dreadpatch.world.NearStructure.CODEC);
+    public static final DeferredHolder<StructureType<?>, StructureType<NearStructure>> NEAR_STRUCTURE = STRUCTURE_TYPES.register("near_structure", () -> () -> NearStructure.CODEC);
     /** The Dreadlands' abandoned villages (0.53.0): vanilla's snowy zombie village, turned Dread. */
     public static final DeferredHolder<StructureType<?>, StructureType<DreadVillageStructure>> DREAD_VILLAGE = STRUCTURE_TYPES.register("dread_village",
             () -> () -> DreadVillageStructure.CODEC);
@@ -128,8 +143,8 @@ public final class ModRegistries {
                     .build(DreadPatch.id("dread_queen").toString()));
 
     /** A dread scuttler's web shot (0.75.0). */
-    public static final DeferredHolder<EntityType<?>, EntityType<io.github.hammerknife404.dreadpatch.entity.ScuttlerWeb>> SCUTTLER_WEB = ENTITY_TYPES.register("scuttler_web",
-            () -> EntityType.Builder.<io.github.hammerknife404.dreadpatch.entity.ScuttlerWeb>of(io.github.hammerknife404.dreadpatch.entity.ScuttlerWeb::new, MobCategory.MISC)
+    public static final DeferredHolder<EntityType<?>, EntityType<ScuttlerWeb>> SCUTTLER_WEB = ENTITY_TYPES.register("scuttler_web",
+            () -> EntityType.Builder.<ScuttlerWeb>of(ScuttlerWeb::new, MobCategory.MISC)
                     .sized(0.25F, 0.25F)
                     .clientTrackingRange(4)
                     .updateInterval(10)
@@ -141,8 +156,8 @@ public final class ModRegistries {
                     .build(DreadPatch.id("withering_rime_bolt").toString()));
 
     /** Lich Skull's skulls (0.98.5): Ice and Fire's lich skull's size. */
-    public static final DeferredHolder<EntityType<?>, EntityType<io.github.hammerknife404.dreadpatch.entity.LichSkull>> LICH_SKULL = ENTITY_TYPES.register("lich_skull",
-            () -> EntityType.Builder.<io.github.hammerknife404.dreadpatch.entity.LichSkull>of(io.github.hammerknife404.dreadpatch.entity.LichSkull::new, MobCategory.MISC)
+    public static final DeferredHolder<EntityType<?>, EntityType<LichSkull>> LICH_SKULL = ENTITY_TYPES.register("lich_skull",
+            () -> EntityType.Builder.<LichSkull>of(LichSkull::new, MobCategory.MISC)
                     .sized(0.5F, 0.5F)
                     .clientTrackingRange(8)
                     .build(DreadPatch.id("lich_skull").toString()));
@@ -177,10 +192,10 @@ public final class ModRegistries {
      * The miniature dread phantom (0.63.0): the dread phantom's box, which its scale of 0.5 halves; since 0.85.0 a little
      * deeper (0.7 before its scale, 0.35 after), as halved it was a sliver a quarter of a block thick.
      */
-    public static final DeferredHolder<EntityType<?>, EntityType<io.github.hammerknife404.dreadpatch.entity.MiniatureDreadPhantom>> MINIATURE_DREAD_PHANTOM =
+    public static final DeferredHolder<EntityType<?>, EntityType<MiniatureDreadPhantom>> MINIATURE_DREAD_PHANTOM =
             ENTITY_TYPES.register("miniature_dread_phantom",
-                    () -> EntityType.Builder.<io.github.hammerknife404.dreadpatch.entity.MiniatureDreadPhantom>of(
-                                    io.github.hammerknife404.dreadpatch.entity.MiniatureDreadPhantom::new, MobCategory.MONSTER)
+                    () -> EntityType.Builder.<MiniatureDreadPhantom>of(
+                                    MiniatureDreadPhantom::new, MobCategory.MONSTER)
                             .sized(1.25F, 0.7F)
                             .eyeHeight(0.175F)
                             .clientTrackingRange(8)
@@ -191,8 +206,8 @@ public final class ModRegistries {
      * most of its curled model (2.1 across, 1.6 tall to its lantern; 0.9 x 0.6 until then, under half of it); its
      * {@code generic.scale} (0.3-1.25, an alpha's to 2, rolled as it spawns) makes the box 0.48-2 across, an alpha's to 3.2.
      */
-    public static final DeferredHolder<EntityType<?>, EntityType<io.github.hammerknife404.dreadpatch.entity.DreadFish>> DREAD_FISH = ENTITY_TYPES.register("dread_fish",
-            () -> EntityType.Builder.<io.github.hammerknife404.dreadpatch.entity.DreadFish>of(io.github.hammerknife404.dreadpatch.entity.DreadFish::new, MobCategory.MONSTER)
+    public static final DeferredHolder<EntityType<?>, EntityType<DreadFish>> DREAD_FISH = ENTITY_TYPES.register("dread_fish",
+            () -> EntityType.Builder.<DreadFish>of(DreadFish::new, MobCategory.MONSTER)
                     .sized(1.6F, 1.0F)
                     .eyeHeight(0.6F)
                     .clientTrackingRange(8)
@@ -266,8 +281,8 @@ public final class ModRegistries {
                     .noLootTable()));
 
     /** A dread scuttler's web (0.75.0): holds less than a cobweb, melts after 3 s, drops nothing. No item. */
-    public static final DeferredBlock<io.github.hammerknife404.dreadpatch.block.DreadWebBlock> DREAD_WEB = BLOCKS.register("dread_web",
-            () -> new io.github.hammerknife404.dreadpatch.block.DreadWebBlock(BlockBehaviour.Properties.of()
+    public static final DeferredBlock<DreadWebBlock> DREAD_WEB = BLOCKS.register("dread_web",
+            () -> new DreadWebBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.WOOL)
                     .noCollission()
                     .strength(1.0F)
@@ -277,15 +292,15 @@ public final class ModRegistries {
                     .noLootTable()));
 
     /** The Dread's lantern (0.57.0): a soul lantern's shape and light, its flame her cyan. Fading lanterns and the villages' end as it. */
-    public static final DeferredBlock<net.minecraft.world.level.block.LanternBlock> DREAD_LANTERN = BLOCKS.register("dread_lantern",
-            () -> new net.minecraft.world.level.block.LanternBlock(BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.SOUL_LANTERN)
+    public static final DeferredBlock<LanternBlock> DREAD_LANTERN = BLOCKS.register("dread_lantern",
+            () -> new LanternBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.SOUL_LANTERN)
                     .lightLevel(state -> DreadLights.LIGHT)));
     /** The dread lantern on a wall (0.92.0), on its bracket; placed by the lantern's item, dropping it. */
-    public static final DeferredBlock<io.github.hammerknife404.dreadpatch.block.DreadWallLanternBlock> DREAD_WALL_LANTERN = BLOCKS.register("dread_wall_lantern",
-            () -> new io.github.hammerknife404.dreadpatch.block.DreadWallLanternBlock(BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.SOUL_LANTERN)
+    public static final DeferredBlock<DreadWallLanternBlock> DREAD_WALL_LANTERN = BLOCKS.register("dread_wall_lantern",
+            () -> new DreadWallLanternBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.SOUL_LANTERN)
                     .lightLevel(state -> DreadLights.LIGHT)));
-    public static final DeferredItem<net.minecraft.world.item.BlockItem> DREAD_LANTERN_ITEM = ITEMS.register("dread_lantern",
-            () -> new io.github.hammerknife404.dreadpatch.item.DreadLanternItem(DREAD_LANTERN.get(), DREAD_WALL_LANTERN.get(), new Item.Properties()));
+    public static final DeferredItem<BlockItem> DREAD_LANTERN_ITEM = ITEMS.register("dread_lantern",
+            () -> new DreadLanternItem(DREAD_LANTERN.get(), DREAD_WALL_LANTERN.get(), new Item.Properties()));
 
     /** Syndrigossa's Rimefire Crown: as wide as its ring, like the crown. */
     public static final DeferredHolder<EntityType<?>, EntityType<SovereignsEclipse>> SOVEREIGNS_ECLIPSE = ENTITY_TYPES.register("sovereigns_eclipse",
@@ -416,11 +431,11 @@ public final class ModRegistries {
     public static final DeferredHolder<AbstractSpell, CreateRimefrostDragonSpell> CREATE_RIMEFROST_DRAGON_SPELL = SPELLS.register("create_rimefrost_dragon", CreateRimefrostDragonSpell::new);
     public static final DeferredHolder<AbstractSpell, SummonDreadPhantomsSpell> SUMMON_DREAD_PHANTOMS_SPELL = SPELLS.register("summon_dread_phantoms", SummonDreadPhantomsSpell::new);
     public static final DeferredHolder<AbstractSpell, RimefireBlastSpell> RIMEFIRE_BLAST_SPELL = SPELLS.register("rimefire_blast", RimefireBlastSpell::new);
-    public static final DeferredHolder<AbstractSpell, io.github.hammerknife404.dreadpatch.spell.SublimateSpell> SUBLIMATE_SPELL = SPELLS.register("sublimate", io.github.hammerknife404.dreadpatch.spell.SublimateSpell::new);
-    public static final DeferredHolder<AbstractSpell, io.github.hammerknife404.dreadpatch.spell.SummonDreadFishSpell> SUMMON_DREAD_FISH_SPELL = SPELLS.register("summon_dread_fish", io.github.hammerknife404.dreadpatch.spell.SummonDreadFishSpell::new);
+    public static final DeferredHolder<AbstractSpell, SublimateSpell> SUBLIMATE_SPELL = SPELLS.register("sublimate", SublimateSpell::new);
+    public static final DeferredHolder<AbstractSpell, SummonDreadFishSpell> SUMMON_DREAD_FISH_SPELL = SPELLS.register("summon_dread_fish", SummonDreadFishSpell::new);
 
-    public static final DeferredHolder<AbstractSpell, io.github.hammerknife404.dreadpatch.spell.LichSkullSpell> LICH_SKULL_SPELL = SPELLS.register("lich_skull", io.github.hammerknife404.dreadpatch.spell.LichSkullSpell::new);
-    public static final DeferredHolder<AbstractSpell, io.github.hammerknife404.dreadpatch.spell.SummonDreadBeastSpell> SUMMON_DREAD_BEAST_SPELL = SPELLS.register("summon_dread_beast", io.github.hammerknife404.dreadpatch.spell.SummonDreadBeastSpell::new);
+    public static final DeferredHolder<AbstractSpell, LichSkullSpell> LICH_SKULL_SPELL = SPELLS.register("lich_skull", LichSkullSpell::new);
+    public static final DeferredHolder<AbstractSpell, SummonDreadBeastSpell> SUMMON_DREAD_BEAST_SPELL = SPELLS.register("summon_dread_beast", SummonDreadBeastSpell::new);
 
     private ModRegistries() {
     }

@@ -4,10 +4,12 @@ import com.iafenvoy.iceandfire.entity.DreadQueenEntity;
 import io.github.hammerknife404.dreadpatch.DreadPatch;
 import io.github.hammerknife404.dreadpatch.magic.DragonAge;
 import io.redspace.ironsspellbooks.api.util.Utils;
-import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
@@ -29,6 +31,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.UUID;
 
 /**
  * Syndrigossa, the Dread Queen's undead frost wyrm: in the owner's taxonomy a unique, named dragon of
@@ -61,11 +65,11 @@ public class Syndrigossa extends RimefrostDragon {
      * Syndragossa as a boss when spawned with the Dread Queen"), drawn behind her saddle ({@code client/DreadBanners}).
      */
     public static final String BANNER_KEY = "Banner";
-    private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> BANNER =
-            net.minecraft.network.syncher.SynchedEntityData.defineId(Syndrigossa.class, net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> BANNER =
+            SynchedEntityData.defineId(Syndrigossa.class, EntityDataSerializers.BOOLEAN);
 
     @Override
-    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(BANNER, false);
     }
@@ -240,10 +244,6 @@ public class Syndrigossa extends RimefrostDragon {
                 rider.stopRiding();
             }
         }
-    }
-
-    public boolean isAncient() {
-        return this.ancient;
     }
 
     /**

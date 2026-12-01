@@ -2,14 +2,16 @@ package io.github.hammerknife404.dreadpatch.client;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.Arrays;
+
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class UndeadSkinTest {
-    private static final int WHITE = UndeadSkin.abgr(255, 240, 240, 240);
-    private static final int BONE = UndeadSkin.abgr(255, 200, 200, 190);
+    private static final int WHITE = SkinPixels.abgr(255, 240, 240, 240);
+    private static final int BONE = SkinPixels.abgr(255, 200, 200, 190);
     private static final int CLEAR = 0;
 
     @Test
@@ -21,15 +23,15 @@ class UndeadSkinTest {
     @Test
     void scalesGoDarkWhereTheyAreWhole() {
         int scale = UndeadSkin.pixel(WHITE, CLEAR, 0.0, 0);
-        assertEquals(255, UndeadSkin.alpha(scale));
-        assertTrue(UndeadSkin.luminance(scale) < UndeadSkin.luminance(UndeadSkin.SLATE) + 0.01, "a white scale goes no paler than slate");
+        assertEquals(255, SkinPixels.alpha(scale));
+        assertTrue(SkinPixels.luminance(scale) < SkinPixels.luminance(UndeadSkin.SLATE) + 0.01, "a white scale goes no paler than slate");
         assertTrue(UndeadSkin.pixel(WHITE, CLEAR, UndeadSkin.SCALES_DARKEN, 0) != scale, "rot darkens it further");
     }
 
     @Test
     void bonesShowOnlyWhereThereAreBonesAndRot() {
         int bone = UndeadSkin.pixel(WHITE, BONE, UndeadSkin.BONES_SHOW, 0);
-        assertTrue(UndeadSkin.luminance(bone) >= UndeadSkin.luminance(UndeadSkin.BONE_DIM) - 0.01, "rotted through to the bone");
+        assertTrue(SkinPixels.luminance(bone) >= SkinPixels.luminance(UndeadSkin.BONE_DIM) - 0.01, "rotted through to the bone");
         assertNotEquals(bone, UndeadSkin.pixel(WHITE, BONE, UndeadSkin.BONES_SHOW - 0.01, 0), "still covered");
         assertNotEquals(bone, UndeadSkin.pixel(WHITE, CLEAR, 1.0, 0), "no bone there to show");
     }
@@ -58,7 +60,7 @@ class UndeadSkinTest {
         int height = 32;
         int[] body = new int[width * height];
         int[] bones = new int[width * height];
-        java.util.Arrays.fill(body, WHITE);
+        Arrays.fill(body, WHITE);
         for (int i = 0; i < bones.length; i += 7) {
             bones[i] = BONE;
         }

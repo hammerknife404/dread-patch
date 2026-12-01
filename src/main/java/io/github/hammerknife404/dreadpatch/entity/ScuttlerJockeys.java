@@ -3,20 +3,28 @@ package io.github.hammerknife404.dreadpatch.entity;
 import com.iafenvoy.iceandfire.entity.DreadLichEntity;
 import com.iafenvoy.iceandfire.entity.DreadScuttlerEntity;
 import com.iafenvoy.iceandfire.entity.DreadThrallEntity;
+import com.iafenvoy.iceandfire.registry.IafEntities;
+import com.iafenvoy.uranus.animation.IAnimatedEntity;
 import io.github.hammerknife404.dreadpatch.magic.JockeyRules;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityAttachment;
 import net.minecraft.world.entity.EntityAttachments;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
-import net.neoforged.neoforge.event.EventHooks;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.entity.EntityEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
+import java.util.WeakHashMap;
 
 /**
  * Dread thralls and liches riding large scuttlers, as skeletons ride spiders (0.98.18, {@link JockeyRules}). One with
@@ -36,10 +44,10 @@ public final class ScuttlerJockeys {
     }
 
     /** Scuttlers come naturally, not yet looked at: Ice and Fire rolls a scuttler's size after this event, in its finalizeSpawn. */
-    private static final java.util.Set<DreadScuttlerEntity> FRESH = java.util.Collections.synchronizedSet(
-            java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>()));
+    private static final Set<DreadScuttlerEntity> FRESH = Collections.synchronizedSet(
+            Collections.newSetFromMap(new WeakHashMap<>()));
 
-    private static void onFinalizeSpawn(net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent event) {
+    private static void onFinalizeSpawn(FinalizeSpawnEvent event) {
         MobSpawnType type = event.getSpawnType();
         if (event.getEntity() instanceof DreadScuttlerEntity scuttler && (type == MobSpawnType.NATURAL || type == MobSpawnType.CHUNK_GENERATION)) {
             FRESH.add(scuttler);
@@ -47,7 +55,7 @@ public final class ScuttlerJockeys {
     }
 
     /** A dread jockey (0.98.19): on its first tick, a large one that came naturally carries a thrall one time in 20. */
-    private static void onTick(net.neoforged.neoforge.event.tick.EntityTickEvent.Post event) {
+    private static void onTick(EntityTickEvent.Post event) {
         // A rider facing what it fights (0.98.20, as a mounted knight: it's handed its mount's look control).
         if (event.getEntity() instanceof Mob mob && rider(mob) && !mob.level().isClientSide) {
             DreadKnights.aimFromSaddle(mob);
@@ -59,14 +67,14 @@ public final class ScuttlerJockeys {
         if (!scuttler.isAlive() || scuttler.isVehicle() || !JockeyRules.spawnsRidden(scuttler.getSize(), scuttler.getRandom().nextDouble())) {
             return;
         }
-        DreadThrallEntity thrall = com.iafenvoy.iceandfire.registry.IafEntities.DREAD_THRALL.get().create(level);
+        DreadThrallEntity thrall = IafEntities.DREAD_THRALL.get().create(level);
         if (thrall == null) {
             return;
         }
         thrall.moveTo(scuttler.getX(), scuttler.getY(), scuttler.getZ(), scuttler.getYRot(), 0.0F);
         EventHooks.finalizeMobSpawn(thrall, level, level.getCurrentDifficultyAt(scuttler.blockPosition()), MobSpawnType.JOCKEY, null);
         // Not rising from the ground, on its mount's back.
-        thrall.setAnimation(com.iafenvoy.uranus.animation.IAnimatedEntity.NO_ANIMATION);
+        thrall.setAnimation(IAnimatedEntity.NO_ANIMATION);
         if (level.addFreshEntity(thrall)) {
             thrall.startRiding(scuttler, true);
         }
@@ -119,7 +127,7 @@ public final class ScuttlerJockeys {
             this.scanIn = 20;
             List<DreadScuttlerEntity> near = this.mob.level().getEntitiesOfClass(DreadScuttlerEntity.class,
                     this.mob.getBoundingBox().inflate(JockeyRules.LOOK, 4.0, JockeyRules.LOOK), ScuttlerJockeys::free);
-            this.scuttler = near.stream().min(java.util.Comparator.comparingDouble(this.mob::distanceToSqr)).orElse(null);
+            this.scuttler = near.stream().min(Comparator.comparingDouble(this.mob::distanceToSqr)).orElse(null);
             return this.scuttler != null;
         }
 

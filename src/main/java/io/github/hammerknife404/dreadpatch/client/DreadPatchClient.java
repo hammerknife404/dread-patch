@@ -1,29 +1,35 @@
 package io.github.hammerknife404.dreadpatch.client;
 
-import io.github.hammerknife404.dreadpatch.DreadPatch;
 import com.iafenvoy.iceandfire.registry.IafItems;
+import com.iafenvoy.iceandfire.render.entity.DreadLichSkullEntityRenderer;
+import io.github.hammerknife404.dreadpatch.DreadPatch;
 import io.github.hammerknife404.dreadpatch.item.DreadQueenStaff;
 import io.github.hammerknife404.dreadpatch.item.DreadQueenSword;
 import io.github.hammerknife404.dreadpatch.magic.GateShape;
 import io.github.hammerknife404.dreadpatch.magic.PermafrostConduit;
+import io.github.hammerknife404.dreadpatch.registry.DreadCampfire;
 import io.github.hammerknife404.dreadpatch.registry.DreadForge;
 import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.NoopRenderer;
+import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.gui.ConfigurationScreen;
-import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.neoforged.neoforge.client.gui.ConfigurationScreen;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
@@ -45,20 +51,20 @@ public final class DreadPatchClient {
         modBus.addListener(QueenArmorModels::onClientExtensions);
         RegaliaWeapons.register(modBus);
         modBus.addListener(EntityRenderersEvent.AddLayers.class, RegaliaWingsLayer::onAddLayers);
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post event) -> RegaliaWingsLayer.tickFrost(net.minecraft.client.Minecraft.getInstance()));
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> RegaliaWingsLayer.tickFrost(Minecraft.getInstance()));
         modBus.addListener(EntityRenderersEvent.AddLayers.class, SaddleLayer::onAddLayers);
         modBus.addListener(EntityRenderersEvent.AddLayers.class, ThrallArmorLayer::onAddLayers);
         modBus.addListener(EntityRenderersEvent.AddLayers.class, DreadSwingArms::onAddLayers);
         modBus.addListener(EntityRenderersEvent.AddLayers.class, DreadBanners::onAddLayers);
         NeoForge.EVENT_BUS.addListener(DreadPatchClient::onTooltip);
         NeoForge.EVENT_BUS.addListener(RenderLivingEvent.Pre.class, SaddleLayer::onRenderLiving);
-        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.ClientTickEvent.Post.class, DreadRecolors::dragonArmor);
+        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, DreadRecolors::dragonArmor);
         WhiteoutClient.register(NeoForge.EVENT_BUS);
         StaffTooltip.register(NeoForge.EVENT_BUS);
         RegaliaTooltip.register(NeoForge.EVENT_BUS);
         // The server config in the mods list's Config button (0.50.0): NeoForge's own screen; every value is read
         // where it's used, so a change applies at once.
-        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, DreadPatchClientConfig.SPEC);
+        container.registerConfig(ModConfig.Type.CLIENT, DreadPatchClientConfig.SPEC);
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         DreadlandsClient.register(NeoForge.EVENT_BUS);
         DreadlandsAmbience.register(NeoForge.EVENT_BUS);
@@ -167,13 +173,13 @@ public final class DreadPatchClient {
     }
 
     private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerBlockEntityRenderer(io.github.hammerknife404.dreadpatch.registry.DreadCampfire.BLOCK_ENTITY.get(), DreadCampfireRenderer::new);
+        event.registerBlockEntityRenderer(DreadCampfire.BLOCK_ENTITY.get(), DreadCampfireRenderer::new);
         event.registerEntityRenderer(ModRegistries.DREAD_QUEEN.get(), DreadQueenRenderer::new);
         // Drawn entirely by its trail particles.
         event.registerEntityRenderer(ModRegistries.WITHERING_RIME_BOLT.get(), NoopRenderer::new);
         // Ice and Fire's own skull, as it draws its lich's.
-        event.registerEntityRenderer(ModRegistries.LICH_SKULL.get(), com.iafenvoy.iceandfire.render.entity.DreadLichSkullEntityRenderer::new);
-        event.registerEntityRenderer(ModRegistries.SCUTTLER_WEB.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
+        event.registerEntityRenderer(ModRegistries.LICH_SKULL.get(), DreadLichSkullEntityRenderer::new);
+        event.registerEntityRenderer(ModRegistries.SCUTTLER_WEB.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(ModRegistries.RIMEFIRE_CROWN.get(), RimefireCrownRenderer::new);
         event.registerEntityRenderer(ModRegistries.SOVEREIGNS_ECLIPSE.get(), context -> new RimefireCrownRenderer(context, RimefireCrownRenderer.ECLIPSE));
         event.registerEntityRenderer(ModRegistries.BARROW_HUSK.get(), BarrowHuskRenderer::new);

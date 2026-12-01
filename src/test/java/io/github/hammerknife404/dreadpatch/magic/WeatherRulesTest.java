@@ -1,5 +1,6 @@
 package io.github.hammerknife404.dreadpatch.magic;
 
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.Random;
@@ -71,14 +72,14 @@ class WeatherRulesTest {
             if (WeatherRules.renew(start)) {
                 return;
             }
-            org.junit.jupiter.api.Assertions.assertTrue(start - WeatherRules.EFFECT_EVERY > 0, "lapsed unrenewed from " + start);
+            Assertions.assertTrue(start - WeatherRules.EFFECT_EVERY > 0, "lapsed unrenewed from " + start);
         }
-        org.junit.jupiter.api.Assertions.fail("never renewed");
+        Assertions.fail("never renewed");
     }
 
     @Test
     void notRenewedWhileFresh() {
-        org.junit.jupiter.api.Assertions.assertFalse(WeatherRules.renew(WeatherRules.EFFECT_TICKS));
-        org.junit.jupiter.api.Assertions.assertTrue(WeatherRules.renew(WeatherRules.EFFECT_TICKS - 2 * WeatherRules.EFFECT_EVERY));
+        Assertions.assertFalse(WeatherRules.renew(WeatherRules.EFFECT_TICKS));
+        Assertions.assertTrue(WeatherRules.renew(WeatherRules.EFFECT_TICKS - 2 * WeatherRules.EFFECT_EVERY));
     }
 }

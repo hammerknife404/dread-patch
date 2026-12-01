@@ -3,6 +3,7 @@ package io.github.hammerknife404.dreadpatch.entity;
 import com.iafenvoy.iceandfire.entity.util.IDreadMob;
 import io.github.hammerknife404.dreadpatch.DreadPatch;
 import io.github.hammerknife404.dreadpatch.client.RisenDreadClient;
+import io.github.hammerknife404.dreadpatch.effect.RimefrostEffect;
 import io.github.hammerknife404.dreadpatch.magic.PhantomRules;
 import io.github.hammerknife404.dreadpatch.magic.RisenRules;
 import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
@@ -17,6 +18,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -277,13 +279,13 @@ public final class RisenDread {
             double reach = this.mob.getBbWidth() * 2.0 + target.getBbWidth();
             if (this.mob.distanceToSqr(target) <= reach * reach && this.mob.hasLineOfSight(target)) {
                 this.cooldown = RisenRules.BITE_TICKS;
-                this.mob.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+                this.mob.swing(InteractionHand.MAIN_HAND);
                 AttributeInstance health = this.mob.getAttribute(Attributes.MAX_HEALTH);
                 float bite = RisenRules.bite(health == null ? this.mob.getMaxHealth() : health.getBaseValue());
                 if (target.hurt(this.mob.damageSources().mobAttack(this.mob), bite)) {
                     if (PhantomRules.rimefrost(this.mob.getRandom().nextFloat())) {
                         target.addEffect(new MobEffectInstance(ModRegistries.RIMEFROST, PhantomRules.RIMEFROST_TICKS,
-                                io.github.hammerknife404.dreadpatch.effect.RimefrostEffect.HEAVY), this.mob);
+                                RimefrostEffect.HEAVY), this.mob);
                     }
                     if (PhantomRules.witheringRime(this.mob.getRandom().nextFloat())) {
                         target.addEffect(new MobEffectInstance(ModRegistries.WITHERING_RIME, PhantomRules.WITHERING_TICKS), this.mob);

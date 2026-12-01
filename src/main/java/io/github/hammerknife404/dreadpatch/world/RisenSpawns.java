@@ -1,15 +1,16 @@
 package io.github.hammerknife404.dreadpatch.world;
 
 import io.github.hammerknife404.dreadpatch.DreadPatchConfig;
-import io.github.hammerknife404.dreadpatch.entity.MiniatureDreadPhantom;
 import io.github.hammerknife404.dreadpatch.entity.DreadFish;
+import io.github.hammerknife404.dreadpatch.entity.MiniatureDreadPhantom;
 import io.github.hammerknife404.dreadpatch.entity.RisenDread;
 import io.github.hammerknife404.dreadpatch.magic.DreadFishRules;
 import io.github.hammerknife404.dreadpatch.magic.DreadlandsSpawning;
 import io.github.hammerknife404.dreadpatch.magic.RisenRules;
-import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
 import io.github.hammerknife404.dreadpatch.magic.TerrainRules;
+import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.FluidTags;
@@ -23,6 +24,7 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.EventHooks;
@@ -124,7 +126,7 @@ public final class RisenSpawns {
 
     /** Water a Dread Fish takes: a source, with water over it (1×2 at least), light 6 or less (the Dreadlands' sun never past 6). */
     static boolean fishWater(ServerLevel level, BlockPos pos) {
-        return level.getFluidState(pos).isSourceOfType(net.minecraft.world.level.material.Fluids.WATER)
+        return level.getFluidState(pos).isSourceOfType(Fluids.WATER)
                 && level.getFluidState(pos.above()).is(FluidTags.WATER)
                 && DreadFishRules.darkEnough(level.getBrightness(LightLayer.BLOCK, pos), level.getBrightness(LightLayer.SKY, pos));
     }
@@ -167,7 +169,7 @@ public final class RisenSpawns {
                 continue;
             }
             BlockPos pos = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z), z);
-            if (level.getBiome(pos).is(Dreadlands.RIME_CHASMA) && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), net.minecraft.core.Direction.UP)
+            if (level.getBiome(pos).is(Dreadlands.RIME_CHASMA) && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)
                     && level.isEmptyBlock(pos) && level.isEmptyBlock(pos.above())
                     && DreadFishRules.darkEnough(level.getBrightness(LightLayer.BLOCK, pos), level.getBrightness(LightLayer.SKY, pos))) {
                 return pos;
@@ -209,7 +211,7 @@ public final class RisenSpawns {
             int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;
             for (int y = top - TerrainRules.POCKET_DEPTH + 2; y >= top - TerrainRules.POCKET_DEPTH - TerrainRules.POCKET_DEPTH_SPREAD - 3; y--) {
                 BlockPos pos = new BlockPos(x, y, z);
-                if (level.getFluidState(pos).isSourceOfType(net.minecraft.world.level.material.Fluids.WATER)
+                if (level.getFluidState(pos).isSourceOfType(Fluids.WATER)
                         && level.getFluidState(pos.above()).is(FluidTags.WATER)) {
                     return pos;
                 }

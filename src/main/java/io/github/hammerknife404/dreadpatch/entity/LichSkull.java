@@ -1,6 +1,7 @@
 package io.github.hammerknife404.dreadpatch.entity;
 
 import com.iafenvoy.iceandfire.entity.DreadLichSkullEntity;
+import com.iafenvoy.iceandfire.entity.MultipartPartEntity;
 import io.github.hammerknife404.dreadpatch.magic.SkullRules;
 import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
 import io.redspace.ironsspellbooks.damage.DamageSources;
@@ -9,10 +10,12 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.entity.PartEntity;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
@@ -93,11 +96,11 @@ public class LichSkull extends DreadLichSkullEntity {
         LivingEntity caster = this.caster();
         // Not its caster's mount, nor anything they ride with, nor their pets, nor a part of one (0.98.13, a review: with
         // no owner, vanilla's own checks for these were gone, and a skull cast from horseback struck the horse).
-        Entity whole = target instanceof net.neoforged.neoforge.entity.PartEntity<?> part ? part.getParent() : target;
+        Entity whole = target instanceof PartEntity<?> part ? part.getParent() : target;
         if (caster != null && (caster.isPassengerOfSameVehicle(whole)
-                || whole instanceof net.minecraft.world.entity.OwnableEntity owned && caster.equals(owned.getOwner())
-                || whole instanceof com.iafenvoy.iceandfire.entity.MultipartPartEntity iafPart && iafPart.getParent() != null
-                && (caster.isPassengerOfSameVehicle(iafPart.getParent()) || iafPart.getParent() instanceof net.minecraft.world.entity.OwnableEntity o && caster.equals(o.getOwner())))) {
+                || whole instanceof OwnableEntity owned && caster.equals(owned.getOwner())
+                || whole instanceof MultipartPartEntity iafPart && iafPart.getParent() != null
+                && (caster.isPassengerOfSameVehicle(iafPart.getParent()) || iafPart.getParent() instanceof OwnableEntity o && caster.equals(o.getOwner())))) {
             return false;
         }
         if (!target.canBeHitByProjectile()) {
@@ -123,8 +126,8 @@ public class LichSkull extends DreadLichSkullEntity {
         // No hurt cooldown after it (0.98.24, the owner: "additional lich skull projectiles hitting the same target each
         // apply damage"): a volley's skulls landing together on one foe each strike in full.
         // Nor stopped by one before it, a skull's or another's (a lich's thralls' blows on the same foe swallowed its skulls).
-        Entity hurt = target instanceof net.neoforged.neoforge.entity.PartEntity<?> part ? part.getParent()
-                : target instanceof com.iafenvoy.iceandfire.entity.MultipartPartEntity iafPart && iafPart.getParent() != null ? iafPart.getParent() : target;
+        Entity hurt = target instanceof PartEntity<?> part ? part.getParent()
+                : target instanceof MultipartPartEntity iafPart && iafPart.getParent() != null ? iafPart.getParent() : target;
         hurt.invulnerableTime = 0;
         DamageSources.applyDamage(target, this.damage, ModRegistries.LICH_SKULL_SPELL.get().getDamageSource(this, caster).setIFrames(0));
         this.burst();

@@ -3,17 +3,19 @@ package io.github.hammerknife404.dreadpatch.effect;
 import com.iafenvoy.iceandfire.registry.IafParticles;
 import io.github.hammerknife404.dreadpatch.DreadPatchConfig;
 import io.github.hammerknife404.dreadpatch.entity.DreadQueen;
-import io.github.hammerknife404.dreadpatch.magic.DreadDebuffs;
+import io.github.hammerknife404.dreadpatch.entity.RisenDread;
 import io.github.hammerknife404.dreadpatch.entity.SoulTether;
+import io.github.hammerknife404.dreadpatch.magic.DreadDebuffs;
 import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
-
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
@@ -60,16 +62,16 @@ public final class RimeSiphon {
 
     static void register(IEventBus gameBus) {
         gameBus.addListener(RimeSiphon::onEffectAdded);
-        gameBus.addListener(net.neoforged.bus.api.EventPriority.LOW, RimeSiphon::onApplicable);
+        gameBus.addListener(EventPriority.LOW, RimeSiphon::onApplicable);
     }
 
     /** One stack a target: a Dread mob's Withering Rime over one already there renews it at most, never deeper. */
     private static void onApplicable(MobEffectEvent.Applicable event) {
         LivingEntity entity = event.getEntity();
         Entity source = event.getEffectSource();
-        net.minecraft.world.effect.MobEffectInstance existing = entity.getEffect(ModRegistries.WITHERING_RIME);
+        MobEffectInstance existing = entity.getEffect(ModRegistries.WITHERING_RIME);
         if (entity.level().isClientSide || existing == null || !event.getEffectInstance().is(ModRegistries.WITHERING_RIME)
-                || source == null || !io.github.hammerknife404.dreadpatch.entity.RisenDread.dread(source) || DreadHits.overriding(source)
+                || source == null || !RisenDread.dread(source) || DreadHits.overriding(source)
                 || event.getResult() == MobEffectEvent.Applicable.Result.DO_NOT_APPLY) {
             return;
         }
@@ -86,7 +88,7 @@ public final class RimeSiphon {
         Entity source = event.getEffectSource();
         if (source != null) {
             LAID_BY.put(entity, new Layer(source.getUUID(), source instanceof DreadQueen,
-                    io.github.hammerknife404.dreadpatch.entity.RisenDread.dread(source)));
+                    RisenDread.dread(source)));
         } else {
             LAID_BY.remove(entity);
         }

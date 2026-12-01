@@ -14,6 +14,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import org.joml.Quaternionf;
 
 import java.util.Collections;
@@ -56,7 +57,7 @@ public final class ScuttlerWallPose {
      * runs off how far it moves across, so climbing straight up it stood still. Climbing, how far it rose or fell this
      * tick is worked in too, as vanilla works in a step: a second update after vanilla's, for the difference.
      */
-    private static void onTick(net.neoforged.neoforge.event.tick.EntityTickEvent.Post event) {
+    private static void onTick(EntityTickEvent.Post event) {
         if (!(event.getEntity() instanceof DreadScuttlerEntity scuttler) || !scuttler.level().isClientSide || !scuttler.onClimbable() || scuttler.onGround()) {
             return;
         }

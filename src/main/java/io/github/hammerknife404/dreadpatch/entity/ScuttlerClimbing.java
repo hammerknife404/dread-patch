@@ -9,6 +9,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.util.ObfuscationReflectionHelper;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
 import java.lang.reflect.Field;
@@ -36,7 +37,7 @@ public final class ScuttlerClimbing {
     }
 
     /** No fall hurts a scuttler, from a wall or a ledge (0.98.20, the owner: "scuttlers should take no fall damage"). */
-    private static void onFall(net.neoforged.neoforge.event.entity.living.LivingFallEvent event) {
+    private static void onFall(LivingFallEvent event) {
         if (event.getEntity() instanceof DreadScuttlerEntity) {
             event.setDamageMultiplier(0.0F);
         }

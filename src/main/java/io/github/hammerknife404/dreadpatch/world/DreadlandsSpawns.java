@@ -6,13 +6,16 @@ import io.github.hammerknife404.dreadpatch.DreadPatchConfig;
 import io.github.hammerknife404.dreadpatch.entity.DreadPatrols;
 import io.github.hammerknife404.dreadpatch.magic.DreadlandsSpawning;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.GameRules;
@@ -124,12 +127,12 @@ public final class DreadlandsSpawns {
     }
 
     /** Iron's ice spider, if Iron's has it. */
-    static final net.minecraft.resources.ResourceLocation ICE_SPIDER = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("irons_spellbooks", "ice_spider");
+    static final ResourceLocation ICE_SPIDER = ResourceLocation.fromNamespaceAndPath("irons_spellbooks", "ice_spider");
 
     /** 1-2 of Iron's ice spiders near a village (0.98.6), on the ground near the player; never past the cap of them. */
     private static void raiseIceSpiders(ServerLevel level, ServerPlayer player, Random roll, RandomSource random) {
-        EntityType<?> type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(ICE_SPIDER);
-        if (!net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.containsKey(ICE_SPIDER)) {
+        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(ICE_SPIDER);
+        if (!BuiltInRegistries.ENTITY_TYPE.containsKey(ICE_SPIDER)) {
             return;
         }
         int standing = level.getEntities(type, player.getBoundingBox().inflate(DreadlandsSpawning.CAP_RANGE), entity -> true).size();
@@ -139,7 +142,7 @@ public final class DreadlandsSpawns {
             return;
         }
         for (int i = 0; i < count; i++) {
-            if (!(type.create(level) instanceof net.minecraft.world.entity.Mob spider)) {
+            if (!(type.create(level) instanceof Mob spider)) {
                 return;
             }
             spider.moveTo(at.x + random.nextInt(5) - 2, at.y, at.z + random.nextInt(5) - 2, random.nextFloat() * 360.0F, 0.0F);

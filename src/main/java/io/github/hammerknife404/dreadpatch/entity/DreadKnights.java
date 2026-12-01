@@ -1,44 +1,59 @@
 package io.github.hammerknife404.dreadpatch.entity;
 
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.EquipmentSlotGroup;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.ItemAttributeModifiers;
-import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
-import net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent;
-import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
+import com.iafenvoy.iceandfire.entity.DreadHorseEntity;
 import com.iafenvoy.iceandfire.entity.DreadKnightEntity;
+import com.iafenvoy.iceandfire.entity.ai.DreadAIRideHorseGoal;
 import io.github.hammerknife404.dreadpatch.DreadPatch;
 import io.github.hammerknife404.dreadpatch.magic.KnightRules;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EntityAttachment;
+import net.minecraft.world.entity.EntityAttachments;
 import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
-import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.PathNavigationRegion;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.PathFinder;
+import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.pathfinder.PathfindingContext;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.util.ObfuscationReflectionHelper;
 import net.neoforged.neoforge.event.entity.EntityEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
 import java.lang.reflect.Field;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.WeakHashMap;
 
 /**
  * Ice and Fire's dread knights, grown (0.75.0, {@link KnightRules}): half again as large (vanilla's scale
@@ -92,7 +107,7 @@ public final class DreadKnights {
         modifier(knight, Attributes.KNOCKBACK_RESISTANCE, "knight_heft", KnightRules.KNOCKBACK_RESISTANCE, AttributeModifier.Operation.ADD_VALUE);
         knight.refreshDimensions();
         if (!event.getLevel().isClientSide) {
-            knight.goalSelector.removeAllGoals(goal -> goal instanceof com.iafenvoy.iceandfire.entity.ai.DreadAIRideHorseGoal);
+            knight.goalSelector.removeAllGoals(goal -> goal instanceof DreadAIRideHorseGoal);
             if (knight.goalSelector.getAvailableGoals().stream().noneMatch(wrapped -> wrapped.getGoal() instanceof RideDreadHorseGoal)) {
                 knight.goalSelector.addGoal(0, new RideDreadHorseGoal(knight));
             }
@@ -154,7 +169,7 @@ public final class DreadKnights {
     }
 
     /** Knights a harmless hit struck this tick (0.98.15), so its knockback that follows is dropped. */
-    private static final java.util.Map<DreadKnightEntity, Long> UNHARMED = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+    private static final Map<DreadKnightEntity, Long> UNHARMED = Collections.synchronizedMap(new WeakHashMap<>());
 
     private static void onIncoming(LivingIncomingDamageEvent event) {
         if (event.getEntity() instanceof DreadKnightEntity knight && !knight.level().isClientSide) {
@@ -188,8 +203,8 @@ public final class DreadKnights {
         // In the saddle, not standing on the horse's back (0.98.17): a zombie's riding offset, grown with it. The size
         // given here is already scaled, so the offset is too.
         float scale = knight.getScale();
-        event.setNewSize(size.withAttachments(net.minecraft.world.entity.EntityAttachments.builder()
-                .attach(net.minecraft.world.entity.EntityAttachment.VEHICLE, 0.0F, -KnightRules.RIDING_OFFSET * scale, 0.0F)));
+        event.setNewSize(size.withAttachments(EntityAttachments.builder()
+                .attach(EntityAttachment.VEHICLE, 0.0F, -KnightRules.RIDING_OFFSET * scale, 0.0F)));
     }
 
     /**
@@ -198,7 +213,7 @@ public final class DreadKnights {
      * any but a Dread Horse's.
      */
     private static void onHorseJoin(EntityJoinLevelEvent event) {
-        if (event.getEntity() instanceof com.iafenvoy.iceandfire.entity.DreadHorseEntity horse) {
+        if (event.getEntity() instanceof DreadHorseEntity horse) {
             AttributeInstance scale = horse.getAttribute(Attributes.SCALE);
             if (scale != null) {
                 scale.addOrUpdateTransientModifier(new AttributeModifier(DreadPatch.id("horse_scale"), KnightRules.HORSE_SCALE_BONUS,
@@ -210,7 +225,7 @@ public final class DreadKnights {
 
     /** A Dread Horse ridden by a knight a quarter quicker (0.98.22), looked at once a second. */
     private static void onHorseTick(EntityTickEvent.Post event) {
-        if (!(event.getEntity() instanceof com.iafenvoy.iceandfire.entity.DreadHorseEntity horse) || horse.level().isClientSide || horse.tickCount % 20 != 0) {
+        if (!(event.getEntity() instanceof DreadHorseEntity horse) || horse.level().isClientSide || horse.tickCount % 20 != 0) {
             return;
         }
         AttributeInstance speed = horse.getAttribute(Attributes.MOVEMENT_SPEED);
@@ -226,36 +241,36 @@ public final class DreadKnights {
     }
 
     /** Ice and Fire's {@code DreadAIRideHorseGoal}, but for Dread Horses alone. */
-    static final class RideDreadHorseGoal extends net.minecraft.world.entity.ai.goal.Goal {
+    static final class RideDreadHorseGoal extends Goal {
         private final DreadKnightEntity knight;
-        private com.iafenvoy.iceandfire.entity.DreadHorseEntity horse;
-        private java.util.List<com.iafenvoy.iceandfire.entity.DreadHorseEntity> near = java.util.List.of();
+        private DreadHorseEntity horse;
+        private List<DreadHorseEntity> near = List.of();
         private int scanIn;
 
         RideDreadHorseGoal(DreadKnightEntity knight) {
             this.knight = knight;
-            this.setFlags(java.util.EnumSet.of(Flag.MOVE));
+            this.setFlags(EnumSet.of(Flag.MOVE));
         }
 
         @Override
         public boolean canUse() {
             Long down = GOT_DOWN.get(this.knight);
             if (this.knight.isPassenger() || down != null && this.knight.level().getGameTime() - down < STAY_DOWN) {
-                this.near = java.util.List.of();
+                this.near = List.of();
                 return false;
             }
             // Every other try, on its own count: goals are tried every other tick, on a parity of the server's clock and
             // the mob's id, so Ice and Fire's world clock (% 4) never lined up for half the knights, which never looked.
             if (--this.scanIn <= 0) {
                 this.scanIn = 2;
-                this.near = this.knight.level().getEntitiesOfClass(com.iafenvoy.iceandfire.entity.DreadHorseEntity.class,
+                this.near = this.knight.level().getEntitiesOfClass(DreadHorseEntity.class,
                         this.knight.getBoundingBox().inflate(16.0, 7.0, 16.0), horse -> !horse.isVehicle() && horse.isAlive());
             }
             if (this.near.isEmpty()) {
                 return false;
             }
             this.horse = this.near.stream().filter(h -> h.isAlive() && !h.isVehicle() && this.worth(h))
-                    .min(java.util.Comparator.comparingDouble(this.knight::distanceToSqr)).orElse(null);
+                    .min(Comparator.comparingDouble(this.knight::distanceToSqr)).orElse(null);
             return this.horse != null;
         }
 
@@ -264,8 +279,8 @@ public final class DreadKnights {
          * 1.0.0: not mounting at all mid-fight left a knight that lost its horse on foot): any, at peace; fighting, only one
          * within {@link #FIGHTING_REACH} and nearer than what it fights.
          */
-        private boolean worth(com.iafenvoy.iceandfire.entity.DreadHorseEntity horse) {
-            net.minecraft.world.entity.LivingEntity target = this.knight.getTarget();
+        private boolean worth(DreadHorseEntity horse) {
+            LivingEntity target = this.knight.getTarget();
             if (target == null || !target.isAlive()) {
                 return true;
             }
@@ -343,11 +358,11 @@ public final class DreadKnights {
     }
 
     /** How long each mounted knight's path hasn't reached its target. */
-    private static final java.util.Map<DreadKnightEntity, Integer> SHORT = new java.util.WeakHashMap<>();
+    private static final Map<DreadKnightEntity, Integer> SHORT = new WeakHashMap<>();
     /** A mounted knight whose way to its target falls short this long gets down. */
     static final int DISMOUNT_AFTER = 60;
     /** When each got down to go on foot: it stays off for {@link #STAY_DOWN} (1.0.0: it was back up at once). */
-    static final java.util.Map<DreadKnightEntity, Long> GOT_DOWN = new java.util.WeakHashMap<>();
+    static final Map<DreadKnightEntity, Long> GOT_DOWN = new WeakHashMap<>();
     static final int STAY_DOWN = 600;
 
     /**
@@ -356,8 +371,8 @@ public final class DreadKnights {
      * falling short of its target for {@link #DISMOUNT_AFTER} ticks, it gets off; it won't mount again while it fights.
      */
     private static void dismountIfStuck(DreadKnightEntity knight) {
-        net.minecraft.world.entity.LivingEntity target = knight.getTarget();
-        if (!(knight.getVehicle() instanceof com.iafenvoy.iceandfire.entity.DreadHorseEntity) || target == null || !target.isAlive()) {
+        LivingEntity target = knight.getTarget();
+        if (!(knight.getVehicle() instanceof DreadHorseEntity) || target == null || !target.isAlive()) {
             SHORT.remove(knight);
             return;
         }
@@ -380,7 +395,7 @@ public final class DreadKnights {
      * Mob Combat swings along the rider's own facing. Anything small at the horse's side was under the swing.
      */
     static void aimFromSaddle(Mob rider) {
-        net.minecraft.world.entity.LivingEntity target = rider.getTarget();
+        LivingEntity target = rider.getTarget();
         if (!rider.isPassenger() || target == null || !target.isAlive() || rider.distanceToSqr(target) > 12.0 * 12.0) {
             return;
         }
@@ -393,7 +408,7 @@ public final class DreadKnights {
             float pitch = (float) -Math.toDegrees(Math.atan2(dy, flat));
             rider.setYRot(yaw);
             rider.setYHeadRot(yaw);
-            rider.setXRot(net.minecraft.util.Mth.clamp(pitch, -90.0F, 90.0F));
+            rider.setXRot(Mth.clamp(pitch, -90.0F, 90.0F));
         }
     }
 
@@ -436,11 +451,11 @@ public final class DreadKnights {
                  * never in its way.
                  */
                 @Override
-                public java.util.Set<net.minecraft.world.level.pathfinder.PathType> getPathTypeWithinMobBB(
-                        net.minecraft.world.level.pathfinder.PathfindingContext context, int x, int y, int z) {
-                    java.util.Set<net.minecraft.world.level.pathfinder.PathType> types = super.getPathTypeWithinMobBB(context, x, y, z);
-                    if (this.ironDoors && types.remove(net.minecraft.world.level.pathfinder.PathType.DOOR_IRON_CLOSED)) {
-                        types.add(net.minecraft.world.level.pathfinder.PathType.WALKABLE_DOOR);
+                public Set<PathType> getPathTypeWithinMobBB(
+                        PathfindingContext context, int x, int y, int z) {
+                    Set<PathType> types = super.getPathTypeWithinMobBB(context, x, y, z);
+                    if (this.ironDoors && types.remove(PathType.DOOR_IRON_CLOSED)) {
+                        types.add(PathType.WALKABLE_DOOR);
                     }
                     return types;
                 }

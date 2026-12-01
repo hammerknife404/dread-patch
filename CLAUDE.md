@@ -73,7 +73,7 @@ Design proposals: the owner's two chats with another assistant, `proposed_stuff_
 - Every value is read where it's used, never cached, so a change applies at once. Give a new value the same treatment, a comment (the screen's tooltip), lang `dreadpatch.configuration.<key>` (sections too; the file's title is `dreadpatch.configuration.section.dreadpatch.server.toml[.title]`), and a row on the wiki's Settings page.
 
 **Her spells** (details in `spells.md`):
-- They're of our **Rimefrost** school, a subtype of Ice. Iron's per-world spell config stores each spell's school, so each spell of hers overrides `getSchoolType`.
+- They're of our **Rimefrost** school, a subtype of Ice. Iron's per-world spell config stores each spell's school, so each spell of hers extends `spell/RimefrostSpell`, whose `getSchoolType` returns Rimefrost (it holds the spell's id and default config too).
 - They stay out of random loot (`allowLooting()` false) and, but for Rimefire Blast, the Scroll Forge. **Add each new one to her loot table's `spell_filter` list** (`data/dreadpatch/loot_table/entities/dread_queen.json`), and a lesser one (not a storm, court or dragon) to the spire summit chest's (`chests/spire_summit`).
 - A spell that deals damage under its own id needs a death message: lang `death.attack.<spell id>`, plus the `.item` form Iron's own spells carry.
 - Iron's wants item models for every school (`<ns>:item/scroll_<school>`, `affinity_ring_<school>`); after a client run, grep its log for `Unable to load model: 'dreadpatch:`.

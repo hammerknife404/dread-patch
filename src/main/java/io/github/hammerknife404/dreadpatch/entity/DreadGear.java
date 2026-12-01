@@ -7,6 +7,8 @@ import io.github.hammerknife404.dreadpatch.item.DreadBanner;
 import io.github.hammerknife404.dreadpatch.magic.DreadGearRules;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.BannerItem;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 
@@ -28,8 +30,8 @@ public final class DreadGear {
 
     private static void onJoin(EntityJoinLevelEvent event) {
         if (!event.getLevel().isClientSide() && event.getEntity() instanceof Mob carrier && (carrier instanceof DreadKnightEntity || carrier instanceof DreadLichEntity)
-                && carrier.getItemBySlot(EquipmentSlot.BODY).getItem() instanceof net.minecraft.world.item.BannerItem) {
-            carrier.setItemSlot(EquipmentSlot.BODY, net.minecraft.world.item.ItemStack.EMPTY);
+                && carrier.getItemBySlot(EquipmentSlot.BODY).getItem() instanceof BannerItem) {
+            carrier.setItemSlot(EquipmentSlot.BODY, ItemStack.EMPTY);
         }
         if (event.getLevel().isClientSide() || !(event.getEntity() instanceof Mob mob)
                 || !(mob instanceof DreadThrallEntity || mob instanceof DreadLichEntity || mob instanceof DreadKnightEntity)

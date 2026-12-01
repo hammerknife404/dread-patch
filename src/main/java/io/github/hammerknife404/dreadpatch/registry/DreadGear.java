@@ -9,14 +9,17 @@ import com.iafenvoy.iceandfire.item.tool.ActivePostHitSwordItem;
 import io.github.hammerknife404.dreadpatch.DreadPatch;
 import io.github.hammerknife404.dreadpatch.item.DreadArmorItem;
 import io.github.hammerknife404.dreadpatch.item.DreadDragonsteel;
+import io.github.hammerknife404.dreadpatch.item.WingedBodiceItem;
 import io.github.hammerknife404.dreadpatch.loot.RimefrostScalesFunction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.DiggerItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
@@ -76,7 +79,7 @@ public final class DreadGear {
     public static final DeferredItem<DreadArmorItem> DREAD_QUEEN_GREAVES = queenArmor("dread_queen_greaves", ArmorItem.Type.BOOTS);
     /** Her bodice with an elytra's wings (0.81.0): made at a smithing table, never dropped. */
     public static final DeferredItem<DreadArmorItem> DREAD_QUEEN_WINGED_BODICE = ITEMS.register("dread_queen_winged_bodice",
-            () -> new io.github.hammerknife404.dreadpatch.item.WingedBodiceItem(DREAD_QUEEN_MATERIAL,
+            () -> new WingedBodiceItem(DREAD_QUEEN_MATERIAL,
                     new Item.Properties().durability(steelDurability(ArmorItem.Type.CHESTPLATE)).rarity(Rarity.EPIC).fireResistant()));
 
     public static final DeferredItem<DreadArmorItem> RIMEFROST_DRAGONSCALE_HELMET = scaleArmor("rimefrost_dragonscale_helmet", ArmorItem.Type.HELMET, 397);
@@ -122,7 +125,7 @@ public final class DreadGear {
                 DREAD_DRAGONSTEEL_SWORD, DREAD_DRAGONSTEEL_PICKAXE, DREAD_DRAGONSTEEL_AXE, DREAD_DRAGONSTEEL_SHOVEL, DREAD_DRAGONSTEEL_HOE);
     }
 
-    public static boolean isDreadDragonsteelTool(net.minecraft.world.item.ItemStack stack) {
+    public static boolean isDreadDragonsteelTool(ItemStack stack) {
         return stack.is(DREAD_DRAGONSTEEL_SWORD.get()) || stack.is(DREAD_DRAGONSTEEL_AXE.get()) || stack.is(DREAD_DRAGONSTEEL_PICKAXE.get())
                 || stack.is(DREAD_DRAGONSTEEL_SHOVEL.get()) || stack.is(DREAD_DRAGONSTEEL_HOE.get());
     }
@@ -138,7 +141,7 @@ public final class DreadGear {
     }
 
     /** Her bodice, with or without wings. */
-    public static boolean isBodice(net.minecraft.world.item.ItemStack stack) {
+    public static boolean isBodice(ItemStack stack) {
         return stack.is(DREAD_QUEEN_BODICE.get()) || stack.is(DREAD_QUEEN_WINGED_BODICE.get());
     }
 
@@ -185,7 +188,7 @@ public final class DreadGear {
     }
 
     private static ArmorMaterial material(int boots, int leggings, int chestplate, int helmet, int enchantability,
-                                          Holder<net.minecraft.sounds.SoundEvent> sound, float toughness, float knockback, Supplier<Ingredient> repair, String layer) {
+                                          Holder<SoundEvent> sound, float toughness, float knockback, Supplier<Ingredient> repair, String layer) {
         Map<ArmorItem.Type, Integer> defense = new EnumMap<>(ArmorItem.Type.class);
         defense.put(ArmorItem.Type.BOOTS, boots);
         defense.put(ArmorItem.Type.LEGGINGS, leggings);

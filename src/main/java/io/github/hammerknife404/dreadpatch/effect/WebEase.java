@@ -1,11 +1,17 @@
 package io.github.hammerknife404.dreadpatch.effect;
 
 import io.github.hammerknife404.dreadpatch.DreadPatch;
+import io.github.hammerknife404.dreadpatch.block.DreadWebBlock;
 import io.github.hammerknife404.dreadpatch.item.DreadArmorItem;
 import io.github.hammerknife404.dreadpatch.magic.WebRules;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.block.WebBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.util.ObfuscationReflectionHelper;
@@ -42,13 +48,13 @@ public final class WebEase {
 
     /** Only webs (a cobweb, a scuttler's): powder snow and berry bushes hold as ever. */
     static boolean inWeb(LivingEntity entity) {
-        net.minecraft.world.phys.AABB box = entity.getBoundingBox().deflate(1.0E-7);
-        for (net.minecraft.core.BlockPos pos : net.minecraft.core.BlockPos.betweenClosed(
-                net.minecraft.util.Mth.floor(box.minX), net.minecraft.util.Mth.floor(box.minY), net.minecraft.util.Mth.floor(box.minZ),
-                net.minecraft.util.Mth.floor(box.maxX), net.minecraft.util.Mth.floor(box.maxY), net.minecraft.util.Mth.floor(box.maxZ))) {
-            net.minecraft.world.level.block.state.BlockState state = entity.level().getBlockState(pos);
-            if (state.getBlock() instanceof net.minecraft.world.level.block.WebBlock
-                    || state.getBlock() instanceof io.github.hammerknife404.dreadpatch.block.DreadWebBlock) {
+        AABB box = entity.getBoundingBox().deflate(1.0E-7);
+        for (BlockPos pos : BlockPos.betweenClosed(
+                Mth.floor(box.minX), Mth.floor(box.minY), Mth.floor(box.minZ),
+                Mth.floor(box.maxX), Mth.floor(box.maxY), Mth.floor(box.maxZ))) {
+            BlockState state = entity.level().getBlockState(pos);
+            if (state.getBlock() instanceof WebBlock
+                    || state.getBlock() instanceof DreadWebBlock) {
                 return true;
             }
         }

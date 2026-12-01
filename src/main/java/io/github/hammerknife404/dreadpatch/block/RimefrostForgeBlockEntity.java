@@ -5,6 +5,7 @@ import com.iafenvoy.iceandfire.registry.IafBlocks;
 import com.iafenvoy.iceandfire.registry.IafRecipes;
 import io.github.hammerknife404.dreadpatch.magic.ForgeRules;
 import io.github.hammerknife404.dreadpatch.registry.DreadForge;
+import io.redspace.ironsspellbooks.registries.ComponentRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -202,7 +203,7 @@ public class RimefrostForgeBlockEntity extends BaseContainerBlockEntity implemen
         ItemStack result = recipe.getResultItem();
         ItemStack out = this.items.get(OUTPUT);
         ItemStack input = this.items.get(INPUT);
-        if (out.isEmpty() && input.has(io.redspace.ironsspellbooks.registries.ComponentRegistry.SPELL_CONTAINER.get())) {
+        if (out.isEmpty() && input.has(ComponentRegistry.SPELL_CONTAINER.get())) {
             // A spellbook forged (0.98.3, the Dread Sovereign's Tome) keeps what it held: its spells and anything else of it.
             this.items.set(OUTPUT, input.transmuteCopy(result.getItem(), result.getCount()));
         } else if (out.isEmpty()) {

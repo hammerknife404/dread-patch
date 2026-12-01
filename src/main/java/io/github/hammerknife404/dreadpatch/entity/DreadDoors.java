@@ -2,21 +2,30 @@ package io.github.hammerknife404.dreadpatch.entity;
 
 import com.iafenvoy.iceandfire.entity.DragonBaseEntity;
 import com.iafenvoy.iceandfire.entity.DreadKnightEntity;
+import com.iafenvoy.iceandfire.entity.util.IDreadMob;
 import io.github.hammerknife404.dreadpatch.DreadPatchConfig;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.ai.goal.BreakDoorGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
+
+import java.util.EnumSet;
 
 /**
  * The Dread break doors as zombies do (0.96.0, the owner: "Dread mobs can break wooden doors like vanilla zombies on
@@ -74,14 +83,14 @@ public final class DreadDoors {
      * risen villager or guard keeps its own door opening.
      */
     private static void update(Mob mob) {
-        if (!(mob instanceof com.iafenvoy.iceandfire.entity.util.IDreadMob)) {
+        if (!(mob instanceof IDreadMob)) {
             return;
         }
         // Its own, not its mount's (0.99.0, a review: riding, getNavigation is the horse's).
         if (mob.isPassenger()) {
             return;
         }
-        boolean griefing = net.neoforged.neoforge.event.EventHooks.canEntityGrief(mob.level(), mob);
+        boolean griefing = EventHooks.canEntityGrief(mob.level(), mob);
         ((GroundPathNavigation) mob.getNavigation()).setCanOpenDoors(griefing && DreadPatchConfig.dreadBreakDoors(mob.level().getDifficulty()));
         boolean iron = griefing && mob instanceof DreadKnightEntity && DreadPatchConfig.dreadBreakIronDoors(mob.level().getDifficulty());
         mob.setPathfindingMalus(PathType.DOOR_IRON_CLOSED, iron ? 0.0F : -1.0F);
@@ -111,7 +120,7 @@ public final class DreadDoors {
             super(mob, IRON_TIMES * 240, DreadPatchConfig::dreadBreakIronDoors);
             // Its feet held while it works (0.98.30): 24 s at a door it can't see through, it forgot what it was after,
             // and wandering walked it off before the door gave (the smoke test's flaky door, the rest of the time).
-            this.setFlags(java.util.EnumSet.of(Flag.MOVE));
+            this.setFlags(EnumSet.of(Flag.MOVE));
         }
 
         @Override
@@ -170,12 +179,12 @@ public final class DreadDoors {
             if (this.mob.getTarget() == null || !this.mob.getTarget().isAlive()) {
                 return null;
             }
-            net.minecraft.world.phys.AABB box = this.mob.getBoundingBox().inflate(0.6, 0.0, 0.6);
+            AABB box = this.mob.getBoundingBox().inflate(0.6, 0.0, 0.6);
             BlockPos best = null;
             double nearest = Double.MAX_VALUE;
-            for (BlockPos at : BlockPos.betweenClosed(net.minecraft.util.Mth.floor(box.minX), net.minecraft.util.Mth.floor(this.mob.getY()),
-                    net.minecraft.util.Mth.floor(box.minZ), net.minecraft.util.Mth.floor(box.maxX), net.minecraft.util.Mth.floor(this.mob.getY()) + 1,
-                    net.minecraft.util.Mth.floor(box.maxZ))) {
+            for (BlockPos at : BlockPos.betweenClosed(Mth.floor(box.minX), Mth.floor(this.mob.getY()),
+                    Mth.floor(box.minZ), Mth.floor(box.maxX), Mth.floor(this.mob.getY()) + 1,
+                    Mth.floor(box.maxZ))) {
                 BlockState state = this.mob.level().getBlockState(at);
                 if (!iron(state)) {
                     continue;
@@ -184,7 +193,7 @@ public final class DreadDoors {
                 if (d < nearest) {
                     nearest = d;
                     // Its upper half, as vanilla's goal holds a door by.
-                    best = state.getValue(DoorBlock.HALF) == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER ? at.above().immutable() : at.immutable();
+                    best = state.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER ? at.above().immutable() : at.immutable();
                 }
             }
             return best;
@@ -207,15 +216,15 @@ public final class DreadDoors {
      * closed door, a wall or glass hides a villager; one that fled home (it fears the Dread) was never picked. While it may
      * break doors, a Dread mob notices a villager within {@link #RANGE} (8 up or down) unseen, and keeps it unseen.
      */
-    static final class ShutInGoal extends net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal<net.minecraft.world.entity.npc.AbstractVillager> {
+    static final class ShutInGoal extends NearestAttackableTargetGoal<AbstractVillager> {
         static final double RANGE = 20.0;
 
         ShutInGoal(Mob mob) {
             // Never one of the Dread (a risen villager), nor its own summoner (1.0.0, the smoke test: a villager's summoned
             // beast went after the villager).
-            super(mob, net.minecraft.world.entity.npc.AbstractVillager.class, 10, false, false,
+            super(mob, AbstractVillager.class, 10, false, false,
                     villager -> !RisenDread.dread(villager) && !SummonedCourt.serves(mob, villager));
-            this.targetConditions = net.minecraft.world.entity.ai.targeting.TargetingConditions.forCombat().range(RANGE).ignoreLineOfSight()
+            this.targetConditions = TargetingConditions.forCombat().range(RANGE).ignoreLineOfSight()
                     .selector(villager -> !RisenDread.dread(villager) && !SummonedCourt.serves(mob, villager));
         }
 
@@ -227,7 +236,7 @@ public final class DreadDoors {
         }
 
         @Override
-        protected net.minecraft.world.phys.AABB getTargetSearchArea(double distance) {
+        protected AABB getTargetSearchArea(double distance) {
             return this.mob.getBoundingBox().inflate(RANGE, 8.0, RANGE);
         }
 

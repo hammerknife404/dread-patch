@@ -1,6 +1,5 @@
 package io.github.hammerknife404.dreadpatch.loot;
 
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.hammerknife404.dreadpatch.DreadPatch;

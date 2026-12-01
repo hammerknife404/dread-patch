@@ -14,6 +14,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.EventHooks;
@@ -21,6 +22,7 @@ import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
+import java.util.Random;
 import java.util.UUID;
 
 /**
@@ -67,7 +69,7 @@ public final class DreadPatrols {
         leader.getPersistentData().putUUID(LEADER_KEY, id);
         setWaypoint(leader, toward);
         int raised = 1;
-        int followers = DreadlandsSpawning.patrolFollowers(new java.util.Random(random.nextLong()));
+        int followers = DreadlandsSpawning.patrolFollowers(new Random(random.nextLong()));
         for (int i = 0; i < followers; i++) {
             CourtRules.Kind kind;
             do {
@@ -107,7 +109,7 @@ public final class DreadPatrols {
 
     /** Whether a patrol's leader is within {@code range} of {@code at}. */
     public static boolean patrolNear(ServerLevel level, Vec3 at, double range) {
-        return !level.getEntitiesOfClass(DreadMobEntity.class, new net.minecraft.world.phys.AABB(at, at).inflate(range), mob -> {
+        return !level.getEntitiesOfClass(DreadMobEntity.class, new AABB(at, at).inflate(range), mob -> {
             CompoundTag data = mob.getPersistentData();
             return data.hasUUID(LEADER_KEY) && mob.getUUID().equals(data.getUUID(LEADER_KEY));
         }).isEmpty();

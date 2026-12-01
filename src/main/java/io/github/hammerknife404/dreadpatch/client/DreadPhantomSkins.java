@@ -5,11 +5,8 @@ import io.github.hammerknife404.dreadpatch.DreadPatch;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.Resource;
 
 import java.io.IOException;
-import java.io.InputStream;
-import java.util.Optional;
 import java.util.function.Function;
 
 /**
@@ -55,38 +52,16 @@ final class DreadPhantomSkins {
 
     /** Vanilla's texture through {@code change} ({pixels}, {width, height}), registered as ours; vanilla's own if that fails. */
     private static ResourceLocation make(ResourceLocation from, String name, Function<int[][], int[]> change) {
-        try (NativeImage in = read(from)) {
+        try (NativeImage in = TextureFiles.read(from)) {
             int width = in.getWidth();
             int height = in.getHeight();
-            int[] pixels = new int[width * height];
-            for (int y = 0; y < height; y++) {
-                for (int x = 0; x < width; x++) {
-                    pixels[y * width + x] = in.getPixelRGBA(x, y);
-                }
-            }
-            int[] made = change.apply(new int[][]{pixels, {width, height}});
-            NativeImage out = new NativeImage(width, height, false);
-            for (int y = 0; y < height; y++) {
-                for (int x = 0; x < width; x++) {
-                    out.setPixelRGBA(x, y, made[y * width + x]);
-                }
-            }
+            int[] made = change.apply(new int[][]{TextureFiles.pixels(in), {width, height}});
             ResourceLocation location = DreadPatch.id("dynamic/" + name);
-            Minecraft.getInstance().getTextureManager().register(location, new DynamicTexture(out));
+            Minecraft.getInstance().getTextureManager().register(location, new DynamicTexture(TextureFiles.image(made, width, height)));
             return location;
         } catch (IOException | RuntimeException e) {
             DreadPatch.LOGGER.warn("Couldn't make the dread phantom's {} from {}; it'll wear vanilla's", name, from, e);
             return from;
-        }
-    }
-
-    private static NativeImage read(ResourceLocation location) throws IOException {
-        Optional<Resource> resource = Minecraft.getInstance().getResourceManager().getResource(location);
-        if (resource.isEmpty()) {
-            throw new IOException("no texture " + location);
-        }
-        try (InputStream in = resource.get().open()) {
-            return NativeImage.read(in);
         }
     }
 }

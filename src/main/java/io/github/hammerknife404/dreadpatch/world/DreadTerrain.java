@@ -1,26 +1,47 @@
 package io.github.hammerknife404.dreadpatch.world;
 
-import io.github.hammerknife404.dreadpatch.magic.FloorRules;
-
+import com.iafenvoy.iceandfire.data.DragonColor;
+import com.iafenvoy.iceandfire.entity.IceDragonEntity;
+import com.iafenvoy.iceandfire.registry.IafBlocks;
+import com.iafenvoy.iceandfire.registry.IafEntities;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.hammerknife404.dreadpatch.DreadPatch;
+import io.github.hammerknife404.dreadpatch.block.DreadGateBlock;
+import io.github.hammerknife404.dreadpatch.entity.DreadFish;
+import io.github.hammerknife404.dreadpatch.magic.FloorRules;
+import io.github.hammerknife404.dreadpatch.magic.PoolRules;
 import io.github.hammerknife404.dreadpatch.magic.TerrainRules;
+import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.DensityFunction;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import net.minecraft.world.level.levelgen.synth.SimplexNoise;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * The Dreadlands' terrain's own pieces (0.66.0; the rest is data, {@code worldgen/noise_settings/dreadlands.json}):
@@ -125,12 +146,12 @@ public final class DreadTerrain {
             RandomSource random = context.random();
             BlockPos at = context.origin();
             BlockState floor = level.getBlockState(at.below());
-            if (floor.is(io.github.hammerknife404.dreadpatch.block.DreadGateBlock.FRAME) && !floor.is(com.iafenvoy.iceandfire.registry.IafBlocks.DREAD_STONE.get())
-                    || floor.is(net.minecraft.tags.BlockTags.PLANKS) || floor.is(net.minecraft.tags.BlockTags.LOGS)
-                    || floor.is(net.minecraft.tags.BlockTags.STONE_BRICKS)) {
+            if (floor.is(DreadGateBlock.FRAME) && !floor.is(IafBlocks.DREAD_STONE.get())
+                    || floor.is(BlockTags.PLANKS) || floor.is(BlockTags.LOGS)
+                    || floor.is(BlockTags.STONE_BRICKS)) {
                 return false;
             }
-            com.iafenvoy.iceandfire.entity.IceDragonEntity dragon = com.iafenvoy.iceandfire.registry.IafEntities.ICE_DRAGON.get().create(level.getLevel());
+            IceDragonEntity dragon = IafEntities.ICE_DRAGON.get().create(level.getLevel());
             if (dragon == null) {
                 return false;
             }
@@ -141,7 +162,7 @@ public final class DreadTerrain {
             dragon.setModelDead(true);
             dragon.setDeathStage(age / 10);
             dragon.setYRot(random.nextInt(360));
-            java.util.List<com.iafenvoy.iceandfire.data.DragonColor> colours = dragon.dragonType.colors();
+            List<DragonColor> colours = dragon.dragonType.colors();
             dragon.setVariant(colours.get(random.nextInt(colours.size())).getName());
             level.addFreshEntity(dragon);
             return true;
@@ -194,8 +215,7 @@ public final class DreadTerrain {
         /** The world's two floor noises, made once for its seed. */
         private static volatile Noises noises;
 
-        private record Noises(long seed, net.minecraft.world.level.levelgen.synth.SimplexNoise broad,
-                              net.minecraft.world.level.levelgen.synth.SimplexNoise fine) {
+        private record Noises(long seed, SimplexNoise broad, SimplexNoise fine) {
         }
 
         FloorCover() {
@@ -206,8 +226,8 @@ public final class DreadTerrain {
             Noises made = noises;
             if (made == null || made.seed() != seed) {
                 made = new Noises(seed,
-                        new net.minecraft.world.level.levelgen.synth.SimplexNoise(new net.minecraft.world.level.levelgen.LegacyRandomSource(seed ^ 0x5EEDF1001L)),
-                        new net.minecraft.world.level.levelgen.synth.SimplexNoise(new net.minecraft.world.level.levelgen.LegacyRandomSource(seed ^ 0xF1AE5EEDL)));
+                        new SimplexNoise(new LegacyRandomSource(seed ^ 0x5EEDF1001L)),
+                        new SimplexNoise(new LegacyRandomSource(seed ^ 0xF1AE5EEDL)));
                 noises = made;
             }
             return made;
@@ -217,7 +237,7 @@ public final class DreadTerrain {
         public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
             WorldGenLevel level = context.level();
             RandomSource random = context.random();
-            BlockState dreadstone = com.iafenvoy.iceandfire.registry.IafBlocks.DREAD_STONE.get().defaultBlockState();
+            BlockState dreadstone = IafBlocks.DREAD_STONE.get().defaultBlockState();
             BlockState ice = Blocks.PACKED_ICE.defaultBlockState();
             BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
             Noises noise = noises(level.getSeed());
@@ -282,7 +302,7 @@ public final class DreadTerrain {
                 case PACKED_ICE -> Blocks.PACKED_ICE.defaultBlockState();
                 case BLUE_ICE -> Blocks.BLUE_ICE.defaultBlockState();
                 case BASALT -> Blocks.BASALT.defaultBlockState();
-                case DREADSTONE -> com.iafenvoy.iceandfire.registry.IafBlocks.DREAD_STONE.get().defaultBlockState();
+                case DREADSTONE -> IafBlocks.DREAD_STONE.get().defaultBlockState();
                 case OBSIDIAN -> Blocks.OBSIDIAN.defaultBlockState();
                 case CRYING_OBSIDIAN -> Blocks.CRYING_OBSIDIAN.defaultBlockState();
             };
@@ -308,9 +328,9 @@ public final class DreadTerrain {
             if (!level.getBlockState(ground).isSolidRender(level, ground) || !level.getBlockState(context.origin()).isAir()) {
                 return false;
             }
-            BlockState soil = com.iafenvoy.iceandfire.registry.IafBlocks.GRAVEYARD_SOIL.get().defaultBlockState();
+            BlockState soil = IafBlocks.GRAVEYARD_SOIL.get().defaultBlockState();
             int radius = 1 + random.nextInt(2);
-            java.util.List<BlockPos> soiled = new java.util.ArrayList<>();
+            List<BlockPos> soiled = new ArrayList<>();
             for (BlockPos at : BlockPos.betweenClosed(ground.offset(-radius, -1, -radius), ground.offset(radius, 1, radius))) {
                 if (at.distSqr(ground) <= radius * radius + 1 && level.getBlockState(at).isSolidRender(level, at) && level.getBlockState(at.above()).isAir()
                         && random.nextFloat() < 0.85F) {
@@ -329,8 +349,8 @@ public final class DreadTerrain {
                 }
             }
             if (random.nextFloat() < TerrainRules.TREE_CHANCE && level.getBlockState(ground).is(soil.getBlock())) {
-                BlockState log = com.iafenvoy.iceandfire.registry.IafBlocks.DREADWOOD_LOG.get().defaultBlockState();
-                BlockState leaves = com.iafenvoy.iceandfire.registry.IafBlocks.DREADWOOD_LEAVES.get().defaultBlockState();
+                BlockState log = IafBlocks.DREADWOOD_LOG.get().defaultBlockState();
+                BlockState leaves = IafBlocks.DREADWOOD_LEAVES.get().defaultBlockState();
                 int height = 3 + random.nextInt(4);
                 BlockPos top = ground;
                 for (int y = 1; y <= height; y++) {
@@ -342,13 +362,13 @@ public final class DreadTerrain {
                     top = at;
                 }
                 // A gnarled stub of a branch, and a leaf or two near the top at most.
-                net.minecraft.core.Direction side = net.minecraft.core.Direction.Plane.HORIZONTAL.getRandomDirection(random);
+                Direction side = Direction.Plane.HORIZONTAL.getRandomDirection(random);
                 BlockPos branch = top.below(random.nextInt(2)).relative(side);
                 if (top != ground && level.getBlockState(branch).isAir()) {
-                    level.setBlock(branch, log.setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, side.getAxis()), Block.UPDATE_CLIENTS);
+                    level.setBlock(branch, log.setValue(RotatedPillarBlock.AXIS, side.getAxis()), Block.UPDATE_CLIENTS);
                 }
                 for (int i = random.nextInt(3); i > 0; i--) {
-                    BlockPos leaf = top.relative(net.minecraft.core.Direction.getRandom(random));
+                    BlockPos leaf = top.relative(Direction.getRandom(random));
                     if (level.getBlockState(leaf).isAir()) {
                         level.setBlock(leaf, leaves, Block.UPDATE_CLIENTS);
                     }
@@ -382,7 +402,7 @@ public final class DreadTerrain {
             double up = 1.2 + random.nextDouble();
             int r = (int) Math.ceil(across) + 1;
             int h = (int) Math.ceil(up) + 1;
-            java.util.List<BlockPos> water = new java.util.ArrayList<>();
+            List<BlockPos> water = new ArrayList<>();
             for (BlockPos pos : BlockPos.betweenClosed(heart.offset(-r, -h, -r), heart.offset(r, h, r))) {
                 int dx = pos.getX() - heart.getX(), dy = pos.getY() - heart.getY(), dz = pos.getZ() - heart.getZ();
                 if (TerrainRules.inPocket(dx, dy, dz, across, up)) {
@@ -420,15 +440,15 @@ public final class DreadTerrain {
             RandomSource random = context.random();
             // Looks round the origin for a lip on the floor itself (not a crack's bottom).
             BlockPos ground = null;
-            net.minecraft.core.Direction toCrack = null;
+            Direction toCrack = null;
             for (int attempt = 0; attempt < 24 && toCrack == null; attempt++) {
                 int x = context.origin().getX() + random.nextInt(15) - 7;
                 int z = context.origin().getZ() + random.nextInt(15) - 7;
-                ground = new BlockPos(x, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG, x, z) - 1, z);
+                ground = new BlockPos(x, level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z) - 1, z);
                 if (Math.abs(ground.getY() - TerrainRules.CHASMA_TOP) > 2 || !solid(level, ground)) {
                     continue;
                 }
-                for (net.minecraft.core.Direction side : net.minecraft.core.Direction.Plane.HORIZONTAL.shuffledCopy(random)) {
+                for (Direction side : Direction.Plane.HORIZONTAL.shuffledCopy(random)) {
                     if (drops(level, ground.relative(side))) {
                         toCrack = side;
                         break;
@@ -438,8 +458,8 @@ public final class DreadTerrain {
             if (toCrack == null) {
                 return false;
             }
-            net.minecraft.core.Direction back = toCrack.getOpposite();
-            net.minecraft.core.Direction across = toCrack.getClockWise();
+            Direction back = toCrack.getOpposite();
+            Direction across = toCrack.getClockWise();
             int length = 3 + random.nextInt(4);
             int width = 2 + random.nextInt(3);
             double slope = 0.4 + random.nextDouble() * 0.5;
@@ -490,21 +510,21 @@ public final class DreadTerrain {
             RandomSource random = context.random();
             int top = TerrainRules.CHASMA_TOP;
             BlockPos origin = new BlockPos(context.origin().getX(), top, context.origin().getZ());
-            java.util.Set<Long> cells = io.github.hammerknife404.dreadpatch.magic.PoolRules.fill((dx, dz) -> {
+            Set<Long> cells = PoolRules.fill((dx, dz) -> {
                 BlockPos at = origin.offset(dx, 0, dz);
                 if (!solid(level, at)) {
-                    return io.github.hammerknife404.dreadpatch.magic.PoolRules.Column.CRACK;
+                    return PoolRules.Column.CRACK;
                 }
-                return level.getBlockState(at.above()).isAir() ? io.github.hammerknife404.dreadpatch.magic.PoolRules.Column.FLOOR
-                        : io.github.hammerknife404.dreadpatch.magic.PoolRules.Column.RIDGE;
+                return level.getBlockState(at.above()).isAir() ? PoolRules.Column.FLOOR
+                        : PoolRules.Column.RIDGE;
             });
             if (cells == null) {
                 return false;
             }
             // Each column as deep as the solid ground under it allows (0.98.13), so never into a water pocket; none under one at all, no pool.
-            java.util.Map<Long, Integer> depths = io.github.hammerknife404.dreadpatch.magic.PoolRules.depths(cells, cell -> {
+            Map<Long, Integer> depths = PoolRules.depths(cells, cell -> {
                 int d = 0;
-                while (d < io.github.hammerknife404.dreadpatch.magic.PoolRules.MAX_DEPTH && solid(level, origin.offset(io.github.hammerknife404.dreadpatch.magic.PoolRules.x(cell), -(d + 1), io.github.hammerknife404.dreadpatch.magic.PoolRules.z(cell)))) {
+                while (d < PoolRules.MAX_DEPTH && solid(level, origin.offset(PoolRules.x(cell), -(d + 1), PoolRules.z(cell)))) {
                     d++;
                 }
                 return d;
@@ -517,11 +537,11 @@ public final class DreadTerrain {
             BlockPos deepest = null;
             int nearest = Integer.MIN_VALUE;
             for (long cell : cells) {
-                int x = io.github.hammerknife404.dreadpatch.magic.PoolRules.x(cell);
-                int z = io.github.hammerknife404.dreadpatch.magic.PoolRules.z(cell);
+                int x = PoolRules.x(cell);
+                int z = PoolRules.z(cell);
                 BlockPos at = origin.offset(x, 0, z);
-                boolean edge = io.github.hammerknife404.dreadpatch.magic.PoolRules.edge(cells, x, z);
-                float frozen = edge ? io.github.hammerknife404.dreadpatch.magic.PoolRules.EDGE_ICE : io.github.hammerknife404.dreadpatch.magic.PoolRules.OPEN_ICE;
+                boolean edge = PoolRules.edge(cells, x, z);
+                float frozen = edge ? PoolRules.EDGE_ICE : PoolRules.OPEN_ICE;
                 level.setBlock(at, random.nextFloat() < frozen ? ice : water, Block.UPDATE_CLIENTS);
                 int depth = depths.get(cell);
                 for (int d = 1; d < depth; d++) {
@@ -533,12 +553,12 @@ public final class DreadTerrain {
                     deepest = at.below(depth - 1);
                 }
             }
-            if (deepest != null && random.nextInt(io.github.hammerknife404.dreadpatch.magic.PoolRules.FISH_ONE_IN) == 0) {
-                io.github.hammerknife404.dreadpatch.entity.DreadFish fish = io.github.hammerknife404.dreadpatch.registry.ModRegistries.DREAD_FISH.get().create(level.getLevel());
+            if (deepest != null && random.nextInt(PoolRules.FISH_ONE_IN) == 0) {
+                DreadFish fish = ModRegistries.DREAD_FISH.get().create(level.getLevel());
                 if (fish != null) {
                     fish.moveTo(deepest.getX() + 0.5, deepest.getY(), deepest.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
-                    net.neoforged.neoforge.event.EventHooks.finalizeMobSpawn(fish, level, level.getCurrentDifficultyAt(deepest),
-                            net.minecraft.world.entity.MobSpawnType.CHUNK_GENERATION, null);
+                    EventHooks.finalizeMobSpawn(fish, level, level.getCurrentDifficultyAt(deepest),
+                            MobSpawnType.CHUNK_GENERATION, null);
                     level.addFreshEntityWithPassengers(fish);
                 }
             }
@@ -571,7 +591,7 @@ public final class DreadTerrain {
             int ox = startX;
             int oz = startZ;
             int floor = ground(level, ox, oz);
-            int walk = io.github.hammerknife404.dreadpatch.magic.PoolRules.HOLE_WALK;
+            int walk = PoolRules.HOLE_WALK;
             for (boolean moved = floor != Integer.MIN_VALUE; moved; ) {
                 moved = false;
                 for (int[] step : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {-1, -1}, {1, -1}, {-1, 1}}) {
@@ -590,25 +610,25 @@ public final class DreadTerrain {
                     }
                 }
             }
-            int reach = io.github.hammerknife404.dreadpatch.magic.PoolRules.HOLE_RIM;
+            int reach = PoolRules.HOLE_RIM;
             int[] rim = new int[8];
             for (int k = 0; k < 8; k++) {
                 double angle = k * Math.PI / 4.0;
                 rim[k] = ground(level, ox + (int) Math.round(Math.cos(angle) * reach), oz + (int) Math.round(Math.sin(angle) * reach));
             }
-            if (floor == Integer.MIN_VALUE || !io.github.hammerknife404.dreadpatch.magic.PoolRules.inHole(floor, rim)) {
+            if (floor == Integer.MIN_VALUE || !PoolRules.inHole(floor, rim)) {
                 return false;
             }
-            int radius = io.github.hammerknife404.dreadpatch.magic.PoolRules.POND_MIN
-                    + random.nextInt(io.github.hammerknife404.dreadpatch.magic.PoolRules.POND_MAX - io.github.hammerknife404.dreadpatch.magic.PoolRules.POND_MIN + 1);
+            int radius = PoolRules.POND_MIN
+                    + random.nextInt(PoolRules.POND_MAX - PoolRules.POND_MIN + 1);
             double[] ragged = new double[8];
             for (int k = 0; k < 8; k++) {
                 ragged[k] = random.nextDouble();
             }
-            java.util.Set<Long> cells = new java.util.HashSet<>();
+            Set<Long> cells = new HashSet<>();
             for (int dx = -radius; dx <= radius; dx++) {
                 for (int dz = -radius; dz <= radius; dz++) {
-                    if (!io.github.hammerknife404.dreadpatch.magic.PoolRules.inPond(dx, dz, radius, ragged)) {
+                    if (!PoolRules.inPond(dx, dz, radius, ragged)) {
                         continue;
                     }
                     int top = ground(level, ox + dx, oz + dz);
@@ -616,23 +636,23 @@ public final class DreadTerrain {
                         // Lower ground in it, or water: it'd drain.
                         return false;
                     }
-                    if (top <= floor + io.github.hammerknife404.dreadpatch.magic.PoolRules.POND_BANK) {
-                        cells.add(io.github.hammerknife404.dreadpatch.magic.PoolRules.pack(dx, dz));
+                    if (top <= floor + PoolRules.POND_BANK) {
+                        cells.add(PoolRules.pack(dx, dz));
                     }
                 }
             }
-            if (cells.size() < io.github.hammerknife404.dreadpatch.magic.PoolRules.HOLE_MIN_CELLS) {
+            if (cells.size() < PoolRules.HOLE_MIN_CELLS) {
                 return false;
             }
             // Round every water block, solid: its sides out of the pond at the floor, and under it.
             for (long cell : cells) {
-                int dx = io.github.hammerknife404.dreadpatch.magic.PoolRules.x(cell);
-                int dz = io.github.hammerknife404.dreadpatch.magic.PoolRules.z(cell);
+                int dx = PoolRules.x(cell);
+                int dz = PoolRules.z(cell);
                 if (!solid(level, new BlockPos(ox + dx, floor - 1, oz + dz))) {
                     return false;
                 }
                 for (int[] side : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
-                    if (!cells.contains(io.github.hammerknife404.dreadpatch.magic.PoolRules.pack(dx + side[0], dz + side[1]))
+                    if (!cells.contains(PoolRules.pack(dx + side[0], dz + side[1]))
                             && !solid(level, new BlockPos(ox + dx + side[0], floor, oz + dz + side[1]))) {
                         return false;
                     }
@@ -642,9 +662,9 @@ public final class DreadTerrain {
             final int pondFloor = floor;
             final int px = ox;
             final int pz = oz;
-            java.util.Map<Long, Integer> depths = io.github.hammerknife404.dreadpatch.magic.PoolRules.depths(cells, cell -> {
+            Map<Long, Integer> depths = PoolRules.depths(cells, cell -> {
                 int d = 0;
-                while (d < io.github.hammerknife404.dreadpatch.magic.PoolRules.MAX_DEPTH && solid(level, new BlockPos(px + io.github.hammerknife404.dreadpatch.magic.PoolRules.x(cell), pondFloor - (d + 1), pz + io.github.hammerknife404.dreadpatch.magic.PoolRules.z(cell)))) {
+                while (d < PoolRules.MAX_DEPTH && solid(level, new BlockPos(px + PoolRules.x(cell), pondFloor - (d + 1), pz + PoolRules.z(cell)))) {
                     d++;
                 }
                 return d;
@@ -657,18 +677,18 @@ public final class DreadTerrain {
             BlockPos deepest = null;
             int nearest = Integer.MIN_VALUE;
             for (long cell : cells) {
-                int dx = io.github.hammerknife404.dreadpatch.magic.PoolRules.x(cell);
-                int dz = io.github.hammerknife404.dreadpatch.magic.PoolRules.z(cell);
+                int dx = PoolRules.x(cell);
+                int dz = PoolRules.z(cell);
                 BlockPos at = new BlockPos(ox + dx, floor, oz + dz);
                 // A cut bank: the ground over the water dug away, and the snow over it with it (0.98.13: it was left floating).
-                for (int y = floor + 1; y <= floor + io.github.hammerknife404.dreadpatch.magic.PoolRules.POND_BANK + 1; y++) {
+                for (int y = floor + 1; y <= floor + PoolRules.POND_BANK + 1; y++) {
                     BlockPos over = at.atY(y);
                     if (!level.getBlockState(over).isAir() && level.getFluidState(over).isEmpty()) {
                         level.setBlock(over, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
                     }
                 }
-                boolean edge = io.github.hammerknife404.dreadpatch.magic.PoolRules.edge(cells, dx, dz);
-                float frozen = edge ? io.github.hammerknife404.dreadpatch.magic.PoolRules.EDGE_ICE : io.github.hammerknife404.dreadpatch.magic.PoolRules.OPEN_ICE;
+                boolean edge = PoolRules.edge(cells, dx, dz);
+                float frozen = edge ? PoolRules.EDGE_ICE : PoolRules.OPEN_ICE;
                 level.setBlock(at, random.nextFloat() < frozen ? ice : water, Block.UPDATE_CLIENTS);
                 if (!level.getBlockState(at.above()).isAir() && !solid(level, at.above())) {
                     level.setBlock(at.above(), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
@@ -683,12 +703,12 @@ public final class DreadTerrain {
                     deepest = at.below(depth - 1);
                 }
             }
-            if (deepest != null && random.nextInt(io.github.hammerknife404.dreadpatch.magic.PoolRules.FISH_ONE_IN) == 0) {
-                io.github.hammerknife404.dreadpatch.entity.DreadFish fish = io.github.hammerknife404.dreadpatch.registry.ModRegistries.DREAD_FISH.get().create(level.getLevel());
+            if (deepest != null && random.nextInt(PoolRules.FISH_ONE_IN) == 0) {
+                DreadFish fish = ModRegistries.DREAD_FISH.get().create(level.getLevel());
                 if (fish != null) {
                     fish.moveTo(deepest.getX() + 0.5, deepest.getY(), deepest.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
-                    net.neoforged.neoforge.event.EventHooks.finalizeMobSpawn(fish, level, level.getCurrentDifficultyAt(deepest),
-                            net.minecraft.world.entity.MobSpawnType.CHUNK_GENERATION, null);
+                    EventHooks.finalizeMobSpawn(fish, level, level.getCurrentDifficultyAt(deepest),
+                            MobSpawnType.CHUNK_GENERATION, null);
                     level.addFreshEntityWithPassengers(fish);
                 }
             }

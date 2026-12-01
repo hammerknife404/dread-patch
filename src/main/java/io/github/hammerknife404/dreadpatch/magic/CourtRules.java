@@ -1,5 +1,8 @@
 package io.github.hammerknife404.dreadpatch.magic;
 
+import java.util.Arrays;
+import java.util.Comparator;
+
 /**
  * Game-free rules for her Court of the Dread: which of Ice and Fire's dread mobs answer her call,
  * how often each, and how many rise at once. And for a court a caster raises with Summon Court: how
@@ -91,7 +94,7 @@ public final class CourtRules {
         int[] load = new int[caps.length];
         int[] chosen = new int[members];
         boolean[] placed = new boolean[members];
-        java.util.Arrays.fill(chosen, -1);
+        Arrays.fill(chosen, -1);
         if (preferred >= 0) {
             for (int m : byDistance(distance, members, preferred)) {
                 if (load[preferred] >= caps[preferred] || distance[m][preferred] == Double.POSITIVE_INFINITY && current[m] != preferred) {
@@ -106,7 +109,7 @@ public final class CourtRules {
         for (int m = 0; m < members; m++) {
             keepers[m] = m;
         }
-        java.util.Arrays.sort(keepers, java.util.Comparator.comparingDouble(m -> current[m] >= 0 ? distance[m][current[m]] : Double.MAX_VALUE));
+        Arrays.sort(keepers, Comparator.comparingDouble(m -> current[m] >= 0 ? distance[m][current[m]] : Double.MAX_VALUE));
         for (int m : keepers) {
             int t = current[m];
             if (!placed[m] && t >= 0 && t != preferred && load[t] < caps[t]) {
@@ -142,7 +145,7 @@ public final class CourtRules {
         for (int m = 0; m < members; m++) {
             order[m] = m;
         }
-        java.util.Arrays.sort(order, java.util.Comparator.comparingDouble(m -> distance[m][target]));
+        Arrays.sort(order, Comparator.comparingDouble(m -> distance[m][target]));
         return order;
     }
 

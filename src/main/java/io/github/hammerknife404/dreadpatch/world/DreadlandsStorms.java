@@ -1,6 +1,10 @@
 package io.github.hammerknife404.dreadpatch.world;
 
 import com.iafenvoy.iceandfire.entity.util.IDreadMob;
+import io.github.hammerknife404.dreadpatch.DreadPatchConfig;
+import io.github.hammerknife404.dreadpatch.effect.RimefrostEffect;
+import io.github.hammerknife404.dreadpatch.item.DreadRegalia;
+import io.github.hammerknife404.dreadpatch.magic.RegaliaBonuses;
 import io.github.hammerknife404.dreadpatch.magic.StormRules;
 import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
 import net.minecraft.core.BlockPos;
@@ -20,6 +24,8 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 /**
@@ -61,14 +67,14 @@ public final class DreadlandsStorms {
     /** Rimefrost on every living thing under the open sky, but the Dread. */
     private static void chill(ServerLevel level) {
         // A copy, as the whiteout's (0.98.23): nothing here should add an entity, but a listener on an effect might.
-        java.util.List<Entity> all = new java.util.ArrayList<>();
+        List<Entity> all = new ArrayList<>();
         level.getAllEntities().forEach(all::add);
         for (Entity entity : all) {
             if (entity instanceof LivingEntity living && living.isAlive() && !(living instanceof IDreadMob) && !living.isSpectator() && exposed(level, living)) {
-                int level0 = level.isThundering() ? io.github.hammerknife404.dreadpatch.effect.RimefrostEffect.HEAVY : 0;
+                int level0 = level.isThundering() ? RimefrostEffect.HEAVY : 0;
                 // Her full regalia eases it a step (0.58.0, the owner): thunder as plain snow, plain snow not at all.
-                if (io.github.hammerknife404.dreadpatch.DreadPatchConfig.regaliaEasesWeather()
-                        && io.github.hammerknife404.dreadpatch.magic.RegaliaBonuses.fullSet(io.github.hammerknife404.dreadpatch.item.DreadRegalia.pieces(living))) {
+                if (DreadPatchConfig.regaliaEasesWeather()
+                        && RegaliaBonuses.fullSet(DreadRegalia.pieces(living))) {
                     level0--;
                 }
                 if (level0 >= 0 && WeatherEffects.due(living, ModRegistries.RIMEFROST, level0)) {

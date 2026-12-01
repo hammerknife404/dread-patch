@@ -2,6 +2,7 @@ package io.github.hammerknife404.dreadpatch.block;
 
 import com.iafenvoy.iceandfire.entity.util.IDreadMob;
 import com.mojang.serialization.MapCodec;
+import io.github.hammerknife404.dreadpatch.effect.RimefrostEffect;
 import io.github.hammerknife404.dreadpatch.registry.DreadCampfire;
 import io.github.hammerknife404.dreadpatch.registry.DreadLights;
 import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
@@ -19,6 +20,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -35,11 +37,13 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.neoforge.common.ItemAbilities;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -127,22 +131,22 @@ public class DreadCampfireBlock extends BaseEntityBlock implements SimpleWaterlo
     /** Food goes on it as on a campfire: one at a time, in its first free place. */
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (stack.canPerformAction(net.neoforged.neoforge.common.ItemAbilities.SHOVEL_DOUSE) && state.getValue(LIT)) {
+        if (stack.canPerformAction(ItemAbilities.SHOVEL_DOUSE) && state.getValue(LIT)) {
             if (!level.isClientSide) {
                 level.levelEvent(null, 1009, pos, 0);
                 level.setBlock(pos, state.setValue(LIT, false), Block.UPDATE_ALL_IMMEDIATE);
-                level.gameEvent(player, net.minecraft.world.level.gameevent.GameEvent.BLOCK_CHANGE, pos);
+                level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
                 stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
             }
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
-        if (stack.canPerformAction(net.neoforged.neoforge.common.ItemAbilities.FIRESTARTER_LIGHT) && !state.getValue(LIT) && !state.getValue(WATERLOGGED)) {
+        if (stack.canPerformAction(ItemAbilities.FIRESTARTER_LIGHT) && !state.getValue(LIT) && !state.getValue(WATERLOGGED)) {
             if (!level.isClientSide) {
-                boolean charge = stack.is(net.minecraft.world.item.Items.FIRE_CHARGE);
+                boolean charge = stack.is(Items.FIRE_CHARGE);
                 level.playSound(null, pos, charge ? SoundEvents.FIRECHARGE_USE : SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0F,
                         level.getRandom().nextFloat() * 0.4F + 0.8F);
                 level.setBlock(pos, state.setValue(LIT, true), Block.UPDATE_ALL_IMMEDIATE);
-                level.gameEvent(player, net.minecraft.world.level.gameevent.GameEvent.BLOCK_CHANGE, pos);
+                level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
                 if (charge) {
                     stack.consume(1, player);
                 } else {
@@ -173,7 +177,7 @@ public class DreadCampfireBlock extends BaseEntityBlock implements SimpleWaterlo
             living.heal(RimefireBlock.HEAL);
         } else {
             living.addEffect(new MobEffectInstance(ModRegistries.RIMEFROST, RimefireBlock.CHILL_TICKS,
-                    io.github.hammerknife404.dreadpatch.effect.RimefrostEffect.HEAVY));
+                    RimefrostEffect.HEAVY));
             living.hurt(level.damageSources().source(ModRegistries.RIMEFIRE_DAMAGE), RimefireBlock.DAMAGE);
         }
     }

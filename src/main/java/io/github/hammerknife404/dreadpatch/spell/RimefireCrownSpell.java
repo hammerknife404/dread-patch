@@ -1,19 +1,15 @@
 package io.github.hammerknife404.dreadpatch.spell;
 
-import io.github.hammerknife404.dreadpatch.DreadPatch;
 import io.github.hammerknife404.dreadpatch.entity.RimefireCrown;
 import io.redspace.ironsspellbooks.api.config.DefaultConfig;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
-import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
 import io.redspace.ironsspellbooks.api.spells.CastType;
-import io.redspace.ironsspellbooks.api.spells.SchoolType;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.api.util.RaycastBuilder;
 import io.redspace.ironsspellbooks.api.util.Utils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
@@ -27,20 +23,18 @@ import java.util.List;
  * or the ground), rooting everyone inside while its dread fire drinks every other fire there. Her
  * Withering Rime-Bolt shatters it. Only she drops it, like her bolt.
  */
-public class RimefireCrownSpell extends AbstractSpell {
+public class RimefireCrownSpell extends RimefrostSpell {
     /** How far the caster can raise it, in blocks. */
     public static final float RANGE = 24.0F;
 
-    private final ResourceLocation id = DreadPatch.id("rimefire_crown");
-    private final DefaultConfig defaultConfig = new DefaultConfig()
-            .setMinRarity(SpellRarity.EPIC)
-            .setSchoolResource(DreadSpells.RIMEFROST)
-            .setMaxLevel(5)
-            .setCooldownSeconds(15)
-            .setAllowCrafting(false)
-            .build();
-
     public RimefireCrownSpell() {
+        super("rimefire_crown", new DefaultConfig()
+                .setMinRarity(SpellRarity.EPIC)
+                .setSchoolResource(DreadSpells.RIMEFROST)
+                .setMaxLevel(5)
+                .setCooldownSeconds(15)
+                .setAllowCrafting(false)
+                .build());
         this.baseSpellPower = 1;
         this.spellPowerPerLevel = 0;
         this.baseManaCost = 50;
@@ -51,22 +45,6 @@ public class RimefireCrownSpell extends AbstractSpell {
     /** Ticks the crown stands: 3.5 s at level 1 up to 5.5 s at level 5. */
     public static int lifetime(int spellLevel) {
         return 60 + 10 * spellLevel;
-    }
-
-    @Override
-    public ResourceLocation getSpellResource() {
-        return this.id;
-    }
-
-    @Override
-    public DefaultConfig getDefaultConfig() {
-        return this.defaultConfig;
-    }
-
-    /** Rimefrost, whatever an older world's Iron's config says ({@link DreadSpells}). */
-    @Override
-    public SchoolType getSchoolType() {
-        return DreadSpells.school();
     }
 
     @Override

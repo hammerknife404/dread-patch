@@ -6,6 +6,7 @@ import io.github.hammerknife404.dreadpatch.effect.RimefrostEffect;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.Potions;
@@ -52,7 +53,7 @@ public final class DreadPotions {
         mixes(event, Potions.AWKWARD, IafItems.DREAD_SHARD.get(), WITHERING_RIME, LONG_WITHERING_RIME, STRONG_WITHERING_RIME);
     }
 
-    private static void mixes(RegisterBrewingRecipesEvent event, Holder<Potion> base, net.minecraft.world.item.Item ingredient,
+    private static void mixes(RegisterBrewingRecipesEvent event, Holder<Potion> base, Item ingredient,
                               Holder<Potion> plain, Holder<Potion> longer, Holder<Potion> stronger) {
         event.getBuilder().addMix(base, ingredient, plain);
         event.getBuilder().addMix(plain, Items.REDSTONE, longer);

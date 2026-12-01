@@ -2,29 +2,27 @@ package io.github.hammerknife404.dreadpatch.entity;
 
 import com.iafenvoy.iceandfire.entity.DragonBaseEntity;
 import com.iafenvoy.iceandfire.entity.util.IDreadMob;
-import io.github.hammerknife404.dreadpatch.DreadPatch;
 import io.github.hammerknife404.dreadpatch.effect.RimefrostEffect;
 import io.github.hammerknife404.dreadpatch.magic.DreadFishRules;
 import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.tags.TagKey;
+import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
@@ -36,6 +34,7 @@ import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.control.BodyRotationControl;
 import net.minecraft.world.entity.ai.control.SmoothSwimmingLookControl;
 import net.minecraft.world.entity.ai.control.SmoothSwimmingMoveControl;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -52,13 +51,10 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.food.FoodProperties;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.pathfinder.PathType;
-import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.Tags;
 import org.jetbrains.annotations.Nullable;
@@ -186,8 +182,8 @@ public class DreadFish extends Monster implements IDreadMob {
      * whole chained body, so every start and stop swung the whole fish round in a frame.
      */
     @Override
-    protected net.minecraft.world.entity.ai.control.BodyRotationControl createBodyControl() {
-        return new net.minecraft.world.entity.ai.control.BodyRotationControl(this) {
+    protected BodyRotationControl createBodyControl() {
+        return new BodyRotationControl(this) {
             @Override
             public void clientTick() {
                 DreadFish fish = DreadFish.this;
@@ -235,7 +231,7 @@ public class DreadFish extends Monster implements IDreadMob {
         this.targetSelector.addGoal(2, new RisenDread.RaiserTargetGoal(this));
         // A Glowing target first, from twice as far (0.86.0); then any prey.
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 10, true, false,
-                entity -> prey(entity) && entity.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING)) {
+                entity -> prey(entity) && entity.hasEffect(MobEffects.GLOWING)) {
             @Override
             protected double getFollowDistance() {
                 return super.getFollowDistance() * DreadFishRules.GLOW_RANGE_FACTOR;
@@ -414,7 +410,7 @@ public class DreadFish extends Monster implements IDreadMob {
             return;
         }
         // A Glowing target sends it into a Frenzy (0.76.0): a lantern fish's pulse lights its prey for the rest.
-        if (target.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING)) {
+        if (target.hasEffect(MobEffects.GLOWING)) {
             this.frenzy = Math.max(this.frenzy, DreadFishRules.GLOW_FRENZY_TICKS);
         }
         // Only its lantern pulses (0.76.0).
@@ -464,7 +460,7 @@ public class DreadFish extends Monster implements IDreadMob {
         for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(radius),
                 entity -> !(entity instanceof DreadFish) && entity.isAlive() && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(entity)
                         && entity.distanceToSqr(this) <= radius * radius)) {
-            entity.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.GLOWING, DreadFishRules.AURA_EFFECT_TICKS), this);
+            entity.addEffect(new MobEffectInstance(MobEffects.GLOWING, DreadFishRules.AURA_EFFECT_TICKS), this);
         }
         level.broadcastEntityEvent(this, PULSE_EVENT);
         Vec3 lure = this.lantern();
@@ -616,9 +612,9 @@ public class DreadFish extends Monster implements IDreadMob {
             Vec3 way = motion.normalize();
             BlockPos at = this.fish.blockPosition();
             BlockPos ahead = BlockPos.containing(this.fish.position().add(way.scale(3.0)));
-            return this.fish.level().getFluidState(at.above()).is(net.minecraft.tags.FluidTags.WATER)
+            return this.fish.level().getFluidState(at.above()).is(FluidTags.WATER)
                     && this.fish.level().getBlockState(at.above(2)).isAir()
-                    && this.fish.level().getFluidState(ahead).is(net.minecraft.tags.FluidTags.WATER)
+                    && this.fish.level().getFluidState(ahead).is(FluidTags.WATER)
                     && this.fish.level().getBlockState(ahead.above(2)).isAir();
         }
 

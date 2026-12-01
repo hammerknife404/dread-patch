@@ -2,9 +2,9 @@ package io.github.hammerknife404.dreadpatch.world;
 
 import io.github.hammerknife404.dreadpatch.DreadPatch;
 import io.github.hammerknife404.dreadpatch.DreadPatchConfig;
+import io.github.hammerknife404.dreadpatch.entity.DreadPhantom;
 import io.github.hammerknife404.dreadpatch.magic.ArrivalRules;
 import io.github.hammerknife404.dreadpatch.magic.DreadlandsSpawning;
-import io.github.hammerknife404.dreadpatch.entity.DreadPhantom;
 import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -24,6 +24,7 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.NaturalSpawner;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.phys.AABB;
@@ -35,6 +36,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 /**
  * The Dreadlands (0.46.0): a dimension of bleak frozen waste ({@code data/dreadpatch/dimension}), with
@@ -47,10 +49,10 @@ public final class Dreadlands {
     public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, DreadPatch.id("dreadlands"));
     public static final TagKey<Structure> SPIRES = TagKey.create(Registries.STRUCTURE, DreadPatch.id("spires"));
     /** Its biomes but the plains (0.66.0). */
-    public static final ResourceKey<net.minecraft.world.level.biome.Biome> RIME_CHASMA = ResourceKey.create(Registries.BIOME, DreadPatch.id("rime_chasma"));
-    public static final ResourceKey<net.minecraft.world.level.biome.Biome> SASTRUGI_WASTES = ResourceKey.create(Registries.BIOME, DreadPatch.id("sastrugi_wastes"));
+    public static final ResourceKey<Biome> RIME_CHASMA = ResourceKey.create(Registries.BIOME, DreadPatch.id("rime_chasma"));
+    public static final ResourceKey<Biome> SASTRUGI_WASTES = ResourceKey.create(Registries.BIOME, DreadPatch.id("sastrugi_wastes"));
     /** The Glacial Plains (0.84.0): the ice sheet up to about y 200, sheer-walled, windswept, the wild Rimefrost dragons' nests on it. */
-    public static final ResourceKey<net.minecraft.world.level.biome.Biome> GLACIAL_PLAINS = ResourceKey.create(Registries.BIOME, DreadPatch.id("glacial_plains"));
+    public static final ResourceKey<Biome> GLACIAL_PLAINS = ResourceKey.create(Registries.BIOME, DreadPatch.id("glacial_plains"));
     /**
      * Its dread phantoms (the owner: 1-2 at a time, at a low rate, not tied to sleep): every 30 s, a
      * player under open sky has a one-in-8 chance of 1-2 (about one flight every 4 minutes), one in 3
@@ -207,7 +209,7 @@ public final class Dreadlands {
         RandomSource random = level.getRandom();
         for (ServerPlayer player : level.players()) {
             if (player.isSpectator() || !level.canSeeSky(player.blockPosition())
-                    || !DreadlandsSpawning.comesUp(DreadPatchConfig.phantomOneIn(nearSpire(level, player.blockPosition())), new java.util.Random(random.nextLong()))) {
+                    || !DreadlandsSpawning.comesUp(DreadPatchConfig.phantomOneIn(nearSpire(level, player.blockPosition())), new Random(random.nextLong()))) {
                 continue;
             }
             int wild = level.getEntitiesOfClass(DreadPhantom.class, player.getBoundingBox().inflate(64.0), p -> p.getSummonerId() == null).size();

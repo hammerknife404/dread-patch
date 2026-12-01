@@ -2,6 +2,7 @@ package io.github.hammerknife404.dreadpatch.magic;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -89,7 +90,7 @@ class PoolRulesTest {
     void itShelvesShallowerOverAPocket() {
         Set<Long> cells = PoolRules.fill(plate(6, false));
         // Solid 4 down everywhere but over a pocket at (1, 0), with only 1 solid under it.
-        java.util.Map<Long, Integer> depths = PoolRules.depths(cells, cell -> PoolRules.x(cell) == 1 && PoolRules.z(cell) == 0 ? 1 : 4);
+        Map<Long, Integer> depths = PoolRules.depths(cells, cell -> PoolRules.x(cell) == 1 && PoolRules.z(cell) == 0 ? 1 : 4);
         assertEquals(1, depths.get(PoolRules.pack(1, 0)));
         // Its neighbours no more than one deeper, the middle 2 then, not 4.
         assertEquals(2, depths.get(PoolRules.pack(0, 0)));

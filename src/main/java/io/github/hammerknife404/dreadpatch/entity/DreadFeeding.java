@@ -4,6 +4,7 @@ import com.iafenvoy.iceandfire.entity.DreadBeastEntity;
 import com.iafenvoy.iceandfire.entity.DreadScuttlerEntity;
 import io.github.hammerknife404.dreadpatch.DreadPatch;
 import io.github.hammerknife404.dreadpatch.magic.DreadFishRules;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -14,11 +15,11 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.food.FoodProperties;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Comparator;
@@ -62,7 +63,7 @@ public final class DreadFeeding {
      * it can't go after food; but what lies under or beside it, it takes a bite of in passing, at its usual pace, in a
      * fight too.
      */
-    private static void onRiddenTick(net.neoforged.neoforge.event.tick.EntityTickEvent.Post event) {
+    private static void onRiddenTick(EntityTickEvent.Post event) {
         if (!(event.getEntity() instanceof DreadScuttlerEntity scuttler) || scuttler.level().isClientSide || !scuttler.isVehicle()
                 || !scuttler.isAlive() || scuttler.tickCount % DreadFishRules.EAT_TICKS != 0) {
             return;

@@ -9,12 +9,14 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.util.ObfuscationReflectionHelper;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -57,14 +59,14 @@ public final class DreadBeds {
         BlockState rimefire = ModRegistries.RIMEFIRE.get().defaultBlockState();
         for (BlockPos pos : blown) {
             if (level.getBlockState(pos).getBlock() instanceof BaseFireBlock) {
-                level.setBlock(pos, rimefire.canSurvive(level, pos) ? rimefire : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),
+                level.setBlock(pos, rimefire.canSurvive(level, pos) ? rimefire : Blocks.AIR.defaultBlockState(),
                         Block.UPDATE_ALL);
             }
         }
     }
 
     /** Explosion's damage source (it has no getter), or null if it couldn't be found. */
-    private static java.lang.reflect.Field source;
+    private static Field source;
     private static boolean looked;
 
     /** Whether {@code explosion} is a bed's or a respawn anchor's going off where it can't be used. */

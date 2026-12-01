@@ -1,21 +1,17 @@
 package io.github.hammerknife404.dreadpatch.spell;
 
-import io.github.hammerknife404.dreadpatch.DreadPatch;
 import io.github.hammerknife404.dreadpatch.effect.WhiteoutEffect;
 import io.github.hammerknife404.dreadpatch.entity.DreadQueen;
 import io.github.hammerknife404.dreadpatch.entity.WhiteoutDominion;
 import io.github.hammerknife404.dreadpatch.magic.WhiteoutStorm;
 import io.redspace.ironsspellbooks.api.config.DefaultConfig;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
-import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
 import io.redspace.ironsspellbooks.api.spells.CastType;
-import io.redspace.ironsspellbooks.api.spells.SchoolType;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.api.util.Utils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 
@@ -27,38 +23,20 @@ import java.util.List;
  * point of freezing damage every few seconds. Only the Dread Queen's raises the dead. Only she drops
  * it, like her other spells; at level 5 a caster's is as big and long as hers.
  */
-public class WhiteoutDominionSpell extends AbstractSpell {
-    private final ResourceLocation id = DreadPatch.id("whiteout_dominion");
-    private final DefaultConfig defaultConfig = new DefaultConfig()
-            .setMinRarity(SpellRarity.EPIC)
-            .setSchoolResource(DreadSpells.RIMEFROST)
-            .setMaxLevel(5)
-            .setCooldownSeconds(WhiteoutStorm.QUEEN_COOLDOWN / 20.0)
-            .setAllowCrafting(false)
-            .build();
-
+public class WhiteoutDominionSpell extends RimefrostSpell {
     public WhiteoutDominionSpell() {
+        super("whiteout_dominion", new DefaultConfig()
+                .setMinRarity(SpellRarity.EPIC)
+                .setSchoolResource(DreadSpells.RIMEFROST)
+                .setMaxLevel(5)
+                .setCooldownSeconds(WhiteoutStorm.QUEEN_COOLDOWN / 20.0)
+                .setAllowCrafting(false)
+                .build());
         this.baseSpellPower = 1;
         this.spellPowerPerLevel = 0;
         this.baseManaCost = 80;
         this.manaCostPerLevel = 20;
         this.castTime = 0;
-    }
-
-    @Override
-    public ResourceLocation getSpellResource() {
-        return this.id;
-    }
-
-    @Override
-    public DefaultConfig getDefaultConfig() {
-        return this.defaultConfig;
-    }
-
-    /** Rimefrost, whatever an older world's Iron's config says ({@link DreadSpells}). */
-    @Override
-    public SchoolType getSchoolType() {
-        return DreadSpells.school();
     }
 
     @Override

@@ -2,11 +2,13 @@ package io.github.hammerknife404.dreadpatch.effect;
 
 import com.iafenvoy.iceandfire.entity.DreadKnightEntity;
 import com.iafenvoy.iceandfire.entity.DreadScuttlerEntity;
+import com.iafenvoy.iceandfire.entity.DreadThrallEntity;
+import io.github.hammerknife404.dreadpatch.entity.DreadFish;
 import io.github.hammerknife404.dreadpatch.entity.DreadPhantom;
 import io.github.hammerknife404.dreadpatch.entity.DreadQueen;
-import io.github.hammerknife404.dreadpatch.entity.DreadFish;
 import io.github.hammerknife404.dreadpatch.entity.RimefrostDragon;
 import io.github.hammerknife404.dreadpatch.entity.RisenDread;
+import io.github.hammerknife404.dreadpatch.entity.Syndrigossa;
 import io.github.hammerknife404.dreadpatch.magic.DreadDebuffs;
 import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
 import net.minecraft.core.Holder;
@@ -63,7 +65,7 @@ public final class DreadHits {
 
     /** Whose laying always lands. */
     static boolean overriding(Entity source) {
-        return source instanceof DreadQueen || source instanceof io.github.hammerknife404.dreadpatch.entity.Syndrigossa;
+        return source instanceof DreadQueen || source instanceof Syndrigossa;
     }
 
     /** Which of the Dread's rules this attacker's melee hits follow, or null if its own. */
@@ -72,7 +74,7 @@ public final class DreadHits {
                 || attacker instanceof DreadPhantom || attacker instanceof DreadFish) {
             return null;
         }
-        if (attacker instanceof com.iafenvoy.iceandfire.entity.DreadThrallEntity thrall && thrall.getMainHandItem().isEmpty()) {
+        if (attacker instanceof DreadThrallEntity thrall && thrall.getMainHandItem().isEmpty()) {
             return DreadDebuffs.Kind.UNARMED_THRALL;
         }
         if (attacker instanceof DreadScuttlerEntity) {

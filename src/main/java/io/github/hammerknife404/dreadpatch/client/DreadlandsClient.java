@@ -1,6 +1,7 @@
 package io.github.hammerknife404.dreadpatch.client;
 
 import com.mojang.blaze3d.shaders.FogShape;
+import io.github.hammerknife404.dreadpatch.magic.SoundRules;
 import io.github.hammerknife404.dreadpatch.magic.StormRules;
 import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
 import io.github.hammerknife404.dreadpatch.world.Dreadlands;
@@ -111,8 +112,8 @@ public final class DreadlandsClient {
     static float severity() {
         ClientLevel level = Minecraft.getInstance().level;
         float thunder = level == null ? 0.0F : level.getThunderLevel(1.0F);
-        return Math.max(storm * Mth.lerp(thunder, io.github.hammerknife404.dreadpatch.magic.SoundRules.SNOW,
-                io.github.hammerknife404.dreadpatch.magic.SoundRules.THUNDER), whiteout * io.github.hammerknife404.dreadpatch.magic.SoundRules.WHITEOUT);
+        return Math.max(storm * Mth.lerp(thunder, SoundRules.SNOW,
+                SoundRules.THUNDER), whiteout * SoundRules.WHITEOUT);
     }
 
     private static float storm(float partialTick) {
