@@ -1,6 +1,7 @@
 package io.github.hammerknife404.dreadpatch.entity;
 
 import com.iafenvoy.iceandfire.entity.DreadQueenEntity;
+import com.iafenvoy.iceandfire.entity.ai.DragonAITargetItemsGoal;
 import io.github.hammerknife404.dreadpatch.DreadPatch;
 import io.github.hammerknife404.dreadpatch.magic.DragonAge;
 import io.redspace.ironsspellbooks.api.util.Utils;
@@ -100,6 +101,8 @@ public class Syndrigossa extends RimefrostDragon {
     static final int GROUNDED_TICKS = 200;
 
     private boolean ancient;
+    /** Her rest out of a fight, as the boss (1.0.6); null only while her goals are made, in Mob's constructor. */
+    private final BossRest rest = new BossRest();
     /**
      * Her own boss bar (0.34.0, the owner's ask), white beside her queen's blue: shown to every player
      * tracking her (as vanilla's Wither), hidden while she's tame and once she's a corpse.
@@ -272,6 +275,26 @@ public class Syndrigossa extends RimefrostDragon {
         this.setHealth(share * this.getMaxHealth());
     }
 
+    /** Whether she's the boss: ancient and nobody's. */
+    public boolean boss() {
+        return this.ancient && !this.isTame();
+    }
+
+    /**
+     * As the boss she eats only rested (1.0.6, {@link BossRest}: 10 s out of a fight): Ice and Fire's own going after
+     * dropped food is gated; tamed or not ancient, she eats as its dragons do.
+     */
+    @Override
+    protected void registerGoals() {
+        super.registerGoals();
+        BossRest.gate(this.goalSelector, DragonAITargetItemsGoal.class, this::mayEat);
+        BossRest.gate(this.targetSelector, DragonAITargetItemsGoal.class, this::mayEat);
+    }
+
+    private boolean mayEat() {
+        return !this.boss() || this.rest != null && this.rest.mayEat();
+    }
+
     /** Makes her ancient, the boss: grown to {@link DragonAge#ANCIENT_DAYS} if she's younger, and whole. */
     public void makeAncient() {
         this.ancient = true;
@@ -371,6 +394,10 @@ public class Syndrigossa extends RimefrostDragon {
         }
         if (!this.isTame() && !this.isNoAi() && this.level() instanceof ServerLevel server) {
             this.summons.tick(server, this.getTarget());
+        }
+        if (this.boss()) {
+            // Out of a fight 15 s, the boss mends 5 a second (1.0.6).
+            this.rest.tick(this);
         }
         if (this.eclipseCooldown > 0) {
             this.eclipseCooldown--;

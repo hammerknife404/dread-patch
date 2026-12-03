@@ -100,6 +100,8 @@ public class DreadQueen extends DreadQueenEntity {
     public static final String WITH_DRAGON_KEY = "WithSyndrigossa";
 
     private int boltCooldown = 40;
+    /** Her rest out of a fight (1.0.6); null only while her goals are made, in Mob's constructor. */
+    private final BossRest rest = new BossRest();
     private int crownCooldown = 100;
     private int barrowStepCooldown;
     private int stormCooldown = FIRST_STORM;
@@ -125,6 +127,8 @@ public class DreadQueen extends DreadQueenEntity {
         super.registerGoals();
         this.goalSelector.removeAllGoals(goal -> goal instanceof MeleeAttackGoal);
         this.goalSelector.addGoal(2, new KeepDistanceGoal(this));
+        // She eats as the Dread do, but only rested (1.0.6, BossRest): 10 s out of a fight.
+        this.goalSelector.addGoal(DreadFeeding.WHOLE_PRIORITY, new DreadFeeding.EatDroppedGoal(this, 8.0, null, () -> this.rest != null && this.rest.mayEat()));
     }
 
     /** The Syndrigossa she rose with ({@link SoulTether}), if any. */
@@ -281,6 +285,8 @@ public class DreadQueen extends DreadQueenEntity {
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
+        // Out of a fight 15 s, she mends 5 a second (1.0.6).
+        this.rest.tick(this);
         if (this.boltCooldown > 0) {
             this.boltCooldown--;
         }

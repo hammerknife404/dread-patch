@@ -542,14 +542,49 @@ def main():
     rcon.run("cast @e[tag=smoke_caster,limit=1] dreadpatch:withering_rime_bolt 5")
     time.sleep(1.0)
     healed = health("@e[tag=smoke_caster,limit=1]")
-    # (A tick of its withering may have fed it 0.25 by now, 1.0.3.)
-    record("its shooter heals 21% of what they've lost (1.0.4)", 7.2 <= healed <= 7.9, f"caster health {healed}, expected 7.36")
-    # 1.0.3: its Withering Rime feeds its shooter as the Dread's does: 0.25 a second on Easy, over its 4.5 s.
-    time.sleep(4.5)
+    # (A tick of its withering may have fed it 1 by now, 1.0.6.)
+    record("its shooter heals 21% of what they've lost (1.0.4)", 7.2 <= healed <= 8.9, f"caster health {healed}, expected 7.36 (8.36 after a withering tick)")
+    # 1.0.6: its Withering Rime feeds a shooter not of the Dread 1 a second on any difficulty (0.25 on Easy in 1.0.3).
+    time.sleep(3.0)
     fed = health("@e[tag=smoke_caster,limit=1]")
-    record("its withering feeds its shooter (1.0.3)", fed >= healed + 0.7, f"caster health {healed} -> {fed}, expected about +1 on Easy")
+    record("its withering feeds its shooter 1 a second (1.0.6)", fed >= healed + 2.5, f"caster health {healed} -> {fed}, expected about +3")
     rcon.run("kill @e[tag=smoke_target]")
     rcon.run("kill @e[tag=smoke_caster]")
+    # 1.0.6: a target dummy's withering feeds too (its health never drops; until then only a hit that took health fed).
+    if "Unknown" not in rcon.run('summon dummmmmmy:target_dummy 8.5 200 4.5 {Tags:["smoke_target"],Rotation:[90f,0f]}'):
+        rcon.run('summon minecraft:villager 2.5 200 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_caster"],Rotation:[-90f,0f],Health:4.0f}')
+        time.sleep(0.5)
+        rcon.run("cast @e[tag=smoke_caster,limit=1] dreadpatch:withering_rime_bolt 5")
+        time.sleep(1.0)
+        healed = health("@e[tag=smoke_caster,limit=1]")
+        time.sleep(3.0)
+        fed = health("@e[tag=smoke_caster,limit=1]")
+        record("a target dummy's withering feeds its shooter (1.0.6)", fed >= healed + 2.5, f"caster health {healed} -> {fed}")
+        rcon.run("kill @e[tag=smoke_target]")
+        rcon.run("kill @e[tag=smoke_caster]")
+
+    # 1.0.6: the queen and the boss Syndrigossa, 15 s out of a fight, mend 5 a second (about 50 in the next 10).
+    rcon.run('summon dreadpatch:dread_queen 4.5 200 4.5 {Tags:["smoke_target","smoke_rest_queen"],PersistenceRequired:1b}')
+    rcon.run('summon dreadpatch:syndrigossa 12.5 200 12.5 {Tags:["smoke_target","smoke_rest_dragon"],PersistenceRequired:1b,Ancient:1b}')
+    time.sleep(0.5)
+    rcon.run("data merge entity @e[tag=smoke_rest_queen,limit=1] {Health:100.0f}")
+    rcon.run("data merge entity @e[tag=smoke_rest_dragon,limit=1] {Health:100.0f}")
+    time.sleep(12.0)
+    early = (health("@e[tag=smoke_rest_queen,limit=1]"), health("@e[tag=smoke_rest_dragon,limit=1]"))
+    time.sleep(13.0)
+    late = (health("@e[tag=smoke_rest_queen,limit=1]"), health("@e[tag=smoke_rest_dragon,limit=1]"))
+    record("they don't mend before 15 s out of a fight (1.0.6)", early == (100.0, 100.0), f"queen, dragon {early}")
+    record("then the queen and the boss Syndrigossa mend 5 a second (1.0.6)", all(40.0 <= h - 100.0 <= 60.0 for h in late),
+           f"queen, dragon {late} at 25 s, expected about 150")
+    rcon.run("kill @e[tag=smoke_target]")
+
+    # 1.0.6: every Dread mob eats what's dropped: a hurt thrall, a block and a half from bread, eats it.
+    rcon.run('summon iceandfire:dread_thrall 4.5 200 4.5 {Tags:["smoke_target","smoke_eater"],PersistenceRequired:1b}')
+    rcon.run("data merge entity @e[tag=smoke_eater,limit=1] {Health:5.0f}")
+    rcon.run('summon minecraft:item 6.5 200 4.5 {Item:{id:"minecraft:bread",count:3},Tags:["smoke_target","smoke_bread"],PickupDelay:0s}')
+    time.sleep(8.0)
+    record("a hurt thrall eats bread (1.0.6)", health("@e[tag=smoke_eater,limit=1]") > 5.0, f"thrall health {health('@e[tag=smoke_eater,limit=1]')}")
+    rcon.run("kill @e[tag=smoke_target]")
 
     # Sublimate (0.74.0): an instant piercing cone, 12 blocks at level 5, from an armor stand facing +x: a golem
     # 6 off and one 10 off behind it are both struck (8 damage) and left Rimefrost I; one 6 off but 8 to the

@@ -53,6 +53,14 @@ public final class RimeSiphon {
     public static final float DREAD_HEAL_EASY = 0.25F;
     public static final float DREAD_HEAL_NORMAL = 0.5F;
     public static final float DREAD_HEAL_HARD = 1.0F;
+    /**
+     * What each tick of a Withering Rime-Bolt's withering heals a shooter not of the Dread (a player), on any difficulty, and
+     * from at most {@link #BOLT_TARGETS} targets at once, the nearest (1.0.6, the owner: "withering rime ticks do not seem to
+     * heal the player - Half a heart any difficulty. Cap the number of targets the plaery can benefit from to something like
+     * 3ish?"). The Dread's rate until then.
+     */
+    public static final float BOLT_HEAL = 1.0F;
+    public static final int BOLT_TARGETS = 3;
 
     /** Server thread only: who laid each living thing's Withering Rime, and whether she was a queen. */
     private static final Map<LivingEntity, Layer> LAID_BY = new WeakHashMap<>();
@@ -137,6 +145,24 @@ public final class RimeSiphon {
         };
     }
 
+    /** How many others withering under {@code shooter}'s bolts, in range, are nearer them than {@code victim}. */
+    private static int nearerBoltTargets(ServerLevel level, Layer layer, LivingEntity shooter, LivingEntity victim) {
+        double own = shooter.distanceToSqr(victim);
+        int nearer = 0;
+        for (Map.Entry<LivingEntity, Layer> entry : LAID_BY.entrySet()) {
+            LivingEntity other = entry.getKey();
+            if (other == victim || !entry.getValue().bolt() || !entry.getValue().id().equals(layer.id()) || !other.isAlive()
+                    || other.level() != level || !other.hasEffect(ModRegistries.WITHERING_RIME)) {
+                continue;
+            }
+            double distance = shooter.distanceToSqr(other);
+            if (distance <= RANGE * RANGE && (distance < own || distance == own && other.getId() < victim.getId())) {
+                nearer++;
+            }
+        }
+        return nearer;
+    }
+
     /** Her withering has just taken health from {@code victim}: the queen who laid it, if near, is fed. */
     static void feed(LivingEntity victim) {
         Layer layer = LAID_BY.get(victim);
@@ -151,7 +177,10 @@ public final class RimeSiphon {
             }
             if (found instanceof LivingEntity dread && dread.isAlive() && dread.distanceToSqr(victim) <= RANGE * RANGE
                     && dread.getHealth() < dread.getMaxHealth()) {
-                dread.heal(dreadHeal(level.getDifficulty()));
+                if (!layer.dread() && nearerBoltTargets(level, layer, dread, victim) >= BOLT_TARGETS) {
+                    return;
+                }
+                dread.heal(layer.dread() ? dreadHeal(level.getDifficulty()) : BOLT_HEAL);
                 level.sendParticles(ParticleTypes.SNOWFLAKE, dread.getX(), dread.getY(0.6), dread.getZ(), 2, 0.3, 0.4, 0.3, 0.01);
             }
             return;
