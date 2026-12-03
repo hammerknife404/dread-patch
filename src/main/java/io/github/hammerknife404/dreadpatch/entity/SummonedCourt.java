@@ -12,6 +12,7 @@ import io.github.hammerknife404.dreadpatch.magic.SummonRules;
 import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
 import io.redspace.ironsspellbooks.capabilities.magic.MagicManager;
 import io.redspace.ironsspellbooks.capabilities.magic.SummonManager;
+import io.redspace.ironsspellbooks.damage.DamageSources;
 import io.redspace.ironsspellbooks.entity.mobs.IMagicSummon;
 import io.redspace.ironsspellbooks.entity.mobs.goals.GenericCopyOwnerTargetGoal;
 import io.redspace.ironsspellbooks.entity.mobs.goals.GenericFollowOwnerGoal;
@@ -45,6 +46,7 @@ import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.MobDespawnEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
@@ -96,6 +98,23 @@ public final class SummonedCourt {
         gameBus.addListener(SummonedCourt::onChangeTarget);
         gameBus.addListener(SummonedCourt::onIncomingDamage);
         gameBus.addListener(SummonedCourt::onTick);
+        gameBus.addListener(SummonedCourt::onDespawn);
+    }
+
+    /**
+     * A player's summons ({@link #playersOwn}) stay on Peaceful (1.0.2, the owner: "Dread/court summons for players do not
+     * summon on peaceful difficulty. They should"): Ice and Fire's dread mobs, ours and the phantoms are all monsters, which
+     * vanilla discards there on their first tick. They go when their time's up, as anywhere.
+     */
+    private static void onDespawn(MobDespawnEvent event) {
+        if (playersOwn(event.getEntity())) {
+            event.setResult(MobDespawnEvent.Result.DENY);
+        }
+    }
+
+    /** A court member bound by a player's terms: not a mob's summons ({@link #UNBOUND_KEY}). */
+    public static boolean playersOwn(@Nullable Entity entity) {
+        return isMember(entity) && !unbound(entity);
     }
 
     /**
@@ -430,6 +449,9 @@ public final class SummonedCourt {
         LivingEntity victim = event.getEntity();
         if (isMember(victim) && onCastersSide(commander(victim), attacker)) {
             event.setCanceled(true);
+        } else if (playersOwn(victim) && friendly(attacker) && !DreadPatchConfig.courtTerms().attackFriendlyMobs()) {
+            // Friendly mobs leave a player's court be, their stray blows too (a golem's sweep, a guard's arrow, a blast).
+            event.setCanceled(true);
         } else if (isMember(attacker) && !mayFight((Mob) attacker, victim)) {
             event.setCanceled(true);
         }
@@ -476,13 +498,19 @@ public final class SummonedCourt {
 
     /**
      * {@code entity} is {@code caster}, on their team, their pet, their summon (Iron's), their court,
-     * or their Barrow-Step husk.
+     * or their Barrow-Step husk; or, by Iron's friendly fire rules (1.0.2, the owner: "fall under friendly fire rules"),
+     * one {@code caster} mayn't harm, a court member counting as its caster: a player out of reach with PvP off or on a
+     * team without friendly fire, and their summons and court.
      */
     static boolean onCastersSide(@Nullable Entity caster, Entity entity) {
         if (caster == null) {
             return false;
         }
         if (entity == caster || caster.isAlliedTo(entity) || entity.isAlliedTo(caster) || serves(entity, caster)) {
+            return true;
+        }
+        Entity other = playersOwn(entity) ? commander(entity) : entity;
+        if (other != null && DamageSources.isFriendlyFireBetween(caster, other)) {
             return true;
         }
         if (entity instanceof OwnableEntity pet && caster.getUUID().equals(pet.getOwnerUUID())) {

@@ -18,7 +18,8 @@ import java.util.WeakHashMap;
  * Villagers fear the Dread and take shelter (0.97.2, the owner: "dread mobs should cause villagers to fear and seek
  * shelter"). Vanilla's villager knows its hostiles by a fixed list ({@code VillagerHostilesSensor}, zombies, raiders and
  * the like), which nothing can add to; so the Dread are put in its memory ourselves. Every half second a villager looks
- * for one of the Dread ({@link RisenDread#dread}, the risen and anyone's summons too) it can see within {@link #SEE},
+ * for one of the Dread ({@link RisenDread#dread}, the risen and a mob's summons too; since 1.0.2 not a player's, the owner:
+ * "They should not cause villagers to fear and flee") it can see within {@link #SEE},
  * or any within {@link #NEAR}; while it has one, before each of its brain's ticks:
  * <ul>
  * <li>its nearest hostile (as a zombie would be): it panics and runs from it;</li>
@@ -79,7 +80,7 @@ public final class VillagerFear {
     }
 
     static boolean feared(LivingEntity entity) {
-        return entity.isAlive() && !(entity instanceof Player) && RisenDread.dread(entity);
+        return entity.isAlive() && !(entity instanceof Player) && RisenDread.dread(entity) && !SummonedCourt.playersOwn(entity);
     }
 
     /** Goals aren't saved: a wandering trader's flight from the Dread is given on every join. */

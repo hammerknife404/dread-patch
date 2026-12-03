@@ -1166,6 +1166,28 @@ def main():
         rcon.run(f"kill @e[tag={tag}]")
     clear_court()
 
+    # On Peaceful (1.0.2) a player's summons stay (a court thrall and a phantom of the spell's), while a wild thrall
+    # (the control) is gone on its first tick, as vanilla discards any monster there; a mob's (court_unbound) go too.
+    was = re.search(r"The difficulty is (\w+)", rcon.run("difficulty"))
+    rcon.run("difficulty peaceful")
+    rcon.run('summon iceandfire:dread_thrall 5.5 200 5.5 {NoAI:1b,CommanderUUID:[I;7,7,7,7],Tags:["smoke_peaceful_court"],'
+             'NeoForgeData:{"dreadpatch:court_expires":999999999L}}')
+    rcon.run('summon dreadpatch:dread_phantom 5.5 204 5.5 {NoAI:1b,Summoner:[I;7,7,7,7],Tags:["smoke_peaceful_court"],'
+             'NeoForgeData:{"dreadpatch:court_expires":999999999L}}')
+    rcon.run('summon iceandfire:dread_thrall 7.5 200 5.5 {NoAI:1b,CommanderUUID:[I;7,7,7,7],Tags:["smoke_peaceful_unbound"],'
+             'NeoForgeData:{"dreadpatch:court_expires":999999999L,"dreadpatch:court_unbound":1b}}')
+    rcon.run('summon iceandfire:dread_thrall 9.5 200 5.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_peaceful_wild"]}')
+    time.sleep(1.0)
+    kept = re.search(r"count: (\d+)", rcon.run("execute if entity @e[tag=smoke_peaceful_court]"))
+    wild = "Test passed" in rcon.run("execute if entity @e[tag=smoke_peaceful_wild]")
+    unbound = "Test passed" in rcon.run("execute if entity @e[tag=smoke_peaceful_unbound]")
+    record("a player's summons stay on Peaceful (1.0.2)", kept is not None and int(kept.group(1)) == 2,
+           f"{kept and kept.group(1)} of 2 standing")
+    record("a wild thrall and a mob's summons don't", not wild and not unbound, f"wild there: {wild}, unbound there: {unbound}")
+    for tag in ("smoke_peaceful_court", "smoke_peaceful_unbound", "smoke_peaceful_wild"):
+        rcon.run(f"kill @e[tag={tag}]")
+    rcon.run("difficulty " + (was.group(1).lower() if was else "easy"))
+
     # The dread phantom (0.45.0). At noon in open sky a phantom burns and a dread phantom doesn't; it's
     # undead and of the Dread (no Withering Rime, Whiteout or Rimefrost for it). Rimefrost slows a zombie
     # by a quarter. Its loot table gives the dread thrall's drops, and membrane and Rimefrost scales
