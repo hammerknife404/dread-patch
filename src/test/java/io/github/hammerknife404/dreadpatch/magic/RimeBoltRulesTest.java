@@ -44,4 +44,11 @@ class RimeBoltRulesTest {
         // Her 24% on Hard, at 100 of 300, would be 48: capped at 20.
         Assertions.assertEquals(20.0F, RimeBoltRules.heal(RimeBoltRules.QUEEN_HARD_SHARE, 300.0F, 100.0F), 1e-5F);
     }
+
+    @Test
+    void hersIsCappedAtTen() {
+        // 15% of the 200 she's lost is 30: 10. Of 40 lost, 6.
+        Assertions.assertEquals(10.0F, RimeBoltRules.queenHeal(RimeBoltRules.QUEEN_SHARE, 300.0F, 100.0F), 1e-5F);
+        Assertions.assertEquals(6.0F, RimeBoltRules.queenHeal(RimeBoltRules.QUEEN_SHARE, 300.0F, 260.0F), 1e-5F);
+    }
 }
