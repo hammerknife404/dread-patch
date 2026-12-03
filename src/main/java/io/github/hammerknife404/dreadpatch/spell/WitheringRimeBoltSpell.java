@@ -54,6 +54,7 @@ public class WitheringRimeBoltSpell extends RimefrostSpell {
         return List.of(
                 Component.translatable("ui.irons_spellbooks.damage", Utils.stringTruncation(this.getDamage(spellLevel, caster), 2)),
                 Component.translatable("ui.dreadpatch.missing_health_share", Utils.stringTruncation(RimeBoltRules.missingShare(RimeBoltRules.spellShare(spellLevel)) * 100, 0)),
+                Component.translatable("ui.dreadpatch.missing_health_heal", Utils.stringTruncation(RimeBoltRules.missingShare(RimeBoltRules.spellShare(spellLevel)) * 100, 0)),
                 Component.translatable("ui.dreadpatch.withering_rime_seconds", Utils.stringTruncation(RIME_TICKS / 20.0F, 1)));
     }
 
