@@ -4,7 +4,7 @@
   "step": "surface_structures",
   "terrain_adaptation": "beard_thin",
   "spawn_overrides": {},
-  "structure": "iceandfire:graveyard",
+  "structure": "dreadpatch:graveyard",
   "near": "dreadpatch:dread_villages",
   "near_biomes": "dreadpatch:has_structure/dread_village",
   "min_chunks": 6,

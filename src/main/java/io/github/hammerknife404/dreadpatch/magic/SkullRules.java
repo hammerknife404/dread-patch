@@ -8,6 +8,8 @@ package io.github.hammerknife404.dreadpatch.magic;
  */
 public final class SkullRules {
     public static final int MAX_SKULLS = 5;
+    /** What a Dread Lich looses a cast (1.0.7): one, whatever its level. */
+    public static final int LICH_SKULLS = 1;
     /**
      * How far it looks for targets, and how hard a skull turns toward its own: its heading each tick a {@link #TURN}
      * blend of its flight and the way to its target, straight at it within {@link #CLOSE} (a looser turn circled its

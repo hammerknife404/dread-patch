@@ -578,6 +578,28 @@ def main():
            f"queen, dragon {late} at 25 s, expected about 150")
     rcon.run("kill @e[tag=smoke_target]")
 
+    # 1.0.7: the queen's icy aura, on foot: Rimefrost on a villager 3 blocks off, none on one 10 off; NoAI holds her still
+    # (the aura isn't her AI's).
+    rcon.run('summon minecraft:villager 4.5 200 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_target","smoke_aura_near"]}')
+    rcon.run('summon minecraft:villager 4.5 200 17.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_target","smoke_aura_far"]}')
+    rcon.run('summon dreadpatch:dread_queen 7.5 200 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_target"]}')
+    time.sleep(2.0)
+    record("the queen's icy aura lays Rimefrost within 4 (1.0.7)", has_effect("@e[tag=smoke_aura_near,limit=1]", "dreadpatch:rimefrost")
+           and not has_effect("@e[tag=smoke_aura_far,limit=1]", "dreadpatch:rimefrost"), "near or far wrong")
+    rcon.run("kill @e[tag=smoke_target]")
+
+    # 1.0.7: completely inside, Whiteout clears: a villager in a sealed stone box loses it, one outside keeps it.
+    rcon.run("fill 2 200 10 6 204 14 minecraft:stone hollow")
+    rcon.run('summon minecraft:villager 4.5 201 12.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_target","smoke_in"]}')
+    rcon.run('summon minecraft:villager 12.5 200 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_target","smoke_out"]}')
+    rcon.run("effect give @e[tag=smoke_in] dreadpatch:whiteout 30")
+    rcon.run("effect give @e[tag=smoke_out] dreadpatch:whiteout 30")
+    time.sleep(1.5)
+    record("Whiteout clears completely inside (1.0.7)", not has_effect("@e[tag=smoke_in,limit=1]", "dreadpatch:whiteout")
+           and has_effect("@e[tag=smoke_out,limit=1]", "dreadpatch:whiteout"), "inside or outside wrong")
+    rcon.run("kill @e[tag=smoke_target]")
+    rcon.run("fill 2 200 10 6 204 14 minecraft:air")
+
     # 1.0.6: every Dread mob eats what's dropped: a hurt thrall, a block and a half from bread, eats it.
     rcon.run('summon iceandfire:dread_thrall 4.5 200 4.5 {Tags:["smoke_target","smoke_eater"],PersistenceRequired:1b}')
     rcon.run("data merge entity @e[tag=smoke_eater,limit=1] {Health:5.0f}")
@@ -1810,7 +1832,8 @@ def main():
     rcon.run("kill @e[tag=smoke_skull_h]")
     rcon.run("kill @e[tag=smoke_skull_v]")
     rcon.run("kill @e[type=dreadpatch:lich_skull]")
-    # A Dread Lich casts it from its staff (0.98.24): on Hard, 3 of ours at once and none of Ice and Fire's own skulls.
+    # A Dread Lich casts it from its staff (0.98.24): one of ours at a time since 1.0.7 (3 on Hard until then), and none of
+    # Ice and Fire's own skulls.
     # Summoned bare (no NBT), so it gets its staff; tagged after.
     was_hard = re.search(r"The difficulty is (\w+)", rcon.run("difficulty"))
     rcon.run("difficulty hard")
@@ -1828,7 +1851,7 @@ def main():
         ours = max(ours, int(out.rsplit(" ", 1)[1]) if "count:" in out else 0)
         out = rcon.run("execute if entity @e[type=iceandfire:dread_lich_skull]")
         theirs = max(theirs, int(out.rsplit(" ", 1)[1]) if "count:" in out else 0)
-    record("a Dread Lich casts Lich Skull, 3 on Hard (0.98.24)", ours >= 3 and theirs == 0, f"ours at most {ours}, Ice and Fire's {theirs}")
+    record("a Dread Lich casts Lich Skull, one skull a cast (1.0.7)", ours == 1 and theirs == 0, f"ours at most {ours}, Ice and Fire's {theirs}")
     rcon.run("kill @e[tag=smoke_skull_lich]")
     rcon.run("kill @e[tag=smoke_skull_h]")
     rcon.run("kill @e[type=!minecraft:player,x=30,y=195,z=30,dx=25,dy=20,dz=25]")
@@ -2597,7 +2620,29 @@ def main():
             # Iron's ice spider dens taken out again (0.98.12, the owner: "Remove ice cave spiders from generating"); Ice and
             # Fire's graveyards near the villages instead.
             check("Iron's ice spider dens don't come in the Dreadlands (0.98.12)", dl + "run locate structure irons_spellbooks:ice_spider_den", "Could not find")
-            check("Ice and Fire's graveyards come near its villages (0.98.12)", dl + "run locate structure dreadpatch:dread_graveyard", "The nearest")
+            found = rcon.run(dl + "run locate structure dreadpatch:dread_graveyard")
+            record("Ice and Fire's graveyards come near its villages (0.98.12)", "The nearest" in found, found.strip())
+            # 1.0.7: their dark oak tree is dreadwood, their grass dead (dreadpatch:dread_graveyard's processors). Counted by
+            # swapping to sponge and back with /fill, in two layers under its 32,768-block limit.
+            grave = re.search(r"\[(-?\d+), ~?(-?\d+)?,? ?(-?\d+)\]", found)
+            if grave is not None:
+                gx, gz = int(grave.group(1)), int(grave.group(3))
+                rcon.run(dl + f"run forceload add {gx - 24} {gz - 24} {gx + 24} {gz + 24}")
+                time.sleep(2.0)
+
+                def grave_count(block):
+                    total = 0
+                    for y0 in (60, 75, 90):
+                        out = rcon.run(dl + f"run fill {gx - 16} {y0} {gz - 16} {gx + 16} {y0 + 14} {gz + 16} minecraft:sponge replace {block}")
+                        m = re.search(r"filled (\d+)", out)
+                        if m:
+                            total += int(m.group(1))
+                            rcon.run(dl + f"run fill {gx - 16} {y0} {gz - 16} {gx + 16} {y0 + 14} {gz + 16} {block} replace minecraft:sponge")
+                    return total
+                oak = sum(grave_count(b) for b in ("minecraft:dark_oak_log", "minecraft:dark_oak_wood", "minecraft:dark_oak_leaves", "minecraft:grass_block", "minecraft:vine"))
+                dread = grave_count("iceandfire:dreadwood_log")
+                record("a Dreadlands graveyard's tree is dreadwood, nothing green (1.0.7)", oak == 0 and dread > 0, f"{oak} dark oak or green, {dread} dreadwood logs")
+                rcon.run(dl + f"run forceload remove {gx - 24} {gz - 24} {gx + 24} {gz + 24}")
             # The world's floor (0.69.0, the owner: bedrock "at least 1 layer thick throughout the entire dimension"):
             # no cave, crack or trench opens it, here where they're thickest.
             bedrock = chasma_count("minecraft:bedrock", -64, -64)

@@ -61,7 +61,7 @@ BEDROCK_TOP = -59     # a crack to bedrock stops here (bedrock fades in from -64
 # The Glacial Plains (0.84.0). The glacier noise moves about G_STEP a block (measured: its mean gradient spread out by
 # SPREAD), and passes G_BIOME on about 40% of the land (its 60th percentile, measured over three seeds: 0.067-0.072).
 G_STEP = 0.00087
-G_BIOME = 0.066
+G_BIOME = 0.22  # 1.0.7, the owner: "Reduce glacial Plains biome weight": about 20% of the land (0.066, about 40%, until then)
 G_APRON = G_BIOME + 3 * G_STEP   # the talus' foot: 3 blocks in from the biome's edge
 G_WALL = G_APRON + 8 * G_STEP    # the cliff: 8 more blocks in
 GLACIER_TOP = 184     # the ice sheet's top, on average (198 until 0.90.0)

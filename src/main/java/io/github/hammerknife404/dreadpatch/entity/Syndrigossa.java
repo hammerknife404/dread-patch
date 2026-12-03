@@ -399,6 +399,10 @@ public class Syndrigossa extends RimefrostDragon {
             // Out of a fight 15 s, the boss mends 5 a second (1.0.6).
             this.rest.tick(this);
         }
+        if (!this.isTame() && this.level() instanceof ServerLevel server) {
+            // Her icy aura, wider than her queen's (1.0.7); a tame one keeps hers in, near its owner's home.
+            FrostAura.tick(server, this, FrostAura.DRAGON);
+        }
         if (this.eclipseCooldown > 0) {
             this.eclipseCooldown--;
             return;

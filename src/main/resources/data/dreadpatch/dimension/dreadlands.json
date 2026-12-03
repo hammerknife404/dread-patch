@@ -11,7 +11,7 @@
           "parameters": {
             "temperature": [
               -2.0,
-              0.066
+              0.22
             ],
             "humidity": 0.0,
             "continentalness": [
@@ -35,7 +35,7 @@
           "parameters": {
             "temperature": [
               -2.0,
-              0.066
+              0.22
             ],
             "humidity": 0.0,
             "continentalness": [
@@ -59,7 +59,7 @@
           "parameters": {
             "temperature": [
               -2.0,
-              0.066
+              0.22
             ],
             "humidity": 0.0,
             "continentalness": [
@@ -82,7 +82,7 @@
           "biome": "dreadpatch:glacial_plains",
           "parameters": {
             "temperature": [
-              0.066,
+              0.22,
               2.0
             ],
             "humidity": 0.0,
