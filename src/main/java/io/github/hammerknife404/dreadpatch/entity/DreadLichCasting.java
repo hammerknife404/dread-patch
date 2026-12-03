@@ -54,7 +54,9 @@ public final class DreadLichCasting {
         }
         int level = SkullRules.lichLevel(staffLevel(lich.getMainHandItem()), lich.level().getDifficulty().getId());
         LichSkullSpell spell = ModRegistries.LICH_SKULL_SPELL.get();
-        LichSkullSpell.volley(lich.level(), lich, SkullRules.skulls(level), spell.getSpellPower(level, lich));
+        // One skull, at its level's power (1.0.7, the owner: "Reduce lich projeciles shot by dread lich and queen to only 1";
+        // a volley of a skull a level until then). A player's spell still fans its level's.
+        LichSkullSpell.volley(lich.level(), lich, SkullRules.LICH_SKULLS, spell.getSpellPower(level, lich));
     }
 
     static boolean holdsStaff(DreadLichEntity lich) {

@@ -1475,7 +1475,7 @@
                       "y_scale": 0.0
                     }
                   },
-                  "argument2": -86.86206896551724
+                  "argument2": -263.8735632183908
                 },
                 "argument2": {
                   "type": "minecraft:mul",
@@ -1610,7 +1610,7 @@
                                     "y_scale": 0.0
                                   }
                                 },
-                                "argument2": -86.86206896551724
+                                "argument2": -263.8735632183908
                               }
                             }
                           },
@@ -1633,7 +1633,7 @@
                                   "y_scale": 0.0
                                 }
                               },
-                              "argument2": -86.86206896551724
+                              "argument2": -263.8735632183908
                             },
                             "argument2": 1.0
                           },
@@ -1719,7 +1719,7 @@
                                     "y_scale": 0.0
                                   }
                                 },
-                                "argument2": -86.86206896551724
+                                "argument2": -263.8735632183908
                               }
                             }
                           },
@@ -1742,7 +1742,7 @@
                                   "y_scale": 0.0
                                 }
                               },
-                              "argument2": -86.86206896551724
+                              "argument2": -263.8735632183908
                             },
                             "argument2": {
                               "type": "minecraft:mul",
@@ -1840,7 +1840,7 @@
                     "y_scale": 0.0
                   }
                 },
-                "argument2": -78.86206896551725
+                "argument2": -255.8735632183908
               },
               "argument2": {
                 "type": "minecraft:mul",
@@ -3271,7 +3271,7 @@
                             "y_scale": 0.0
                           }
                         },
-                        "argument2": -78.86206896551725
+                        "argument2": -255.8735632183908
                       },
                       "argument2": {
                         "type": "minecraft:mul",
@@ -4734,7 +4734,7 @@
                                   "y_scale": 0.0
                                 }
                               },
-                              "argument2": -86.86206896551724
+                              "argument2": -263.8735632183908
                             },
                             "argument2": {
                               "type": "minecraft:mul",
@@ -4869,7 +4869,7 @@
                                                 "y_scale": 0.0
                                               }
                                             },
-                                            "argument2": -86.86206896551724
+                                            "argument2": -263.8735632183908
                                           }
                                         }
                                       },
@@ -4892,7 +4892,7 @@
                                               "y_scale": 0.0
                                             }
                                           },
-                                          "argument2": -86.86206896551724
+                                          "argument2": -263.8735632183908
                                         },
                                         "argument2": 1.0
                                       },
@@ -4978,7 +4978,7 @@
                                                 "y_scale": 0.0
                                               }
                                             },
-                                            "argument2": -86.86206896551724
+                                            "argument2": -263.8735632183908
                                           }
                                         }
                                       },
@@ -5001,7 +5001,7 @@
                                               "y_scale": 0.0
                                             }
                                           },
-                                          "argument2": -86.86206896551724
+                                          "argument2": -263.8735632183908
                                         },
                                         "argument2": {
                                           "type": "minecraft:mul",
@@ -5099,7 +5099,7 @@
                                 "y_scale": 0.0
                               }
                             },
-                            "argument2": -78.86206896551725
+                            "argument2": -255.8735632183908
                           },
                           "argument2": {
                             "type": "minecraft:mul",
@@ -6530,7 +6530,7 @@
                                         "y_scale": 0.0
                                       }
                                     },
-                                    "argument2": -78.86206896551725
+                                    "argument2": -255.8735632183908
                                   },
                                   "argument2": {
                                     "type": "minecraft:mul",

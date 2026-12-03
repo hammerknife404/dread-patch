@@ -50,8 +50,9 @@ public final class RimeSiphon {
     public static final float HEAL_NORMAL = 2.0F;
     public static final float HEAL_HARD = 3.0F;
     /** What each tick of another Dread mob's withering heals it, by difficulty. */
-    public static final float DREAD_HEAL_EASY = 0.25F;
-    public static final float DREAD_HEAL_NORMAL = 0.5F;
+    /** At least 1 since 1.0.7 (the owner: "All dread mobs are healed by at minimum 1 target"); 0.25 and 0.5 until then. */
+    public static final float DREAD_HEAL_EASY = 1.0F;
+    public static final float DREAD_HEAL_NORMAL = 1.0F;
     public static final float DREAD_HEAL_HARD = 1.0F;
     /**
      * What each tick of a Withering Rime-Bolt's withering heals a shooter not of the Dread (a player), on any difficulty, and

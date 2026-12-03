@@ -10,6 +10,7 @@ import com.iafenvoy.iceandfire.registry.IafEntities;
 import com.iafenvoy.iceandfire.registry.IafSounds;
 import io.github.hammerknife404.dreadpatch.magic.WhiteoutStorm;
 import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
+import io.github.hammerknife404.dreadpatch.world.Shelter;
 import io.redspace.ironsspellbooks.capabilities.magic.MagicManager;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -189,7 +190,8 @@ public class WhiteoutDominion extends Entity implements TraceableEntity {
         DamageSource cold = freeze ? this.freezing(owner) : null;
         for (LivingEntity victim : this.level().getEntitiesOfClass(LivingEntity.class, this.area(),
                 e -> e.isAlive() && !e.isSpectator() && this.holds(e) && RimefireCrown.canHarm(owner, e))) {
-            if (renew) {
+            // Not on one completely inside (1.0.7, Shelter): its cold still reaches them.
+            if (renew && !Shelter.inside(victim)) {
                 victim.addEffect(new MobEffectInstance(ModRegistries.WHITEOUT, EFFECT_TICKS, 0, false, false, true), owner);
             }
             if (cold != null && !victim.getType().is(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES)) {

@@ -488,6 +488,10 @@ public class DreadQueen extends DreadQueenEntity {
     @Override
     public void aiStep() {
         super.aiStep();
+        // On the ground, her icy aura (1.0.7); in the saddle, her dragon's is round them both.
+        if (this.isAlive() && !this.isPassenger() && this.level() instanceof ServerLevel server) {
+            FrostAura.tick(server, this, FrostAura.QUEEN);
+        }
         if (this.level().isClientSide && this.isRising()) {
             // The ground breaking around her, as for Ice and Fire's rising dread thralls.
             BlockState below = this.level().getBlockState(this.blockPosition().below());

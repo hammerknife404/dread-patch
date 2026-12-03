@@ -40,6 +40,7 @@ public final class DreadlandsWhiteout {
         gameBus.addListener(DreadlandsWhiteout::onLevelTick);
         gameBus.addListener(DreadlandsWhiteout::onJoin);
         gameBus.addListener(DreadlandsWhiteout::onEntityTick);
+        gameBus.addListener(DreadlandsWhiteout::onShelter);
     }
 
     /**
@@ -55,6 +56,14 @@ public final class DreadlandsWhiteout {
             return;
         }
         entity.clearFire();
+    }
+
+    /** Completely inside ({@link Shelter}), Whiteout clears at once, whichever storm laid it (1.0.7). */
+    private static void onShelter(EntityTickEvent.Post event) {
+        if (event.getEntity() instanceof LivingEntity living && !living.level().isClientSide && living.tickCount % 10 == 0
+                && living.hasEffect(ModRegistries.WHITEOUT) && Shelter.inside(living)) {
+            living.removeEffect(ModRegistries.WHITEOUT);
+        }
     }
 
     private static void onLevelTick(LevelTickEvent.Post event) {
