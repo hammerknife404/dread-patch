@@ -234,6 +234,7 @@ public final class DreadPatch {
             event.accept(DreadGear.DREAD_DRAGONSTEEL_HOE.get());
             DreadTomes.items().forEach(item -> event.accept(item.get()));
             event.accept(ModRegistries.MUSIC_DISC_ENTOMBED_IN_RIMEFROST.get());
+            event.accept(ModRegistries.MUSIC_DISC_BENEATH_THE_RIMEFROST.get());
             event.accept(ModRegistries.MUSIC_DISC_BENEATH_THE_PERMAFROST.get());
         }
     }

@@ -409,6 +409,14 @@ public final class ModRegistries {
     public static final DeferredItem<Item> MUSIC_DISC_ENTOMBED_IN_RIMEFROST = ITEMS.registerSimpleItem("music_disc_entombed_in_rimefrost",
             new Item.Properties().stacksTo(1).rarity(Rarity.RARE).jukeboxPlayable(ENTOMBED_IN_RIMEFROST));
     /**
+     * The Dreadlands' second track (1.0.2), the owner's "Beneath the Rimefrost", and its disc (1.0.3, the owner: "Now Add
+     * Beaneath the rimefrost music disc"; asked, from the spire summit chests as the first's), a mono copy.
+     */
+    public static final DeferredHolder<SoundEvent, SoundEvent> BENEATH_THE_RIMEFROST_RECORD = sound("music_disc.beneath_the_rimefrost");
+    public static final ResourceKey<JukeboxSong> BENEATH_THE_RIMEFROST = ResourceKey.create(Registries.JUKEBOX_SONG, DreadPatch.id("beneath_the_rimefrost"));
+    public static final DeferredItem<Item> MUSIC_DISC_BENEATH_THE_RIMEFROST = ITEMS.registerSimpleItem("music_disc_beneath_the_rimefrost",
+            new Item.Properties().stacksTo(1).rarity(Rarity.RARE).jukeboxPlayable(BENEATH_THE_RIMEFROST));
+    /**
      * Her boss theme (0.72.0): the owner's "Beneath the Permafrost" (tools/music/make_music.py), played once as
      * the queen or Syndrigossa spawns ({@code world/BossMusic}). Its disc, from Syndrigossa's heart, plays a mono
      * copy at 0.7 volume (sounds.json).

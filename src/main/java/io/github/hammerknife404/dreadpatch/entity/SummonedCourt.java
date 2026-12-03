@@ -89,6 +89,10 @@ public final class SummonedCourt {
     /** On a beast of Summon Dread Beast's (0.98.2): its own, so Summon Court's recast leaves it, and its own recast only it. */
     public static final String BEAST_SPELL_KEY = "dreadpatch:beast_spell";
 
+    /** A player's court on foot follows from this far out, and past {@link #PET_TELEPORT} is brought to them: a wolf's (1.0.3). */
+    static final float PET_FOLLOW = 10.0F;
+    static final float PET_TELEPORT = 12.0F;
+
     private static final ParticleOptions CHARCOAL = new DustParticleOptions(new Vector3f(0.078F, 0.086F, 0.114F), 1.6F);
 
     private SummonedCourt() {
@@ -211,14 +215,14 @@ public final class SummonedCourt {
     }
 
     /**
-     * The spell's dread phantoms (0.45.0): {@link PhantomRules#SPELL_COUNT} rise over {@code caster} for
+     * The spell's dread phantoms (0.45.0): {@link PhantomRules#spellCount} rise over {@code caster} for
      * {@link PhantomRules#SPELL_SECONDS}, after dismissing the phantoms they called before. How many rose.
      */
-    public static int raisePhantoms(ServerLevel level, LivingEntity caster) {
+    public static int raisePhantoms(ServerLevel level, LivingEntity caster, int spellLevel) {
         dismiss(level, caster, DreadPhantom.class);
         long expires = level.getGameTime() + PhantomRules.SPELL_SECONDS * 20L;
         int raised = 0;
-        for (int i = 0; i < PhantomRules.SPELL_COUNT; i++) {
+        for (int i = 0; i < PhantomRules.spellCount(spellLevel); i++) {
             if (PhantomCalling.rise(level, caster, expires) != null) {
                 raised++;
             }
@@ -416,10 +420,15 @@ public final class SummonedCourt {
             // A mob's summons stay at the fight they rose to (Syndrigossa flies).
             return;
         }
-        // Between Ice and Fire's melee (2) and its stroll (5), as Iron's summons follow (15 out, to 5; past 25, a teleport).
-        // A fish too (0.93.0), after its leap and bite (1-2), before its breaching (4); never teleported, so it keeps to what it can reach.
+        // Between Ice and Fire's melee (2) and its stroll (5). As a pet follows since 1.0.3 (the owner: "Player summoned dread
+        // court mobs should not break doors pathing. Use pet teleporting logic instead?"; DreadDoors leaves them out): from 10
+        // out, to 5, and past 12 a teleport to their caster's side, a wolf's distances (Iron's summons' 15 and 25 until then).
+        // A fish too (0.93.0), after its leap and bite (1-2), before its breaching (4), as before (15 out, to 5); never
+        // teleported, so it keeps to what it can reach.
         boolean fish = member instanceof DreadFish;
-        member.goalSelector.addGoal(fish ? 3 : 4, new GenericFollowOwnerGoal(member, () -> commander(member), 1.0, 15.0F, 5.0F, false, fish ? Float.MAX_VALUE : 25.0F));
+        member.goalSelector.addGoal(fish ? 3 : 4, fish
+                ? new GenericFollowOwnerGoal(member, () -> commander(member), 1.0, 15.0F, 5.0F, false, Float.MAX_VALUE)
+                : new GenericFollowOwnerGoal(member, () -> commander(member), 1.0, PET_FOLLOW, 5.0F, false, PET_TELEPORT));
     }
 
     /**

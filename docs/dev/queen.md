@@ -120,7 +120,7 @@ Part of the notes for agents working here: [CLAUDE.md](../../CLAUDE.md) has the 
 - Pushed on `RenderLivingEvent.Pre` at lowest priority, popped on Post, as `DreadKnightCrouch`. Seen in the client (2026-11-28): climbing right, but its legs still (0.98.22): a mob's walk animation runs off its movement across, so a client tick climbing works in how far it rose too (a second `walkAnimation.update` for the difference, as vanilla's own: `min(distance × 4, 1)`, 0.4).
 
 **Scuttler bolts** (`entity/ScuttlerBolts`)
-- Every Ice and Fire `DreadScuttlerEntity` spits a weak bolt: 3 + 4%, and 2 s of rime.
+- Every Ice and Fire `DreadScuttlerEntity` spits a weak bolt: 3 + 4% (12% of missing health since 1.0.3, the execute, `spells.md`), and 2 s of rime.
 - At its target 3–12 blocks off, in sight, every 60–80 ticks. The next time is kept in its persistent data.
 - Not while it's rising.
 - It runs from `EntityTickEvent.Post`, since the class is Ice and Fire's.

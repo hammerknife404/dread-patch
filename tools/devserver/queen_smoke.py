@@ -503,27 +503,34 @@ def main():
     check("and to Wither (0.99.2)", "effect give " + target + " minecraft:wither 5", "Unable to apply")
     rcon.run("kill @e[tag=smoke_target]")
 
-    # Her bolt as a player's spell: an armor stand casts it (level 5: 14 damage + 7% of 100: the share by level
-    # since 0.51.0, 3% at level 1 and a point a level) at a golem 6 blocks off.
+    # Her bolt as a player's spell: an armor stand casts it at a golem 6 blocks off. An execute since 1.0.3: level 5's
+    # 7% share is 21% of what the target has lost, so 14 alone into a fresh golem, 14 + 10.5 into one at half.
     rcon.run(golem.format(x=8.5))
     rcon.run('summon minecraft:armor_stand 2.5 200 4.5 {Tags:["smoke_caster"],Rotation:[-90f,0f]}')
     rcon.run("cast @e[tag=smoke_caster,limit=1] dreadpatch:withering_rime_bolt 5")
     time.sleep(1.0)
     hp = health(target)
-    record("her bolt (cast) hits for 14 + 7% of max health at level 5", 76 <= hp <= 81, f"golem health {hp}, expected about 79")
+    record("her bolt (cast) hits a fresh target for 14 at level 5, no execute (1.0.3)", 84 <= hp <= 87, f"golem health {hp}, expected about 86")
     record("her bolt (cast) leaves Withering Rime", has_effect(target, "dreadpatch:withering_rime"), "no Withering Rime on the golem")
+    rcon.run("kill @e[tag=smoke_target]")
+    rcon.run(golem.format(x=8.5))
+    rcon.run("data merge entity " + target + " {Health:50.0f}")
+    rcon.run("cast @e[tag=smoke_caster,limit=1] dreadpatch:withering_rime_bolt 5")
+    time.sleep(1.0)
+    hp = health(target)
+    record("into one at half, 14 + 21% of the 50 it lost (1.0.3)", 24 <= hp <= 27, f"golem health {hp}, expected about 25.5")
     rcon.run("kill @e[tag=smoke_target]")
     rcon.run("kill @e[tag=smoke_caster]")
 
     # No share-of-max-health hit takes more than 20 from anything: the same bolt into a golem given a
-    # dragon's 1,000 health takes 14 + 20 (uncapped, 14 + 80).
+    # dragon's 1,000 health, at half, takes 14 + 20 (uncapped, 14 + 105).
     rcon.run('summon minecraft:iron_golem 8.5 200 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_target"],'
-             'attributes:[{id:"minecraft:generic.max_health",base:1000.0d}],Health:1000.0f}')
+             'attributes:[{id:"minecraft:generic.max_health",base:1000.0d}],Health:500.0f}')
     rcon.run('summon minecraft:armor_stand 2.5 200 4.5 {Tags:["smoke_caster"],Rotation:[-90f,0f]}')
     rcon.run("cast @e[tag=smoke_caster,limit=1] dreadpatch:withering_rime_bolt 5")
     time.sleep(1.0)
     hp = health(target)
-    record("her bolt's share is capped at 20", 963 <= hp <= 967, f"golem health {hp}, expected about 966 (uncapped it'd be 906)")
+    record("her bolt's share is capped at 20", 463 <= hp <= 467, f"golem health {hp}, expected about 466 (uncapped it'd be 381)")
     rcon.run("kill @e[tag=smoke_target]")
     rcon.run("kill @e[tag=smoke_caster]")
     # 0.99.3: its shooter heals its share of their own max health on a hit: a villager at 4 of 20 casts it at level 5
@@ -535,7 +542,12 @@ def main():
     rcon.run("cast @e[tag=smoke_caster,limit=1] dreadpatch:withering_rime_bolt 5")
     time.sleep(1.0)
     healed = health("@e[tag=smoke_caster,limit=1]")
-    record("its shooter heals its share of their own max health (0.99.3)", 5.2 <= healed <= 5.6, f"caster health {healed}, expected 5.4")
+    # (A tick of its withering may have fed it 0.25 by now, 1.0.3.)
+    record("its shooter heals its share of their own max health (0.99.3)", 5.2 <= healed <= 5.9, f"caster health {healed}, expected 5.4")
+    # 1.0.3: its Withering Rime feeds its shooter as the Dread's does: 0.25 a second on Easy, over its 4.5 s.
+    time.sleep(4.5)
+    fed = health("@e[tag=smoke_caster,limit=1]")
+    record("its withering feeds its shooter (1.0.3)", fed >= healed + 0.7, f"caster health {healed} -> {fed}, expected about +1 on Easy")
     rcon.run("kill @e[tag=smoke_target]")
     rcon.run("kill @e[tag=smoke_caster]")
 
@@ -631,7 +643,7 @@ def main():
     after = health(target)
     check("a bolt shatters the crown", crowns, "Test failed")
     record("shattering frees the target", not has_effect(target, "dreadpatch:rimebound"), "still rooted")
-    record("bolt and shrapnel both land (22 + 10)", before - after >= 31, f"health {before} -> {after}")
+    record("bolt and shrapnel both land (14 and its execute's share + 10)", before - after >= 24, f"health {before} -> {after}")
     rcon.run("kill @e[tag=smoke_target]")
     rcon.run("kill @e[tag=smoke_caster]")
     rcon.run("setblock 9 200 5 minecraft:air")
@@ -1547,6 +1559,21 @@ def main():
     lanterned = int(lanterned.group(1)) if lanterned else 0
     record("about one in six spawns with its lantern", 0 < lanterned < 18, f"{lanterned} of 36")
     rcon.run("kill @e[type=dreadpatch:dread_fish,x=44.5,y=202,z=44.5,distance=..4]")
+    # Out of a fight a lantern fish's glow pulse comes every 17-38 s (1.0.3), its first at 17: Glowing only, no Rimefrost
+    # or Whiteout, on a zombie beside the pool. (NoAI: it hunts nothing, so it's at rest.)
+    rcon.run('summon dreadpatch:dread_fish 43.5 198 43.5 {NoAI:1b,PersistenceRequired:1b,Lantern:1b,Tags:["smoke_idle_fish"]}')
+    rcon.run('summon minecraft:zombie 43.5 200 46.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_eel_prey"]}')
+    rcon.run("effect give @e[tag=smoke_eel_prey,limit=1] minecraft:fire_resistance 120 0 true")
+    glowed = False
+    for _ in range(44):
+        time.sleep(0.5)
+        if has_effect(prey, "minecraft:glowing"):
+            glowed = True
+            break
+    record("at rest a lantern fish's glow pulse lights what's near (1.0.3)", glowed, "no Glowing on the zombie within 22 s")
+    record("Glowing only, at rest", not has_effect(prey, "dreadpatch:rimefrost") and not has_effect(prey, "dreadpatch:whiteout"), "it took the fight's pulse")
+    rcon.run("kill @e[tag=smoke_eel_prey]")
+    rcon.run("kill @e[tag=smoke_idle_fish]")
     # An alpha (0.80.0, the owner: "A mix of heavy natural armor and slow easy to read attacks. Hit hrd and with
     # knockback."): summoned at an alpha's size (its build set as it loads), it has 14 armour, 4 toughness, knockback
     # 1.5, a bite 1.75 times its size's; and against a zombie it still lands its slow, wound-up bite.
@@ -1621,6 +1648,11 @@ def main():
     time.sleep(0.5)
     n = phantoms_of_caster()
     record("a new cast replaces the last (still 2)", n == 2, f"{n} standing")
+    # Three levels since 1.0.3: 5 at level 3.
+    rcon.run("cast @e[tag=smoke_caster,limit=1] dreadpatch:summon_dread_phantoms 3")
+    time.sleep(0.5)
+    n = phantoms_of_caster()
+    record("at level 3 it calls 5 (1.0.3)", n == 5, f"{n} standing")
     rcon.run('execute as @e[type=dreadpatch:dread_phantom,nbt={Summoner:[I;7,7,7,7]}] run data merge entity @s {NeoForgeData:{"dreadpatch:court_expires":0L}}')
     time.sleep(1.5)
     n = phantoms_of_caster()
@@ -3466,6 +3498,8 @@ def main():
         rcon.run("loot spawn 20.5 221 12.5 loot dreadpatch:chests/spire_summit")
     discs = count("dreadpatch:music_disc_entombed_in_rimefrost")
     record("spire summit chests hold the disc now and then", 1 <= discs <= 20, f"{discs} in 60 chests")
+    discs = count("dreadpatch:music_disc_beneath_the_rimefrost")
+    record("and Beneath the Rimefrost's (1.0.3)", 1 <= discs <= 20, f"{discs} in 60 chests")
     rcon.run("kill @e[type=item]")
 
     # Her boss theme (0.72.0): a fresh queen or Syndrigossa is marked as she spawns (the start goes to players

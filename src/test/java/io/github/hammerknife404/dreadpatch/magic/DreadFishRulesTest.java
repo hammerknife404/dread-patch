@@ -230,4 +230,44 @@ class DreadFishRulesTest {
         Assertions.assertEquals(0.0F, DreadFishRules.movementPitch(0.01, 0.01));
         Assertions.assertEquals(0.0F, DreadFishRules.movementPitch(0.0, 0.4), 1.0E-3F);
     }
+
+    @Test
+    void atRestItsLureRestsSwingsOutAndBack() {
+        int seed = 12345;
+        // Each slot starts at rest, mostly drawn in.
+        org.junit.jupiter.api.Assertions.assertEquals(0.0F, DreadFishRules.idleOut(seed, 0.0F), 1e-6F);
+        float lowest = 1.0F;
+        float highest = 0.0F;
+        boolean held = false;
+        float last = DreadFishRules.idleReach(seed, 0.0F);
+        for (int t = 0; t < DreadFishRules.IDLE_CYCLE_MAX * 4; t++) {
+            float reach = DreadFishRules.idleReach(seed, t);
+            lowest = Math.min(lowest, reach);
+            highest = Math.max(highest, reach);
+            held |= DreadFishRules.idleOut(seed, t) == 1.0F;
+            // Slowly: never more than a reach step a tick, so the eased reach follows it.
+            org.junit.jupiter.api.Assertions.assertTrue(Math.abs(reach - last) <= DreadFishRules.REACH_STEP, "jumped at " + t);
+            last = reach;
+        }
+        org.junit.jupiter.api.Assertions.assertTrue(held, "never held out");
+        org.junit.jupiter.api.Assertions.assertTrue(lowest < 0.1F && lowest >= 0.0F, "lowest " + lowest);
+        org.junit.jupiter.api.Assertions.assertTrue(highest > 0.8F && highest <= 1.0F, "highest " + highest);
+    }
+
+    @Test
+    void heldOutItsLightBeats() {
+        float lo = 1.0F;
+        float hi = 0.0F;
+        for (int t = 0; t < DreadFishRules.IDLE_BEAT; t++) {
+            lo = Math.min(lo, DreadFishRules.beatLevel(t));
+            hi = Math.max(hi, DreadFishRules.beatLevel(t));
+        }
+        org.junit.jupiter.api.Assertions.assertTrue(lo < DreadFishRules.IDLE_BEAT_LOW + 0.05F && hi > 0.95F, lo + " to " + hi);
+    }
+
+    @Test
+    void itsGlowAtRestComesEvery17To38Seconds() {
+        org.junit.jupiter.api.Assertions.assertEquals(17 * 20, DreadFishRules.idleGlowTicks(0.0));
+        org.junit.jupiter.api.Assertions.assertTrue(DreadFishRules.idleGlowTicks(0.9999) <= 38 * 20);
+    }
 }

@@ -39,6 +39,11 @@
     },
     {
       "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.1}],
+      "entries": [{"type": "minecraft:item", "name": "dreadpatch:music_disc_beneath_the_rimefrost"}]
+    },
+    {
+      "rolls": 1,
       "conditions": [{"condition": "minecraft:random_chance", "chance": 0.5}],
       "entries": [
         {

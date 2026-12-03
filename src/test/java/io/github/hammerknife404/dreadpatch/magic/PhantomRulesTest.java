@@ -63,4 +63,14 @@ class PhantomRulesTest {
         // Its swoop heard close by: at most 16 blocks (a volume of 1 or less).
         Assertions.assertTrue(PhantomRules.SWOOP_VOLUME * PhantomRules.VOLUME <= 1.0F);
     }
+
+    @Test
+    void theSpellCallsTwoThreeOrFiveByLevel() {
+        org.junit.jupiter.api.Assertions.assertEquals(3, PhantomRules.SPELL_MAX_LEVEL);
+        org.junit.jupiter.api.Assertions.assertEquals(2, PhantomRules.spellCount(1));
+        org.junit.jupiter.api.Assertions.assertEquals(3, PhantomRules.spellCount(2));
+        org.junit.jupiter.api.Assertions.assertEquals(5, PhantomRules.spellCount(3));
+        org.junit.jupiter.api.Assertions.assertEquals(2, PhantomRules.spellCount(0));
+        org.junit.jupiter.api.Assertions.assertEquals(5, PhantomRules.spellCount(9));
+    }
 }
