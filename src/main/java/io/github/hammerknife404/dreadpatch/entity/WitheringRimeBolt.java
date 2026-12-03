@@ -85,7 +85,10 @@ public class WitheringRimeBolt extends AbstractMagicProjectile {
         boolean hurt = DamageSources.applyDamage(target, amount, ModRegistries.WITHERING_RIME_BOLT_SPELL.get().getDamageSource(this, this.getOwner()));
         // Its shooter heals on a hit, a reverse execute (1.0.4, RimeBoltRules.heal): of what they've lost.
         if (hurt && target instanceof LivingEntity && this.getOwner() instanceof LivingEntity shooter && shooter.isAlive()) {
-            float heal = RimeBoltRules.heal(this.maxHealthShare, shooter.getMaxHealth(), shooter.getHealth());
+            // Hers capped lower (1.0.5).
+            float heal = shooter instanceof DreadQueen
+                    ? RimeBoltRules.queenHeal(this.maxHealthShare, shooter.getMaxHealth(), shooter.getHealth())
+                    : RimeBoltRules.heal(this.maxHealthShare, shooter.getMaxHealth(), shooter.getHealth());
             if (heal > 0.0F) {
                 shooter.heal(heal);
             }

@@ -56,6 +56,17 @@ public final class RimeBoltRules {
         return bonus(share, shooterMaxHealth, shooterHealth);
     }
 
+    /**
+     * Her own heal from a hit is capped lower (1.0.5, the owner: "Perhaps a smaller range on the queens upper limit?"):
+     * at 20 a bolt every 4 s, the reverse execute kept her up too well once hurt.
+     */
+    public static final float QUEEN_HEAL_CAP = 10.0F;
+
+    /** {@link #heal}, at most {@link #QUEEN_HEAL_CAP}: the queen's. */
+    public static float queenHeal(float share, float maxHealth, float health) {
+        return Math.min(QUEEN_HEAL_CAP, heal(share, maxHealth, health));
+    }
+
     /** The queen's bolt on a difficulty (its id: 0 Peaceful to 3 Hard). */
     public static float queenShare(int difficulty) {
         return difficulty >= HARD ? QUEEN_HARD_SHARE : QUEEN_SHARE;
