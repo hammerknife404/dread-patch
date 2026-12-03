@@ -533,8 +533,8 @@ def main():
     record("her bolt's share is capped at 20", 463 <= hp <= 467, f"golem health {hp}, expected about 466 (uncapped it'd be 381)")
     rcon.run("kill @e[tag=smoke_target]")
     rcon.run("kill @e[tag=smoke_caster]")
-    # 0.99.3: its shooter heals its share of their own max health on a hit: a villager at 4 of 20 casts it at level 5
-    # (7%) into the same big golem: 1.4, to 5.4.
+    # 1.0.4: its shooter heals on a hit, a reverse execute: a villager at 4 of 20 casts it at level 5 (21% of what it has
+    # lost) into the same big golem: 3.36 of the 16 it lost, to 7.36.
     rcon.run('summon minecraft:iron_golem 8.5 200 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_target"],'
              'attributes:[{id:"minecraft:generic.max_health",base:1000.0d}],Health:1000.0f}')
     rcon.run('summon minecraft:villager 2.5 200 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_caster"],Rotation:[-90f,0f],Health:4.0f}')
@@ -543,7 +543,7 @@ def main():
     time.sleep(1.0)
     healed = health("@e[tag=smoke_caster,limit=1]")
     # (A tick of its withering may have fed it 0.25 by now, 1.0.3.)
-    record("its shooter heals its share of their own max health (0.99.3)", 5.2 <= healed <= 5.9, f"caster health {healed}, expected 5.4")
+    record("its shooter heals 21% of what they've lost (1.0.4)", 7.2 <= healed <= 7.9, f"caster health {healed}, expected 7.36")
     # 1.0.3: its Withering Rime feeds its shooter as the Dread's does: 0.25 a second on Easy, over its 4.5 s.
     time.sleep(4.5)
     fed = health("@e[tag=smoke_caster,limit=1]")

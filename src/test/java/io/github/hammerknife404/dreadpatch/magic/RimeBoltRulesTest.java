@@ -35,10 +35,13 @@ class RimeBoltRulesTest {
     }
 
     @Test
-    void itsShooterHealsItsShareOfTheirOwnHealth() {
-        // A player's at level 3 (5%), 20 health: 1.
-        Assertions.assertEquals(1.0F, RimeBoltRules.heal(RimeBoltRules.spellShare(3), 20.0F), 1e-5F);
-        // Her 8% on Hard of 300 would be 24: capped at 20.
-        Assertions.assertEquals(20.0F, RimeBoltRules.heal(RimeBoltRules.QUEEN_HARD_SHARE, 300.0F), 1e-5F);
+    void itsShooterHealsAReverseExecute() {
+        // A player's at level 3 (5%): 15% of what they've lost. Nothing whole, 1.5 at half of 20, 2.4 at 4 of 20.
+        float share = RimeBoltRules.spellShare(3);
+        Assertions.assertEquals(0.0F, RimeBoltRules.heal(share, 20.0F, 20.0F), 1e-5F);
+        Assertions.assertEquals(1.5F, RimeBoltRules.heal(share, 20.0F, 10.0F), 1e-5F);
+        Assertions.assertEquals(2.4F, RimeBoltRules.heal(share, 20.0F, 4.0F), 1e-5F);
+        // Her 24% on Hard, at 100 of 300, would be 48: capped at 20.
+        Assertions.assertEquals(20.0F, RimeBoltRules.heal(RimeBoltRules.QUEEN_HARD_SHARE, 300.0F, 100.0F), 1e-5F);
     }
 }
