@@ -120,6 +120,10 @@
           "to": "dreadpatch:block/dread_web"
         },
         {
+          "from": "minecraft:item/music_disc_ward",
+          "to": "dreadpatch:item/music_disc_beneath_the_rimefrost"
+        },
+        {
           "from": "minecraft:item/music_disc_otherside",
           "to": "dreadpatch:item/music_disc_beneath_the_permafrost"
         },

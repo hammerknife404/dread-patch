@@ -21,6 +21,20 @@ class RimeBoltRulesTest {
     }
 
     @Test
+    void itsBonusIsAnExecute() {
+        // Level 3 (5%): 15% of what's missing. Nothing on a fresh 100-health target, 7.5 at half, 13.5 at a tenth.
+        float share = RimeBoltRules.spellShare(3);
+        assertEquals(0.0F, RimeBoltRules.bonus(share, 100.0F, 100.0F), 1e-5F);
+        assertEquals(7.5F, RimeBoltRules.bonus(share, 100.0F, 50.0F), 1e-5F);
+        assertEquals(13.5F, RimeBoltRules.bonus(share, 100.0F, 10.0F), 1e-5F);
+        // Its old max-health bonus at a third lost.
+        assertEquals(share * 300.0F, RimeBoltRules.bonus(share, 300.0F, 200.0F), 1e-4F);
+        // Capped at 20 on a big target.
+        assertEquals(20.0F, RimeBoltRules.bonus(share, 1000.0F, 100.0F), 1e-5F);
+        assertEquals(0.15F, RimeBoltRules.missingShare(share), 1e-6F);
+    }
+
+    @Test
     void itsShooterHealsItsShareOfTheirOwnHealth() {
         // A player's at level 3 (5%), 20 health: 1.
         Assertions.assertEquals(1.0F, RimeBoltRules.heal(RimeBoltRules.spellShare(3), 20.0F), 1e-5F);

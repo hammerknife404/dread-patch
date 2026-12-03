@@ -87,6 +87,10 @@ public class DreadFish extends Monster implements IDreadMob {
     public static final byte PULSE_EVENT = 101;
 
     private int auraCooldown = DreadFishRules.AURA_MIN_TICKS;
+    /** Ticks till its glow pulse at rest (1.0.3), its lantern's only. */
+    private int idleGlowCooldown = DreadFishRules.IDLE_GLOW_MIN;
+    /** At rest (1.0.3): not hunting or swimming about, so its lure runs its idle cycle. Worked out on both sides. */
+    private boolean idle;
     private int frenzy;
     private int lungeCooldown;
     /** On a client: the tick it last pulsed. */
@@ -352,7 +356,10 @@ public class DreadFish extends Monster implements IDreadMob {
         // Its lure reaches out while it hunts or swims about, and draws in while it's still: by how far it really went
         // (0.98.11; a client's motion comes in now and then and decays between, so its lure wobbled in and out).
         this.reachO = this.reach;
-        this.reach = DreadFishRules.reachToward(this.reach, this.isAggressive() || dx * dx + dz * dz > 1.0E-4);
+        // At rest since 1.0.3 its lure runs its own slow cycle (DreadFishRules.idleReach): a lazy bob mostly in, out a while,
+        // and back; drawn in all the way until then.
+        this.idle = !(this.isAggressive() || dx * dx + dz * dz > 1.0E-4);
+        this.reach = DreadFishRules.reachToward(this.reach, this.idle ? DreadFishRules.idleReach(this.seed(), this.level().getGameTime()) : 1.0F);
         if (this.level().isClientSide() && this.firstDrawn) {
             // Its first tick drawn: its states as they are, not eased in from nothing (0.98.11).
             this.firstDrawn = false;
@@ -407,6 +414,15 @@ public class DreadFish extends Monster implements IDreadMob {
         boolean fighting = target != null && target.isAlive() && prey(target);
         if (!fighting) {
             this.auraCooldown = Math.max(this.auraCooldown, DreadFishRules.AURA_MIN_TICKS / 2);
+            // Out of a fight, a lantern's glow pulse now and then (1.0.3, the owner: "just to mess with the rogues"): Glowing
+            // only, asked.
+            if (this.hasLantern() && --this.idleGlowCooldown <= 0) {
+                this.idleGlowCooldown = DreadFishRules.idleGlowTicks(this.random.nextDouble());
+                if (this.level() instanceof ServerLevel level) {
+                    this.glow(level);
+                    this.flare(level);
+                }
+            }
             return;
         }
         // A Glowing target sends it into a Frenzy (0.76.0): a lantern fish's pulse lights its prey for the rest.
@@ -455,13 +471,26 @@ public class DreadFish extends Monster implements IDreadMob {
         if (caught) {
             this.frenzy = DreadFishRules.FRENZY_TICKS;
         }
-        // Its lure lights up everything it reaches (0.75.1, the owner): Glowing on every other living thing in
-        // the pulse, the Dread too, but no Dread Fish.
+        this.glow(level);
+        this.flare(level);
+    }
+
+    /**
+     * Its lure lights up everything it reaches (0.75.1, the owner): Glowing on every other living thing within
+     * {@link DreadFishRules#AURA_RADIUS}, the Dread too, but no Dread Fish. Its pulse in a fight, and alone at rest (1.0.3).
+     */
+    void glow(ServerLevel level) {
+        double radius = DreadFishRules.AURA_RADIUS;
         for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(radius),
                 entity -> !(entity instanceof DreadFish) && entity.isAlive() && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(entity)
                         && entity.distanceToSqr(this) <= radius * radius)) {
             entity.addEffect(new MobEffectInstance(MobEffects.GLOWING, DreadFishRules.AURA_EFFECT_TICKS), this);
         }
+    }
+
+    /** A pulse's look and sound: its lure flares on every client, a ring of frost, its sound. */
+    void flare(ServerLevel level) {
+        double radius = DreadFishRules.AURA_RADIUS;
         level.broadcastEntityEvent(this, PULSE_EVENT);
         Vec3 lure = this.lantern();
         level.sendParticles(ParticleTypes.GLOW, lure.x, lure.y, lure.z, 6, 0.1, 0.1, 0.1, 0.02);
@@ -515,7 +544,19 @@ public class DreadFish extends Monster implements IDreadMob {
             return 0.0F;
         }
         float time = this.tickCount + partialTick;
-        return Math.max(DreadFishRules.flareLevel(time - this.flaredAt), DreadFishRules.lureLevel(this.getUUID().hashCode(), time));
+        float flicker = DreadFishRules.lureLevel(this.seed(), time);
+        if (this.idle) {
+            // Held out at rest, it beats steadily rather than flickering (1.0.3), by how far out its cycle is.
+            float clock = this.level().getGameTime() + partialTick;
+            float out = DreadFishRules.idleOut(this.seed(), clock);
+            flicker += (DreadFishRules.beatLevel(clock) - flicker) * out;
+        }
+        return Math.max(DreadFishRules.flareLevel(time - this.flaredAt), flicker);
+    }
+
+    /** Its own seed for its lure's flicker and idle cycle: the same on every side. */
+    private int seed() {
+        return this.getUUID().hashCode();
     }
 
     /** A bite: its own damage, then a chance of Withering Rime (laid by it, so the queen's siphon passes it by). */

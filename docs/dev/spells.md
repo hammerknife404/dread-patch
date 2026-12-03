@@ -41,12 +41,14 @@ Her spells (levels 1–5; Create Rimefrost Dragon and Summon Dread Phantoms have
 **Death messages:** a spell's damage source (`getDamageSource`) dies as `death.attack.<spell id>` (Iron's `SpellDamageSource`: victim, then caster). The bolt's (also used by Beater's Decree) and the crown's (its shards) are in our lang, from 0.33.1; until then a death showed the raw key.
 
 **Withering Rime-Bolt** (`entity/WitheringRimeBolt`, `spell/WitheringRimeBoltSpell`)
-- **What it is:** an Iron's `AbstractMagicProjectile`. Flat damage plus a share of max health go through Iron's `DamageSources.applyDamage`, so Ice resistance counts; then it applies Withering Rime.
-- **Numbers:**
+- **What it is:** an Iron's `AbstractMagicProjectile`. Flat damage plus a share of the target's missing health go through Iron's `DamageSources.applyDamage`, so Ice resistance counts; then it applies Withering Rime.
+- **An execute** (1.0.3, the owner: "Consider changing withing rimebolts percentage of remaining health as bonus damage instead, or invert it as an execute type spell?"; asked: the execute): its bonus is `RimeBoltRules.EXECUTE_FACTOR` (3) times its share, of what the target has lost (`RimeBoltRules.bonus`), capped at 20; nothing on a fresh target, its old max-health bonus at a third lost, twice it at two thirds. Every bolt (hers, the spell's, the scuttlers'). The tooltip shows the missing-health share (`ui.dreadpatch.missing_health_share`). Until 1.0.3 a share of max health.
+- **Numbers** (its share; the execute's is 3 times it):
   - hers: 8 + 5% (8% on Hard), and 4.5 s of rime (15% until 0.51.0);
   - the spell: (6 + 2/level) + (2 + level)% (`RimeBoltRules`: 3% at level 1, 7% at 5; 8% flat until 0.51.0).
 - **Pass-through:** a queen's bolt passes through the Dread, and anyone's passes through its caster's own husk.
-- **It heals its shooter** (0.99.1, the owner: "Withering Rime-Bolt heals the caster for half of the percentage of heath damage bonus"; asked: everyone who fires it; 0.99.3, the owner: "Wither rime-bolts initial heal is based on the percentage bonus itself. So the players version has 5% bonus, so the player is healed for 5% of their max hp"): `RimeBoltRules.heal`, on a hit that hurts, the bolt's share of the shooter's own max health, capped at 20 as its damage bonus is (ours: her 8% on Hard would heal her 24 a bolt). 0.99.1 healed half the bonus that landed. Probed: a villager at 4 of 20 casting it at 5 (7%) rose to 5.4.
+- **It heals its shooter** (0.99.1, the owner: "Withering Rime-Bolt heals the caster for half of the percentage of heath damage bonus"; asked: everyone who fires it; 0.99.3, the owner: "Wither rime-bolts initial heal is based on the percentage bonus itself. So the players version has 5% bonus, so the player is healed for 5% of their max hp"): `RimeBoltRules.heal`, on a hit that hurts, the bolt's share of the shooter's own max health, capped at 20 as its damage bonus is (ours: her 8% on Hard would heal her 24 a bolt). 0.99.1 healed half the bonus that landed. Probed: a villager at 4 of 20 casting it at 5 (7%) rose to 5.4. Its share, not the execute's (1.0.3: 9-21% of max health a hit would be too much).
+- **Its withering feeds its shooter** (1.0.3, the owner: "Withering Rimebolt fire from the player heals the player like the dread queen or syndragossa's does from the dot"; asked: the Dread's rate): the bolt lays its Withering Rime through `RimeSiphon.layFromBolt`, which marks the layer a bolt's, so each tick it withers its shooter (a player too; found by UUID, players first) heals `RimeSiphon.dreadHeal` (0.25/0.5/1 by difficulty) while within 32, as any Dread mob's own does. Her bolt still feeds her at her rate.
 - **Look:** drawn only by particles: Syndrigossa's breath mix, smaller.
 
 **Rimefire Crown** (`entity/RimefireCrown`, `magic/CrownShape`, `spell/RimefireCrownSpell`)
@@ -89,7 +91,8 @@ Her spells (levels 1–5; Create Rimefrost Dragon and Summon Dread Phantoms have
 - **Its targeting is replaced** on every `EntityJoinLevelEvent` (goals aren't saved):
   - Ice and Fire's dread mobs target every player and every non-Dread living thing, so all their target goals are removed (`targetSelector.removeAllGoals`);
   - in their place Iron's `SummonedZombie`'s: `GenericOwnerHurtByTargetGoal` 1, `GenericOwnerHurtTargetGoal` 2, `GenericCopyOwnerTargetGoal` 3, vanilla `HurtByTargetGoal` 4, `GenericProtectOwnerTargetGoal` 5;
-  - and `GenericFollowOwnerGoal` at 4 (Ice and Fire's melee is 2, its stroll 5), as Iron's summons follow: from 15 blocks out to 5, teleporting past 25.
+  - and `GenericFollowOwnerGoal` at 4 (Ice and Fire's melee is 2, its stroll 5): since 1.0.3 as a pet follows (the owner: "Player summoned dread court mobs should not break doors pathing. Use pet teleporting logic instead?"), from `PET_FOLLOW` (10) out to 5, teleporting past `PET_TELEPORT` (12), a wolf's; Iron's summons' 15 and 25 until then. A mob's summons (`court_unbound`) don't follow.
+  - **No doors** (1.0.3): `DreadDoors.breaker` leaves out a player's members (`SummonedCourt.playersOwn`), so they get no door breaking, no `ShutInGoal`, and their navigation keeps its default (no path through a closed door). A mob's summons still break them.
 - **What it may fight** (`CourtRules.mayFight`, by `Stance`):
   - its caster's side (the caster, their team, pets, Iron's summons, their court and husk): never;
   - the Dread: never;

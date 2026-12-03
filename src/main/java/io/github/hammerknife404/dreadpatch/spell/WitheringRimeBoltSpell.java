@@ -17,7 +17,7 @@ import java.util.List;
 
 /**
  * Her necrotic bolt as an Ice spell (so Ice spell power, the Cursium Mage set and the Codex of Malice
- * all count): Ice damage from spell power, plus a share of the target's max health, plus Withering
+ * all count): Ice damage from spell power, plus a share of the target's missing health (1.0.3), plus Withering
  * Rime. Only she drops it: kept out of Iron's random loot and the scroll forge.
  */
 public class WitheringRimeBoltSpell extends RimefrostSpell {
@@ -53,7 +53,7 @@ public class WitheringRimeBoltSpell extends RimefrostSpell {
     public List<MutableComponent> getUniqueInfo(int spellLevel, LivingEntity caster) {
         return List.of(
                 Component.translatable("ui.irons_spellbooks.damage", Utils.stringTruncation(this.getDamage(spellLevel, caster), 2)),
-                Component.translatable("ui.dreadpatch.max_health_share", Utils.stringTruncation(RimeBoltRules.spellShare(spellLevel) * 100, 0)),
+                Component.translatable("ui.dreadpatch.missing_health_share", Utils.stringTruncation(RimeBoltRules.missingShare(RimeBoltRules.spellShare(spellLevel)) * 100, 0)),
                 Component.translatable("ui.dreadpatch.withering_rime_seconds", Utils.stringTruncation(RIME_TICKS / 20.0F, 1)));
     }
 

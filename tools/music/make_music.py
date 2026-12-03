@@ -30,7 +30,7 @@ TRACKS = {
     "beneath_the_rimefrost": "Beneath_the_Rimefrost.mp4",
 }
 # The tracks with a music disc.
-DISCS = {"entombed_in_rimefrost", "beneath_the_permafrost"}
+DISCS = {"entombed_in_rimefrost", "beneath_the_permafrost", "beneath_the_rimefrost"}  # the last since 1.0.3
 TARGET_LUFS = -17.0
 # Vorbis quality: 4 is about 128 kb/s stereo, vanilla's own music is near it.
 QUALITY = {"music": 4, "records": 3}

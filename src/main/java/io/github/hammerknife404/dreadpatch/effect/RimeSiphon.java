@@ -39,6 +39,9 @@ import java.util.WeakHashMap;
  * application"), never a partner it's bonded to, and (the owner: "And can only apply 1 stack per target") a Dread mob's
  * laying on someone already withering only renews it, never deepening it ({@link #onApplicable}; the queen's and
  * Syndrigossa's own are hers as before).
+ * <p>Since 1.0.3 (the owner: "Withering Rimebolt fire from the player heals the player like the dread queen or syndragossa's
+ * does from the dot"; asked, at the Dread's rate) the Withering Rime a Withering Rime-Bolt lays ({@link #layFromBolt}) feeds
+ * its shooter, whoever it is, at {@link #dreadHeal}, as another Dread mob's does.
  */
 public final class RimeSiphon {
     public static final double RANGE = 32.0;
@@ -54,8 +57,11 @@ public final class RimeSiphon {
     /** Server thread only: who laid each living thing's Withering Rime, and whether she was a queen. */
     private static final Map<LivingEntity, Layer> LAID_BY = new WeakHashMap<>();
 
-    private record Layer(UUID id, boolean queen, boolean dread) {
+    private record Layer(UUID id, boolean queen, boolean dread, boolean bolt) {
     }
+
+    /** Set while a bolt lays its Withering Rime, server thread only. */
+    private static boolean laidByBolt;
 
     private RimeSiphon() {
     }
@@ -88,9 +94,19 @@ public final class RimeSiphon {
         Entity source = event.getEffectSource();
         if (source != null) {
             LAID_BY.put(entity, new Layer(source.getUUID(), source instanceof DreadQueen,
-                    RisenDread.dread(source)));
+                    RisenDread.dread(source), laidByBolt));
         } else {
             LAID_BY.remove(entity);
+        }
+    }
+
+    /** A Withering Rime-Bolt lays its Withering Rime on {@code victim}: it feeds {@code shooter} (1.0.3). */
+    public static void layFromBolt(LivingEntity victim, MobEffectInstance rime, @Nullable Entity shooter) {
+        laidByBolt = true;
+        try {
+            victim.addEffect(rime, shooter);
+        } finally {
+            laidByBolt = false;
         }
     }
 
@@ -124,12 +140,16 @@ public final class RimeSiphon {
     /** Her withering has just taken health from {@code victim}: the queen who laid it, if near, is fed. */
     static void feed(LivingEntity victim) {
         Layer layer = LAID_BY.get(victim);
-        if (layer == null || !(layer.queen() || layer.dread()) || !(victim.level() instanceof ServerLevel level)) {
+        if (layer == null || !(layer.queen() || layer.dread() || layer.bolt()) || !(victim.level() instanceof ServerLevel level)) {
             return;
         }
         if (!layer.queen()) {
-            // Any other of the Dread's: it's fed what its victim loses.
-            if (level.getEntity(layer.id()) instanceof LivingEntity dread && dread.isAlive() && dread.distanceToSqr(victim) <= RANGE * RANGE
+            // Any other of the Dread's, or a bolt's shooter (a player: by UUID, a player first): it's fed what its victim loses.
+            Entity found = level.getPlayerByUUID(layer.id());
+            if (found == null) {
+                found = level.getEntity(layer.id());
+            }
+            if (found instanceof LivingEntity dread && dread.isAlive() && dread.distanceToSqr(victim) <= RANGE * RANGE
                     && dread.getHealth() < dread.getMaxHealth()) {
                 dread.heal(dreadHeal(level.getDifficulty()));
                 level.sendParticles(ParticleTypes.SNOWFLAKE, dread.getX(), dread.getY(0.6), dread.getZ(), 2, 0.3, 0.4, 0.3, 0.01);

@@ -53,8 +53,13 @@ public final class DreadDoors {
         gameBus.addListener(DreadDoors::onTick);
     }
 
+    /**
+     * Whether it breaks doors. Not a player's summons (1.0.3, the owner: "Player summoned dread court mobs should not break
+     * doors pathing. Use pet teleporting logic instead?"): they neither break nor path through a door, and catch up with
+     * their caster as a pet does ({@link SummonedCourt}).
+     */
     static boolean breaker(Object entity) {
-        return entity instanceof Mob mob && RisenDread.dread(mob) && !(mob instanceof DragonBaseEntity)
+        return entity instanceof Mob mob && RisenDread.dread(mob) && !SummonedCourt.playersOwn(mob) && !(mob instanceof DragonBaseEntity)
                 && !(mob instanceof AbstractHorse) && mob.getNavigation() instanceof GroundPathNavigation;
     }
 

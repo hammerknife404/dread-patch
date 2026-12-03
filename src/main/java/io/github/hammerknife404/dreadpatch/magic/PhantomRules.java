@@ -44,9 +44,18 @@ public final class PhantomRules {
     public static final int CALL_RETRY = 20;
     public static final int MAX_STANDING = 4;
 
-    /** The spell (scroll only): how many, and for how long. */
-    public static final int SPELL_COUNT = 2;
+    /**
+     * The spell (scroll only): how many by its level, and for how long. Three levels since 1.0.3 (the owner: "Dread Phantom
+     * spell goes to level 3 legendary - rank 2 summons 3 and rank 3 summons 5"); one level of 2 until then.
+     */
+    static final int[] SPELL_COUNTS = {2, 3, 5};
+    public static final int SPELL_MAX_LEVEL = SPELL_COUNTS.length;
     public static final int SPELL_SECONDS = 60;
+
+    /** How many the spell calls at {@code level} (1 to {@link #SPELL_MAX_LEVEL}, clamped). */
+    public static int spellCount(int level) {
+        return SPELL_COUNTS[Math.max(1, Math.min(SPELL_MAX_LEVEL, level)) - 1];
+    }
 
     /** Vanilla's difficulty ids. */
     public static final int EASY = 1;
