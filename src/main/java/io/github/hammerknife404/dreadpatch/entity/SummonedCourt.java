@@ -89,10 +89,6 @@ public final class SummonedCourt {
     /** On a beast of Summon Dread Beast's (0.98.2): its own, so Summon Court's recast leaves it, and its own recast only it. */
     public static final String BEAST_SPELL_KEY = "dreadpatch:beast_spell";
 
-    /** A player's court on foot follows from this far out, and past {@link #PET_TELEPORT} is brought to them: a wolf's (1.0.3). */
-    static final float PET_FOLLOW = 10.0F;
-    static final float PET_TELEPORT = 12.0F;
-
     private static final ParticleOptions CHARCOAL = new DustParticleOptions(new Vector3f(0.078F, 0.086F, 0.114F), 1.6F);
 
     private SummonedCourt() {
@@ -420,15 +416,12 @@ public final class SummonedCourt {
             // A mob's summons stay at the fight they rose to (Syndrigossa flies).
             return;
         }
-        // Between Ice and Fire's melee (2) and its stroll (5). As a pet follows since 1.0.3 (the owner: "Player summoned dread
-        // court mobs should not break doors pathing. Use pet teleporting logic instead?"; DreadDoors leaves them out): from 10
-        // out, to 5, and past 12 a teleport to their caster's side, a wolf's distances (Iron's summons' 15 and 25 until then).
-        // A fish too (0.93.0), after its leap and bite (1-2), before its breaching (4), as before (15 out, to 5); never
-        // teleported, so it keeps to what it can reach.
+        // Between Ice and Fire's melee (2) and its stroll (5), as Iron's summons follow (15 out, to 5; past 25, a teleport).
+        // 1.0.3 kept them at a wolf's 10 and 12; 1.0.6 (the owner: "Allow the player court to wander as they could before,
+        // just minus the door breaking") put back the roaming, DreadDoors still leaving them out.
+        // A fish too (0.93.0), after its leap and bite (1-2), before its breaching (4); never teleported, so it keeps to what it can reach.
         boolean fish = member instanceof DreadFish;
-        member.goalSelector.addGoal(fish ? 3 : 4, fish
-                ? new GenericFollowOwnerGoal(member, () -> commander(member), 1.0, 15.0F, 5.0F, false, Float.MAX_VALUE)
-                : new GenericFollowOwnerGoal(member, () -> commander(member), 1.0, PET_FOLLOW, 5.0F, false, PET_TELEPORT));
+        member.goalSelector.addGoal(fish ? 3 : 4, new GenericFollowOwnerGoal(member, () -> commander(member), 1.0, 15.0F, 5.0F, false, fish ? Float.MAX_VALUE : 25.0F));
     }
 
     /**

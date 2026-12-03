@@ -1,6 +1,6 @@
 package io.github.hammerknife404.dreadpatch.entity;
 
-import com.iafenvoy.iceandfire.entity.DreadBeastEntity;
+import com.iafenvoy.iceandfire.entity.DragonBaseEntity;
 import com.iafenvoy.iceandfire.entity.DreadScuttlerEntity;
 import io.github.hammerknife404.dreadpatch.DreadPatch;
 import io.github.hammerknife404.dreadpatch.magic.DreadFishRules;
@@ -11,9 +11,12 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.FlyingMob;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.animal.WaterAnimal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -24,6 +27,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Comparator;
 import java.util.EnumSet;
+import java.util.function.BooleanSupplier;
 
 /**
  * The Dread eating what's dropped (0.83.0, the owner: "Extend the food eating behavior of the dread fish to the dread
@@ -73,13 +77,23 @@ public final class DreadFeeding {
                 .stream().findFirst().ifPresent(item -> eat(scuttler, item));
     }
 
-    /** Goals aren't saved: a Dread Beast's or a scuttler's is added each time it joins a level. */
+    /**
+     * Goals aren't saved: a Dread mob's is added each time it joins a level. Beasts and scuttlers until 1.0.6; since then
+     * (the owner: "all dread hunger can eat") every Dread mob on the ground, Ice and Fire's thralls, ghouls, knights, liches
+     * and horses and the risen among them; the fish and phantoms have their own, dragons Ice and Fire's hunger, and the
+     * queen her own after a rest ({@link DreadQueen}).
+     */
     private static void onJoin(EntityJoinLevelEvent event) {
-        if (!event.getLevel().isClientSide() && (event.getEntity() instanceof DreadBeastEntity || event.getEntity() instanceof DreadScuttlerEntity)) {
-            Mob mob = (Mob) event.getEntity();
+        if (!event.getLevel().isClientSide() && event.getEntity() instanceof Mob mob && eatsOnFoot(mob)) {
             mob.goalSelector.addGoal(HURT_PRIORITY, new EatDroppedGoal(mob, BEAST_SEARCH, Boolean.TRUE));
             mob.goalSelector.addGoal(WHOLE_PRIORITY, new EatDroppedGoal(mob, BEAST_SEARCH, Boolean.FALSE));
         }
+    }
+
+    /** Whether {@code mob} is one of the Dread that eats with {@link EatDroppedGoal}s added on joining. */
+    static boolean eatsOnFoot(Mob mob) {
+        return RisenDread.dread(mob) && !(mob instanceof DreadQueen || mob instanceof DragonBaseEntity || mob instanceof DreadFish
+                || mob instanceof DreadPhantom || mob instanceof FlyingMob || mob instanceof WaterAnimal);
     }
 
     /** Whether the Dread eat it. */
@@ -119,7 +133,7 @@ public final class DreadFeeding {
     /**
      * With nothing to fight, now and then (a 1-in-5 roll: a goal's {@code canUse} runs only on alternate ticks, so a
      * tick-count step can miss every check) it makes for the nearest thing it eats within its search, not on pickup delay,
-     * and eats it a mouthful at a time once in reach (within half its width and a block across, a block and a half under to
+     * and eats it a mouthful at a time once in reach (within half its width and a block and a half across, a block and a half under to
      * its height and a block and a half over).
      */
     public static final class EatDroppedGoal extends Goal {
@@ -127,6 +141,8 @@ public final class DreadFeeding {
         private final double search;
         /** Only while hurt (true), only while whole (false), or either (null). */
         private final @Nullable Boolean hurt;
+        /** Only while this holds (the queen's rest, 1.0.6); always if null. */
+        private final @Nullable BooleanSupplier allowed;
         private @Nullable ItemEntity food;
         private int timer;
 
@@ -135,9 +151,14 @@ public final class DreadFeeding {
         }
 
         public EatDroppedGoal(Mob mob, double search, @Nullable Boolean hurt) {
+            this(mob, search, hurt, null);
+        }
+
+        public EatDroppedGoal(Mob mob, double search, @Nullable Boolean hurt, @Nullable BooleanSupplier allowed) {
             this.mob = mob;
             this.search = search;
             this.hurt = hurt;
+            this.allowed = allowed;
             this.setFlags(EnumSet.of(Flag.MOVE));
         }
 
@@ -147,7 +168,7 @@ public final class DreadFeeding {
 
         @Override
         public boolean canUse() {
-            if (this.mob.getTarget() != null || this.mob.getRandom().nextInt(5) != 0
+            if (this.mob.getTarget() != null || this.allowed != null && !this.allowed.getAsBoolean() || this.mob.getRandom().nextInt(5) != 0
                     || this.hurt != null && this.hurt != this.mob.getHealth() < this.mob.getMaxHealth()) {
                 return false;
             }
@@ -159,6 +180,7 @@ public final class DreadFeeding {
         @Override
         public boolean canContinueToUse() {
             return this.food != null && this.wanted(this.food) && this.mob.getTarget() == null && this.timer < 300
+                    && (this.allowed == null || this.allowed.getAsBoolean())
                     && this.mob.distanceToSqr(this.food) < (this.search + 4) * (this.search + 4);
         }
 
@@ -179,7 +201,9 @@ public final class DreadFeeding {
         }
 
         private boolean inReach(ItemEntity item) {
-            double across = this.mob.getBbWidth() / 2.0 + 1.0;
+            // Half its width and a block and a half (1.0.6; a block until then, which a thrall's path, done a block short,
+            // left it just out of).
+            double across = this.mob.getBbWidth() / 2.0 + 1.5;
             double dx = item.getX() - this.mob.getX();
             double dz = item.getZ() - this.mob.getZ();
             double dy = item.getY() - this.mob.getY();
@@ -199,7 +223,13 @@ public final class DreadFeeding {
                     eat(this.mob, this.food);
                 }
             } else if (this.timer % 10 == 1) {
-                this.mob.getNavigation().moveTo(this.food, 1.0);
+                // To its own block (1.0.6): a path to an entity is done a block short.
+                Path path = this.mob.getNavigation().createPath(this.food.blockPosition(), 0);
+                if (path != null) {
+                    this.mob.getNavigation().moveTo(path, 1.0);
+                } else {
+                    this.mob.getNavigation().moveTo(this.food, 1.0);
+                }
             }
         }
     }

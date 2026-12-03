@@ -38,8 +38,9 @@ public class WitheringRimeEffect extends MobEffect {
         }
         int interval = Math.max(5, WITHER_INTERVAL >> amplifier);
         if (entity.tickCount % interval == 0) {
-            float before = entity.getHealth() + entity.getAbsorptionAmount();
-            if (entity.hurt(entity.damageSources().wither(), 1.0F) && entity.getHealth() + entity.getAbsorptionAmount() < before) {
+            // Any withering hit that lands feeds (1.0.6): until then only one that took health, so nothing fed off a target
+            // dummy (Dummmmmmy's), whose health never drops.
+            if (entity.hurt(entity.damageSources().wither(), 1.0F)) {
                 RimeSiphon.feed(entity);
             }
         }
