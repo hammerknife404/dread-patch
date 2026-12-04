@@ -26,6 +26,16 @@ class KnightAndWebRulesTest {
     }
 
     @Test
+    void theQueenCrouchesIntoTwoBlocks() {
+        // 1.0.8: her 2.4375, crouched as a player's model and squashed, is drawn 1.8 tall; a player-sized one isn't squashed.
+        float standing = 1.95F * 1.25F;
+        float crouched = KnightRules.crouchedHeight(standing);
+        assertEquals(1.8F, crouched, 1e-6);
+        assertEquals(1.8, standing * KnightRules.HUMANOID_CROUCH_SHARE * KnightRules.crouchSquash(standing, crouched), 1e-4);
+        assertEquals(1.0F, KnightRules.crouchSquash(1.95F, KnightRules.crouchedHeight(1.95F)));
+    }
+
+    @Test
     void dreadArmourEasesWebsByHalfAtMost() {
         assertEquals(0.0, WebRules.ease(0));
         assertEquals(0.5, WebRules.ease(4));

@@ -67,7 +67,12 @@ public final class DreadDoors {
     private static void onJoin(EntityJoinLevelEvent event) {
         if (!event.getLevel().isClientSide() && breaker(event.getEntity())) {
             Mob mob = (Mob) event.getEntity();
+            if (mob instanceof IDreadMob && mob.getNavigation().getClass() == GroundPathNavigation.class) {
+                // Ours, to plan through fence gates (1.0.8); a knight's and the queen's are ours already, one that climbs its own.
+                Ducking.install(mob, false);
+            }
             mob.goalSelector.addGoal(1, new BreakDoorGoal(mob, DreadPatchConfig::dreadBreakDoors));
+            mob.goalSelector.addGoal(1, new GateGoal(mob));
             if (mob instanceof DreadKnightEntity) {
                 mob.goalSelector.addGoal(1, new IronDoorGoal(mob));
             }
@@ -99,6 +104,11 @@ public final class DreadDoors {
         ((GroundPathNavigation) mob.getNavigation()).setCanOpenDoors(griefing && DreadPatchConfig.dreadBreakDoors(mob.level().getDifficulty()));
         boolean iron = griefing && mob instanceof DreadKnightEntity && DreadPatchConfig.dreadBreakIronDoors(mob.level().getDifficulty());
         mob.setPathfindingMalus(PathType.DOOR_IRON_CLOSED, iron ? 0.0F : -1.0F);
+    }
+
+    /** Whether {@code mob} may break wooden doors, and fence gates (1.0.8), now: on the config's difficulties, with mob griefing. */
+    public static boolean mayBreakWooden(Mob mob) {
+        return breaker(mob) && DreadPatchConfig.dreadBreakDoors(mob.level().getDifficulty()) && EventHooks.canEntityGrief(mob.level(), mob);
     }
 
     /** Whether {@code mob} may break iron doors now: a Dread Knight, on the config's difficulties, with mob griefing. */
@@ -211,6 +221,68 @@ public final class DreadDoors {
                 this.mob.level().levelEvent(1020, this.doorPos, 0);
             }
             super.tick();
+        }
+    }
+
+    /**
+     * A closed fence gate in its way, broken as a wooden door (1.0.8, the owner: "fence gates can be opened or broken"): vanilla's
+     * {@link BreakDoorGoal} (its time, knocking and crumbling; the config's difficulty, mob griefing), at a gate. Its
+     * navigation plans through one while it may ({@link Ducking.DreadNavigation}); it finds it along its path, or in or round
+     * its box at its feet while it has a target, as {@link IronDoorGoal} finds an iron door.
+     */
+    static final class GateGoal extends BreakDoorGoal {
+        GateGoal(Mob mob) {
+            super(mob, DreadPatchConfig::dreadBreakDoors);
+            this.setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (!mayBreakWooden(this.mob) || !(this.mob.getNavigation() instanceof GroundPathNavigation navigation)) {
+                return false;
+            }
+            this.hasDoor = false;
+            Path path = navigation.getPath();
+            if (this.mob.horizontalCollision && path != null && !path.isDone()) {
+                for (int i = 0; i < Math.min(path.getNextNodeIndex() + 2, path.getNodeCount()) && !this.hasDoor; i++) {
+                    Node node = path.getNode(i);
+                    BlockPos pos = new BlockPos(node.x, node.y, node.z);
+                    double reach = 1.0 + this.mob.getBbWidth() * 0.5 + 0.25;
+                    if (this.mob.distanceToSqr(pos.getX() + 0.5, this.mob.getY(), pos.getZ() + 0.5) <= reach * reach
+                            && Ducking.closedGate(this.mob.level().getBlockState(pos))) {
+                        this.doorPos = pos;
+                        this.hasDoor = true;
+                    }
+                }
+            }
+            if (!this.hasDoor && this.mob.getTarget() != null && this.mob.getTarget().isAlive()) {
+                AABB box = this.mob.getBoundingBox().inflate(0.6, 0.0, 0.6);
+                double nearest = Double.MAX_VALUE;
+                int y = Mth.floor(this.mob.getY());
+                for (BlockPos at : BlockPos.betweenClosed(Mth.floor(box.minX), y, Mth.floor(box.minZ), Mth.floor(box.maxX), y, Mth.floor(box.maxZ))) {
+                    if (Ducking.closedGate(this.mob.level().getBlockState(at))) {
+                        double d = this.mob.distanceToSqr(at.getX() + 0.5, this.mob.getY(), at.getZ() + 0.5);
+                        if (d < nearest) {
+                            nearest = d;
+                            this.doorPos = at.immutable();
+                            this.hasDoor = true;
+                        }
+                    }
+                }
+            }
+            return this.hasDoor && !this.isOpen();
+        }
+
+        /** Open once it isn't a closed gate any more (opened, broken, or gone). */
+        @Override
+        protected boolean isOpen() {
+            return !Ducking.closedGate(this.mob.level().getBlockState(this.doorPos));
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return this.breakTime <= this.getDoorBreakTime() && !this.isOpen()
+                    && this.doorPos.closerToCenterThan(this.mob.position(), 2.0 + this.mob.getBbWidth()) && mayBreakWooden(this.mob);
         }
     }
 

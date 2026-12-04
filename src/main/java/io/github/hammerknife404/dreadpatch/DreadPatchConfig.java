@@ -172,7 +172,7 @@ public final class DreadPatchConfig {
         builder.pop();
         builder.comment("The Dread breaking wooden doors, as zombies do.").push("doors");
         BREAK_DOORS = builder.comment("Whether the walking Dread (thralls, ghouls, knights, beasts, scuttlers, liches, the queen) break wooden",
-                "doors in their way, as zombies do, where mob griefing is on. Off: they never do, and don't path through doors.")
+                "doors and fence gates in their way, as zombies do doors, where mob griefing is on. Off: they never do, and don't path through them.")
                 .define("dread_break_doors", true);
         BREAK_DOORS_FROM = builder.comment("The least difficulty they break doors at: HARD as zombies, NORMAL or EASY for more.")
                 .defineEnum("dread_break_doors_from", Difficulty.HARD);

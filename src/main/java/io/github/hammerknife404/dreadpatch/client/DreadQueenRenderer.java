@@ -2,6 +2,7 @@ package io.github.hammerknife404.dreadpatch.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.hammerknife404.dreadpatch.entity.DreadQueen;
+import io.github.hammerknife404.dreadpatch.magic.KnightRules;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -35,13 +36,20 @@ public final class DreadQueenRenderer extends HumanoidMobRenderer<DreadQueen, Dr
     public void render(DreadQueen queen, float yaw, float partialTick, PoseStack poseStack,
                        MultiBufferSource buffers, int light) {
         this.getModel().showOutfit(DreadPatchClientConfig.classicArmor());
+        // Ducking like a dread knight (1.0.8): her model crouches as a player's, squashed to her crouched box.
+        this.getModel().crouching = queen.isCrouching() && !queen.isPassenger();
         super.render(queen, yaw, partialTick, poseStack, buffers, light);
     }
 
     /** A quarter larger than a player (1.0.8). */
     @Override
     protected void scale(DreadQueen queen, PoseStack poseStack, float partialTick) {
-        poseStack.scale(DreadQueen.SCALE, DreadQueen.SCALE, DreadQueen.SCALE);
+        float squash = 1.0F;
+        if (queen.isCrouching() && !queen.isPassenger()) {
+            float standing = queen.getType().getDimensions().scale(queen.getScale()).height();
+            squash = KnightRules.crouchSquash(standing, queen.getBbHeight());
+        }
+        poseStack.scale(DreadQueen.SCALE, DreadQueen.SCALE * squash, DreadQueen.SCALE);
     }
 
     @Override
