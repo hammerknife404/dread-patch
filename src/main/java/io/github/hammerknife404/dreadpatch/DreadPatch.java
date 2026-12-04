@@ -48,6 +48,7 @@ import io.github.hammerknife404.dreadpatch.registry.DreadDragonArmor;
 import io.github.hammerknife404.dreadpatch.registry.DreadForge;
 import io.github.hammerknife404.dreadpatch.registry.DreadGear;
 import io.github.hammerknife404.dreadpatch.registry.DreadPotions;
+import io.github.hammerknife404.dreadpatch.registry.DreadTab;
 import io.github.hammerknife404.dreadpatch.registry.DreadTomes;
 import io.github.hammerknife404.dreadpatch.registry.Dreadwood;
 import io.github.hammerknife404.dreadpatch.registry.Hoard;
@@ -100,6 +101,7 @@ public final class DreadPatch {
     public DreadPatch(IEventBus modBus, ModContainer container) {
         ModRegistries.register(modBus);
         DreadGear.register(modBus);
+        DreadTab.register(modBus);
         DreadForge.register(modBus);
         DreadPotions.register(modBus);
         Hoard.register(modBus);
@@ -243,7 +245,7 @@ public final class DreadPatch {
      * The queen's spawn egg carrying {@code WithSyndrigossa:1b}: she rises riding an ancient
      * Syndrigossa, as the boss will, where the plain egg gives her alone.
      */
-    private static ItemStack queenWithSyndrigossaEgg() {
+    public static ItemStack queenWithSyndrigossaEgg() {
         ItemStack egg = new ItemStack(ModRegistries.DREAD_QUEEN_SPAWN_EGG.get());
         CompoundTag data = new CompoundTag();
         data.putString("id", ModRegistries.DREAD_QUEEN.getId().toString());
@@ -258,7 +260,7 @@ public final class DreadPatch {
      * where the plain egg gives Ice and Fire's random age. Named by {@code item_name}, which (unlike a
      * custom name) isn't passed on to what it spawns.
      */
-    private static ItemStack ancientSyndrigossaEgg() {
+    public static ItemStack ancientSyndrigossaEgg() {
         ItemStack egg = new ItemStack(ModRegistries.SYNDRIGOSSA_SPAWN_EGG.get());
         CompoundTag data = new CompoundTag();
         data.putString("id", ModRegistries.SYNDRIGOSSA.getId().toString());

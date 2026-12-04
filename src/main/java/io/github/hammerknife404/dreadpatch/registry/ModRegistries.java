@@ -138,7 +138,8 @@ public final class ModRegistries {
      */
     public static final DeferredHolder<EntityType<?>, EntityType<DreadQueen>> DREAD_QUEEN = ENTITY_TYPES.register("dread_queen",
             () -> EntityType.Builder.<DreadQueen>of(DreadQueen::new, MobCategory.MONSTER)
-                    .sized(0.6F, 1.95F)
+                    // A player's size until 1.0.8; since, a quarter larger (DreadQueen.SCALE).
+                    .sized(0.6F * DreadQueen.SCALE, 1.95F * DreadQueen.SCALE)
                     .clientTrackingRange(10)
                     .build(DreadPatch.id("dread_queen").toString()));
 

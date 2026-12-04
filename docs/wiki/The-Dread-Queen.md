@@ -2,16 +2,17 @@
 
 ## Calling her
 
-- **Spawn eggs**, in the Spawn Eggs tab: the Dread Queen; the Dread Queen and Syndrigossa (her riding it, as the boss); Syndrigossa; an Ancient Syndrigossa; a Rimefrost Dragon; and a Dread Phantom.
+- **Dread Patch's creative tab** holds everything of the mod's: the spawn eggs, Syndrigossa's egg, the scales and ingots, her regalia, sword and staff, the Dread Banner and Shield, armour, tools, dragon armour, tomes, blocks, potions and discs.
+- **Spawn eggs**, in the Spawn Eggs tab too: the Dread Queen; the Dread Queen and Syndrigossa (her riding it, as the boss); Syndrigossa; an Ancient Syndrigossa; a Rimefrost Dragon; and a Dread Phantom.
 - **Commands:** `/summon dreadpatch:dread_queen`, `/summon dreadpatch:dread_queen ~ ~ ~ {WithSyndrigossa:1b}` (riding her dragon), `/summon dreadpatch:syndrigossa`, and `/summon dreadpatch:syndrigossa ~ ~ ~ {Ancient:1b}` (full strength).
 
 ## The Dread Queen
 
 ![The Dread Queen in an overworld village, her sword and staff in hand](images/dread-queen.jpg)
 
-A lean sovereign: 300 health behind 20 armor and 12 toughness (a full netherite set's), with a boss bar and her sword and staff. She has her original model from Ice and Fire, given a woman's figure, wearing her regalia (below) since 0.81.0, and she rises out of the ground when she spawns. She and Syndrigossa never drown or choke inside blocks: they've survived being buried.
+A lean sovereign a quarter larger than a player (about 2.4 blocks tall), sitting her dragon's saddle to match: 300 health behind 20 armor and 12 toughness (a full netherite set's), with a boss bar and her sword and staff. She has her original model from Ice and Fire, given a woman's figure, wearing her regalia (below) since 0.81.0, and she rises out of the ground when she spawns. She and Syndrigossa never drown or choke inside blocks: they've survived being buried.
 
-**Her theme**, "Beneath the Permafrost", plays once for everyone within 96 blocks when she or Syndrigossa spawns, cutting off whatever music was playing. It never starts over or plays twice at once (she spawns with her dragon), and no other music cuts it off. Once it ends, the usual music comes back after the usual wait.
+**Her theme**, "Beneath the Permafrost", plays once for everyone within 96 blocks when she or the boss Syndrigossa (ancient and untamed) spawns, and nowhere else (the Dreadlands play their own two tracks), cutting off whatever music was playing. It never starts over or plays twice at once (she spawns with her dragon), and no other music cuts it off. Once it ends, the usual music comes back after the usual wait.
 
 She fights like a necromancer. She keeps her distance, circling at casting range and giving ground when pressed, now and then hopping a few blocks aside (and back), and saves her sword for whoever still reaches her.
 
@@ -47,7 +48,7 @@ Her abilities:
 
 ## Riding Syndrigossa
 
-Faint smoke drifts from her eyes and the top of her crown.
+Now and then a faint wisp of cold cyan dread fire drifts up from her eyes, and smoke from the top of her crown.
 
 Spawned as the boss, she rises riding an ancient Syndrigossa. In the saddle she casts her bolt and crowns while her dragon flies and fights, her court rises on the ground below, and the two hunt the same prey.
 

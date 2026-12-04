@@ -24,9 +24,9 @@ Part of the notes for agents working here: [CLAUDE.md](../../CLAUDE.md) has the 
 - Vanilla toughness keeps the armor's cut (at most 80%) against bigger hits.
 - Iron's spell damage doesn't bypass armor.
 
-**Registration** (`registry/ModRegistries`): `dread_queen` (0.6 × 1.95, tracking range 10) and the spawn eggs.
+**Registration** (`registry/ModRegistries`): `dread_queen` (0.75 × 2.4375, tracking range 10: since 1.0.8 `DreadQueen.SCALE` 1.25 times a player's 0.6 × 1.95, the owner: "Dread Queen should be 25% larger, adjust her dragon riding sitting accordingly"; `DreadQueenRenderer.scale` draws her model 1.25 times, its shadow 0.625; on Syndrigossa `SaddleLayer` lowers her from the seat by `SaddleSeat.hips(1.25)`, 0.75 rather than a player's 0.6, so her longer legs sit in the saddle; `positionRider` already used her own height) and the spawn eggs.
 
-**Smoke (0.98.1,** the handoff: "Add subtle, small smoke particles drifting from the Dread Queen's eyes and the top of her crown"**):** client side in her `aiStep` (`smoke`, `magic/QueenSmoke`, unit-tested): `rime_smoke_small` (which rises by itself) from each eye one tick in 9 and from her crown's top one in 5, placed on her head (neck 1.5 up; eyes 3.5/16 up, 2/16 apart, 4.3/16 forward; crown 12/16 up) as it turns (`yHeadRot`) and tips (`getXRot`). Not while rising or invisible.
+**Smoke (0.98.1,** the handoff: "Add subtle, small smoke particles drifting from the Dread Queen's eyes and the top of her crown"**):** client side in her `aiStep` (`smoke`, `magic/QueenSmoke`, unit-tested): `rime_smoke_small` (which rises by itself) from her crown's top one tick in 5, and since 1.0.8 (the owner: "Reduce black particles from dread queens eyes, make it a rimefrost particle with low counts") `rime_flame_small` (the bolt's cyan flame, drifting up) from each eye one tick in 24 (soot one in 9 until then), placed on her head (neck 1.5 up; eyes 3.5/16 up, 2/16 apart, 4.3/16 forward; crown 12/16 up; all times her `SCALE` since 1.0.8) as it turns (`yHeadRot`) and tips (`getXRot`). Not while rising or invisible.
 
 **Movement** (`entity/KeepDistanceGoal`, `magic/Spacing`):
 - **Models:** after Iron's `WizardAttackGoal` and Ice and Fire's `DreadLichAIStrifeGoal`. Neither works for her: one needs an `IMagicEntity`, the other a `DreadLichEntity`.

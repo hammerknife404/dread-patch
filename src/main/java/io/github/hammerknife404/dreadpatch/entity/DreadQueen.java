@@ -17,6 +17,7 @@ import io.redspace.ironsspellbooks.api.util.Utils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -61,6 +62,12 @@ public class DreadQueen extends DreadQueenEntity {
      * sovereign, kept alive by her Withering Rime ({@code RimeSiphon}). 20 armor and 12 toughness are
      * a full netherite set's.
      */
+    /**
+     * Her size against a player's (1.0.8, the owner: "Dread Queen should be 25% larger, adjust her dragon riding sitting
+     * accordingly"): her hitbox ({@code ModRegistries}), her model ({@code DreadQueenRenderer}), her seat on Syndrigossa
+     * ({@code SaddleLayer}) and where her eyes and crown are.
+     */
+    public static final float SCALE = 1.25F;
     public static final double MAX_HEALTH = 300.0;
     public static final double ARMOR = 20.0;
     public static final double ARMOR_TOUGHNESS = 12.0;
@@ -526,21 +533,25 @@ public class DreadQueen extends DreadQueenEntity {
         AnimationHandler.INSTANCE.updateAnimations(this);
     }
 
-    /** Faint smoke drifting up from her eyes and her crown's top ({@link QueenSmoke}; client side). */
+    /**
+     * Faint wisps drifting up from her eyes and smoke from her crown's top ({@link QueenSmoke}; client side). Her eyes' were
+     * soot until 1.0.8 (the owner: "Reduce black particles from dread queens eyes, make it a rimefrost particle with low
+     * counts"): now the small rime flame, and rarer.
+     */
     private void smoke() {
         for (int side = -1; side <= 1; side += 2) {
             if (this.random.nextInt(QueenSmoke.EYE_ONE_IN) == 0) {
-                this.puff(side * QueenSmoke.EYE_APART, QueenSmoke.EYE_UP, QueenSmoke.EYE_FORWARD);
+                this.puff(ModRegistries.RIME_FLAME_SMALL.get(), side * QueenSmoke.EYE_APART, QueenSmoke.EYE_UP, QueenSmoke.EYE_FORWARD);
             }
         }
         if (this.random.nextInt(QueenSmoke.CROWN_ONE_IN) == 0) {
-            this.puff((this.random.nextDouble() - 0.5) * 0.3, QueenSmoke.CROWN_UP, (this.random.nextDouble() - 0.5) * 0.3);
+            this.puff(ModRegistries.RIME_SMOKE_SMALL.get(), (this.random.nextDouble() - 0.5) * 0.3, QueenSmoke.CROWN_UP, (this.random.nextDouble() - 0.5) * 0.3);
         }
     }
 
-    private void puff(double right, double up, double forward) {
+    private void puff(ParticleOptions particle, double right, double up, double forward) {
         double[] at = QueenSmoke.headPoint(this.yHeadRot, this.getXRot(), right, up, forward);
-        this.level().addParticle(ModRegistries.RIME_SMOKE_SMALL.get(), this.getX() + at[0], this.getY() + at[1], this.getZ() + at[2],
+        this.level().addParticle(particle, this.getX() + at[0] * SCALE, this.getY() + at[1] * SCALE, this.getZ() + at[2] * SCALE,
                 this.random.nextGaussian() * 0.003, 0.012 + this.random.nextDouble() * 0.01, this.random.nextGaussian() * 0.003);
     }
 

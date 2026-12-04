@@ -34,6 +34,7 @@ import java.util.Optional;
  * leaving or a resource reload.</li>
  * <li>The moon (0.78.0, the owner: "Need to adjust the moons color and intensity accordingly now"): its phases the same
  * way, the same pale cyan, a little less dimmed ({@link #MOON_BRIGHTNESS}), since vanilla's moon is fainter to begin with.</li>
+ * <li>The air (1.0.8): sky-lit ground a little toward the sun's pale cyan ({@link #ATMOSPHERE_TINT}).</li>
  * </ul>
  * Shader packs (Iris) draw their own sky and light, and likely ignore both.
  */
@@ -43,6 +44,12 @@ public final class DreadlandsSky extends DimensionSpecialEffects.OverworldEffect
     static final float MOON_BRIGHTNESS = 0.55F;
     /** Pale cyan, as her dread fire is cyan. */
     private static final float[] SUN_TINT = {0.62F, 0.93F, 1.0F};
+    /**
+     * How far the open air leans toward the sun's colour (1.0.8, the owner: "Sky box and overall atmosphere should have a
+     * slight tint of the dread sun color"): what sky light lights, at full sky light; the sky and fog colours lean the same
+     * way (the biomes' {@code sky_color} and {@code fog_color}, 30% toward it).
+     */
+    static final float ATMOSPHERE_TINT = 0.15F;
     private static final ResourceLocation SUN = ResourceLocation.withDefaultNamespace("textures/environment/sun.png");
     private static final ResourceLocation MOON = ResourceLocation.withDefaultNamespace("textures/environment/moon_phases.png");
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -57,13 +64,15 @@ public final class DreadlandsSky extends DimensionSpecialEffects.OverworldEffect
     @Override
     public void adjustLightmapColors(ClientLevel level, float partialTicks, float skyDarken, float blockLightRedFlicker, float skyLight,
                                      int pixelX, int pixelY, Vector3f colors) {
-        if (pixelY <= MAX_SKY) {
-            return;
+        if (pixelY > MAX_SKY) {
+            // Vanilla's sky colour for this level of sky light, less the part over level 6's.
+            float capped = skyLight * LightTexture.getBrightness(level.dimensionType(), MAX_SKY) / LightTexture.getBrightness(level.dimensionType(), pixelY);
+            Vector3f sky = new Vector3f(skyDarken, skyDarken, 1.0F).lerp(new Vector3f(1.0F, 1.0F, 1.0F), 0.35F).mul(skyLight - capped);
+            colors.sub(sky).max(new Vector3f(0.0F));
         }
-        // Vanilla's sky colour for this level of sky light, less the part over level 6's.
-        float capped = skyLight * LightTexture.getBrightness(level.dimensionType(), MAX_SKY) / LightTexture.getBrightness(level.dimensionType(), pixelY);
-        Vector3f sky = new Vector3f(skyDarken, skyDarken, 1.0F).lerp(new Vector3f(1.0F, 1.0F, 1.0F), 0.35F).mul(skyLight - capped);
-        colors.sub(sky).max(new Vector3f(0.0F));
+        // The sun's pale cyan over what the sky lights, more the more it's lit (1.0.8).
+        float tint = ATMOSPHERE_TINT * pixelY / 15.0F;
+        colors.mul(1.0F - tint * (1.0F - SUN_TINT[0]), 1.0F - tint * (1.0F - SUN_TINT[1]), 1.0F - tint * (1.0F - SUN_TINT[2]));
     }
 
     private static void onClientTick(ClientTickEvent.Post event) {

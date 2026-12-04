@@ -20,7 +20,7 @@ public final class DreadQueenRenderer extends HumanoidMobRenderer<DreadQueen, Dr
     static final RenderType EYES = RenderType.eyes(iceAndFire("textures/entity/dread/dread_queen_eyes.png"));
 
     public DreadQueenRenderer(EntityRendererProvider.Context context) {
-        super(context, new DreadQueenModel<>(context.bakeLayer(DreadQueenModel.LAYER)), 0.5F);
+        super(context, new DreadQueenModel<>(context.bakeLayer(DreadQueenModel.LAYER)), 0.5F * DreadQueen.SCALE);
         this.addLayer(new RegaliaLayer(this));
         this.addLayer(new EyesLayer<>(this) {
             @Override
@@ -36,6 +36,12 @@ public final class DreadQueenRenderer extends HumanoidMobRenderer<DreadQueen, Dr
                        MultiBufferSource buffers, int light) {
         this.getModel().showOutfit(DreadPatchClientConfig.classicArmor());
         super.render(queen, yaw, partialTick, poseStack, buffers, light);
+    }
+
+    /** A quarter larger than a player (1.0.8). */
+    @Override
+    protected void scale(DreadQueen queen, PoseStack poseStack, float partialTick) {
+        poseStack.scale(DreadQueen.SCALE, DreadQueen.SCALE, DreadQueen.SCALE);
     }
 
     @Override

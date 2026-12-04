@@ -15,6 +15,11 @@ public final class SaddleSeat {
     /** From the seat down to a sitting rider's feet, at her own scale: vanilla seats a player 0.6 below what it rides on. */
     public static final float HIPS = 0.6F;
 
+    /** From the seat down to the feet of a rider drawn {@code riderScale} times a player's size (the queen since 1.0.8). */
+    public static float hips(float riderScale) {
+        return HIPS * riderScale;
+    }
+
     private SaddleSeat() {
     }
 }
