@@ -30,13 +30,16 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -289,9 +292,26 @@ public class DreadQueen extends DreadQueenEntity {
         return CreateRimefrostDragonSpell.raise(level, this, nearest) != null;
     }
 
+    /** She ducks like a dread knight (1.0.8): her navigation plans for her crouched height, and through fence gates. */
+    @Override
+    protected PathNavigation createNavigation(Level level) {
+        return new Ducking.DreadNavigation(this, level, true);
+    }
+
+    /** Crouched, no taller than a dread knight's crouch (1.0.8, {@link Ducking}). */
+    @Override
+    protected EntityDimensions getDefaultDimensions(Pose pose) {
+        EntityDimensions standing = super.getDefaultDimensions(pose);
+        return pose == Pose.CROUCHING ? Ducking.crouched(standing.scale(this.getScale())).scale(1.0F / this.getScale()) : standing;
+    }
+
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
+        // Ducking where her head would meet the ceiling (1.0.8, the owner: "Allow the queen to duck like dread knights").
+        if (!this.isRising()) {
+            Ducking.updatePose(this);
+        }
         // Out of a fight 15 s, she mends 5 a second (1.0.6).
         this.rest.tick(this);
         if (this.boltCooldown > 0) {
@@ -534,9 +554,9 @@ public class DreadQueen extends DreadQueenEntity {
     }
 
     /**
-     * Faint wisps drifting up from her eyes and smoke from her crown's top ({@link QueenSmoke}; client side). Her eyes' were
-     * soot until 1.0.8 (the owner: "Reduce black particles from dread queens eyes, make it a rimefrost particle with low
-     * counts"): now the small rime flame, and rarer.
+     * Faint wisps drifting up from her eyes ({@link QueenSmoke}; client side). Her eyes' were soot until 1.0.8 (the owner:
+     * "Reduce black particles from dread queens eyes, make it a rimefrost particle with low counts"): now the small rime
+     * flame, and rarer. Her crown's soot is gone (1.0.8, the owner: "remove the black partiles from the queens crown").
      */
     private void smoke() {
         for (int side = -1; side <= 1; side += 2) {
@@ -544,14 +564,13 @@ public class DreadQueen extends DreadQueenEntity {
                 this.puff(ModRegistries.RIME_FLAME_SMALL.get(), side * QueenSmoke.EYE_APART, QueenSmoke.EYE_UP, QueenSmoke.EYE_FORWARD);
             }
         }
-        if (this.random.nextInt(QueenSmoke.CROWN_ONE_IN) == 0) {
-            this.puff(ModRegistries.RIME_SMOKE_SMALL.get(), (this.random.nextDouble() - 0.5) * 0.3, QueenSmoke.CROWN_UP, (this.random.nextDouble() - 0.5) * 0.3);
-        }
     }
 
     private void puff(ParticleOptions particle, double right, double up, double forward) {
         double[] at = QueenSmoke.headPoint(this.yHeadRot, this.getXRot(), right, up, forward);
-        this.level().addParticle(particle, this.getX() + at[0] * SCALE, this.getY() + at[1] * SCALE, this.getZ() + at[2] * SCALE,
+        // Ducking, her head's lower with her (1.0.8).
+        double tall = this.getBbHeight() / Ducking.standingHeight(this);
+        this.level().addParticle(particle, this.getX() + at[0] * SCALE, this.getY() + at[1] * SCALE * tall, this.getZ() + at[2] * SCALE,
                 this.random.nextGaussian() * 0.003, 0.012 + this.random.nextDouble() * 0.01, this.random.nextGaussian() * 0.003);
     }
 

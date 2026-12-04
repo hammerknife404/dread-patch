@@ -22,22 +22,12 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.PathNavigationRegion;
-import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
-import net.minecraft.world.level.pathfinder.PathFinder;
-import net.minecraft.world.level.pathfinder.PathType;
-import net.minecraft.world.level.pathfinder.PathfindingContext;
-import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
-import net.neoforged.fml.util.ObfuscationReflectionHelper;
 import net.neoforged.neoforge.event.entity.EntityEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
@@ -46,13 +36,11 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
-import java.lang.reflect.Field;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.WeakHashMap;
 
 /**
@@ -61,7 +49,7 @@ import java.util.WeakHashMap;
  * crouching like a player into a 2-block passage.
  * <ul>
  * <li>The modifiers are transient, set as it joins a level (so a knight saved before this grows too).</li>
- * <li>Its navigation plans for its crouched height (a {@link WalkNodeEvaluator} that sees it 2 blocks tall),
+ * <li>Its navigation plans for its crouched height ({@link Ducking.DreadNavigation}: it sees it 2 blocks tall),
  * so it paths into 2-block passages; a server tick crouches it ({@link Pose#CROUCHING}) whenever its standing
  * box, here or a step ahead, would reach into a block above its crouched height, and stands it when there's
  * room. Crouched, {@link EntityEvent.Size} gives it a box {@link KnightRules#CROUCH_HEIGHT} tall: honest, so
@@ -71,7 +59,6 @@ import java.util.WeakHashMap;
  * </ul>
  */
 public final class DreadKnights {
-    private static final Field NAVIGATION = ObfuscationReflectionHelper.findField(Mob.class, "navigation");
 
     private DreadKnights() {
     }
@@ -115,12 +102,8 @@ public final class DreadKnights {
         if (!event.getLevel().isClientSide && ModList.get().isLoaded("better_mob_combat_reimagined")) {
             reach(knight.getMainHandItem());
         }
-        if (!event.getLevel().isClientSide && !(knight.getNavigation() instanceof CrouchingNavigation)) {
-            try {
-                NAVIGATION.set(knight, new CrouchingNavigation(knight, event.getLevel()));
-            } catch (IllegalAccessException e) {
-                DreadPatch.LOGGER.warn("Couldn't give a dread knight its crouching navigation", e);
-            }
+        if (!event.getLevel().isClientSide && !(knight.getNavigation() instanceof Ducking.DreadNavigation)) {
+            Ducking.install(knight, true);
         }
     }
 
@@ -197,8 +180,7 @@ public final class DreadKnights {
         }
         EntityDimensions size = event.getNewSize();
         if (event.getPose() == Pose.CROUCHING) {
-            float height = KnightRules.crouchedHeight(size.height());
-            size = EntityDimensions.scalable(size.width(), height).withEyeHeight(height * KnightRules.CROUCH_EYES);
+            size = Ducking.crouched(size);
         }
         // In the saddle, not standing on the horse's back (0.98.17): a zombie's riding offset, grown with it. The size
         // given here is already scaled, so the offset is too.
@@ -325,36 +307,13 @@ public final class DreadKnights {
         }
     }
 
-    /** Its standing box's height, whatever its pose. */
-    static float standingHeight(DreadKnightEntity knight) {
-        return knight.getType().getDimensions().scale(knight.getScale()).height();
-    }
-
-    /** Whether the part of its standing box above its crouched height, set at {@code at}, would be in a block. */
-    static boolean lowCeiling(DreadKnightEntity knight, Vec3 at) {
-        float standing = standingHeight(knight);
-        float crouched = KnightRules.crouchedHeight(standing);
-        double half = knight.getBbWidth() / 2.0;
-        AABB upper = new AABB(at.x - half, at.y + crouched, at.z - half, at.x + half, at.y + standing, at.z + half);
-        return knight.level().getBlockCollisions(knight, upper).iterator().hasNext();
-    }
-
     private static void onTick(EntityTickEvent.Post event) {
         if (!(event.getEntity() instanceof DreadKnightEntity knight) || knight.level().isClientSide || !knight.isAlive()) {
             return;
         }
         aimFromSaddle(knight);
         dismountIfStuck(knight);
-        Pose pose = knight.getPose();
-        if (pose != Pose.STANDING && pose != Pose.CROUCHING) {
-            return;
-        }
-        boolean low = !knight.isPassenger() && (lowCeiling(knight, knight.position()) || lowCeiling(knight, ahead(knight)));
-        if (low && pose != Pose.CROUCHING) {
-            knight.setPose(Pose.CROUCHING);
-        } else if (!low && pose == Pose.CROUCHING) {
-            knight.setPose(Pose.STANDING);
-        }
+        Ducking.updatePose(knight);
     }
 
     /** How long each mounted knight's path hasn't reached its target. */
@@ -409,59 +368,6 @@ public final class DreadKnights {
             rider.setYRot(yaw);
             rider.setYHeadRot(yaw);
             rider.setXRot(Mth.clamp(pitch, -90.0F, 90.0F));
-        }
-    }
-
-    /** Where it's about to be: its path's next node, else a little along its motion. */
-    private static Vec3 ahead(DreadKnightEntity knight) {
-        Path path = knight.getNavigation().getPath();
-        if (path != null && !path.isDone()) {
-            Node next = path.getNextNode();
-            return new Vec3(next.x + 0.5, next.y, next.z + 0.5);
-        }
-        Vec3 motion = knight.getDeltaMovement().multiply(1.0, 0.0, 1.0);
-        return motion.lengthSqr() < 1e-6 ? knight.position() : knight.position().add(motion.normalize().scale(0.6));
-    }
-
-    /** A ground navigation that plans for its crouched height. */
-    static final class CrouchingNavigation extends GroundPathNavigation {
-        CrouchingNavigation(Mob mob, Level level) {
-            super(mob, level);
-        }
-
-        @Override
-        protected PathFinder createPathFinder(int maxVisitedNodes) {
-            this.nodeEvaluator = new WalkNodeEvaluator() {
-                /** Whether it may break iron doors now: then a closed one is a way through, to plan into (0.99.0). */
-                private boolean ironDoors;
-
-                @Override
-                public void prepare(PathNavigationRegion region, Mob mob) {
-                    super.prepare(region, mob);
-                    this.entityHeight = (int) Math.floor(KnightRules.crouchedHeight(mob.getBbHeight()) + 1.0F);
-                    this.ironDoors = DreadDoors.mayBreakIron(mob);
-                }
-
-                /**
-                 * A closed iron door read as a door it can pass, as vanilla reads a wooden one for a zombie (0.99.0, two
-                 * reviews of the owner's "They still have issues targetting the villagers i used for testing behind iron
-                 * doors"): with only its malus at 0, vanilla's pathfinder still never stepped on past one (from a closed
-                 * door's node it sweeps the mob's box from where it stands now, through the panel), so a path to a
-                 * villager in a house ended at the bit of wall nearest it, and the knight pushed at the wall, the door
-                 * never in its way.
-                 */
-                @Override
-                public Set<PathType> getPathTypeWithinMobBB(
-                        PathfindingContext context, int x, int y, int z) {
-                    Set<PathType> types = super.getPathTypeWithinMobBB(context, x, y, z);
-                    if (this.ironDoors && types.remove(PathType.DOOR_IRON_CLOSED)) {
-                        types.add(PathType.WALKABLE_DOOR);
-                    }
-                    return types;
-                }
-            };
-            this.nodeEvaluator.setCanPassDoors(true);
-            return new PathFinder(this.nodeEvaluator, maxVisitedNodes);
         }
     }
 }

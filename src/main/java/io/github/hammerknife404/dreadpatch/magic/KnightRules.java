@@ -69,6 +69,20 @@ public final class KnightRules {
         return Math.min(standing, CROUCH_HEIGHT);
     }
 
+    /** How tall a crouching humanoid model stands against standing: a player's 1.5 of 1.8. */
+    public static final float HUMANOID_CROUCH_SHARE = 1.5F / 1.8F;
+
+    /**
+     * The vertical squash that, with a humanoid model's own crouch, draws a {@code standing}-tall body {@code crouched}
+     * tall (the queen, 1.0.8: her model crouches as a player's, which alone leaves her too tall for a 2-block passage).
+     */
+    public static float crouchSquash(float standing, float crouched) {
+        if (standing <= 0.0F || crouched >= standing * HUMANOID_CROUCH_SHARE) {
+            return 1.0F;
+        }
+        return crouched / (standing * HUMANOID_CROUCH_SHARE);
+    }
+
     /** The vertical squash that, with the lean, draws a {@code standing}-tall body {@code crouched} tall. */
     public static float drawnSquash(float standing, float crouched) {
         if (standing <= 0.0F || crouched >= standing) {

@@ -592,6 +592,34 @@ def main():
     record("the queen is a quarter larger (1.0.8)", "Test passed" in reach[0] and "Test failed" in reach[1], f"{reach}")
     rcon.run("kill @e[tag=smoke_target]")
 
+    # 1.0.8: the queen ducks like a dread knight (in a sealed 2-block tunnel her box stays under 1.85), and on Hard a thrall
+    # breaks a closed fence gate to reach a villager in a pen.
+    rcon.run("difficulty hard")
+    rcon.run("fill 18 199 0 30 199 14 minecraft:stone")
+    rcon.run("fill 18 200 12 30 202 14 minecraft:stone")
+    rcon.run("fill 19 200 13 29 201 13 minecraft:air")
+    rcon.run('summon dreadpatch:dread_queen 24.5 200 13.5 {PersistenceRequired:1b,Tags:["smoke_target","smoke_duck"]}')
+    for wall in ("22 200 4 28 200 4", "22 200 10 28 200 10", "22 200 4 22 200 10", "28 200 4 28 200 10"):
+        rcon.run(f"fill {wall} minecraft:oak_fence")
+    rcon.run("setblock 25 200 4 minecraft:oak_fence_gate[facing=north,open=false]")
+    rcon.run('summon minecraft:villager 25.5 200 7.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_target"]}')
+    rcon.run('summon iceandfire:dread_thrall 25.5 200 1.5 {PersistenceRequired:1b,Tags:["smoke_target"]}')
+    time.sleep(4.0)
+    ducked = rcon.run("execute positioned 24 201.85 13 if entity @e[tag=smoke_duck,dx=6,dy=0,dz=0]")
+    record("the queen ducks in a 2-block tunnel (1.0.8)", "Test failed" in ducked, ducked.strip())
+    gate = ""
+    for _ in range(15):
+        time.sleep(2.0)
+        gate = rcon.run("execute if block 25 200 4 minecraft:oak_fence_gate")
+        if "Test failed" in gate:
+            break
+    record("a thrall breaks a fence gate on Hard (1.0.8)", "Test failed" in gate, "the gate still stands after 30 s")
+    rcon.run("kill @e[tag=smoke_target]")
+    rcon.run("fill 18 200 12 30 202 14 minecraft:air")
+    rcon.run("fill 22 200 4 28 200 10 minecraft:air")
+    rcon.run("fill 18 199 0 30 199 14 minecraft:air")
+    rcon.run("difficulty easy")
+
     # 1.0.7: completely inside, Whiteout clears: a villager in a sealed stone box loses it, one outside keeps it.
     rcon.run("fill 2 200 10 6 204 14 minecraft:stone hollow")
     rcon.run('summon minecraft:villager 4.5 201 12.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_target","smoke_in"]}')
