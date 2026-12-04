@@ -586,6 +586,10 @@ def main():
     time.sleep(2.0)
     record("the queen's icy aura lays Rimefrost within 4 (1.0.7)", has_effect("@e[tag=smoke_aura_near,limit=1]", "dreadpatch:rimefrost")
            and not has_effect("@e[tag=smoke_aura_far,limit=1]", "dreadpatch:rimefrost"), "near or far wrong")
+    # 1.0.8: a quarter larger, 2.44 tall: her hitbox reaches 2.3 above her feet, not 2.5 (a player's 1.95 until then).
+    reach = [rcon.run(f"execute positioned 7 {200 + up} 4 if entity @e[type=dreadpatch:dread_queen,dx=0,dy=0,dz=0]")
+             for up in (2.3, 2.5)]
+    record("the queen is a quarter larger (1.0.8)", "Test passed" in reach[0] and "Test failed" in reach[1], f"{reach}")
     rcon.run("kill @e[tag=smoke_target]")
 
     # 1.0.7: completely inside, Whiteout clears: a villager in a sealed stone box loses it, one outside keeps it.
@@ -3949,10 +3953,14 @@ def main():
             rcon.run(f'summon iceandfire:{kind} {41 + (i % 28)}.5 200 {41 + (i // 28) * 2}.5 {{NoAI:1b,PersistenceRequired:1b,Tags:["s_gear"]}}')
         time.sleep(1.0)
         gear[kind] = (how_many('@e[tag=s_gear,nbt={HandItems:[{},{id:"minecraft:shield"}]}]'),
-                      how_many('@e[tag=s_gear,nbt={body_armor_item:{id:"minecraft:black_banner"}}]'))
+                      how_many('@e[tag=s_gear,nbt={body_armor_item:{id:"minecraft:black_banner"}}]'),
+                      how_many('@e[tag=s_gear,nbt={HandItems:[{},{id:"minecraft:shield",components:{"minecraft:banner_patterns":'
+                               '[{pattern:"minecraft:base",color:"cyan"},{pattern:"iceandfire:dread",color:"white"}]}}]}]'))
         rcon.run("kill @e[tag=s_gear]")
     record("some thralls and liches bear Dread Shields, knights none (0.99.0)",
            gear["dread_thrall"][0] > 0 and gear["dread_lich"][0] > 0 and gear["dread_knight"][0] == 0, str(gear))
+    record("their shields bear the dread knight's pattern (1.0.8)",
+           all(g[2] == g[0] for g in gear.values()), str(gear))
     record("none carries a banner (0.99.1: \"remove the banner carrying for now\")",
            all(g[1] == 0 for g in gear.values()), str(gear))
     sizes = []

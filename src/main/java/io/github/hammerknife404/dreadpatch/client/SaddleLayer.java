@@ -7,6 +7,7 @@ import com.iafenvoy.iceandfire.render.entity.feature.DragonRiderRenderState;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import io.github.hammerknife404.dreadpatch.entity.DreadQueen;
 import io.github.hammerknife404.dreadpatch.entity.Syndrigossa;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -80,7 +81,10 @@ public final class SaddleLayer<T extends DragonBaseEntity> extends GeoRenderLaye
             poseStack.translate(SaddleSeat.X, SaddleSeat.Y, SaddleSeat.Z);
             poseStack.mulPose(Axis.YP.rotationDegrees(Mth.rotLerp(partialTick, dragon.yBodyRotO, dragon.yBodyRot) - 180.0F));
             poseStack.scale(1.0F / dragonScale, 1.0F / dragonScale, 1.0F / dragonScale);
-            poseStack.translate(0.0F, -SaddleSeat.HIPS, 0.0F);
+            // A larger rider sits with longer legs: the queen a quarter larger (1.0.8).
+            float riderScale = (passenger instanceof DreadQueen ? DreadQueen.SCALE : 1.0F)
+                    * (passenger instanceof LivingEntity living ? living.getScale() : 1.0F);
+            poseStack.translate(0.0F, -SaddleSeat.hips(riderScale), 0.0F);
             EntityRenderDispatcher dispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
             DRAWING.add(passenger);
             DragonRiderRenderState.RENDERING_RIDERS.add(passenger);
