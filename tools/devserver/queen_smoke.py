@@ -574,8 +574,11 @@ def main():
     time.sleep(13.0)
     late = (health("@e[tag=smoke_rest_queen,limit=1]"), health("@e[tag=smoke_rest_dragon,limit=1]"))
     record("they don't mend before 15 s out of a fight (1.0.6)", early == (100.0, 100.0), f"queen, dragon {early}")
+    # (1.0.9's run: the dragon alone never mended, though alone she passed 3 of 3: likely engaged by a stray; her target's printed.)
+    targets = [rcon.run(f"execute as @e[tag={t},limit=1] on target run data get entity @s id").strip()
+               for t in ("smoke_rest_queen", "smoke_rest_dragon")]
     record("then the queen and the boss Syndrigossa mend 5 a second (1.0.6)", all(40.0 <= h - 100.0 <= 60.0 for h in late),
-           f"queen, dragon {late} at 25 s, expected about 150")
+           f"queen, dragon {late} at 25 s, expected about 150; targets {targets}")
     rcon.run("kill @e[tag=smoke_target]")
 
     # 1.0.7: the queen's icy aura, on foot: Rimefrost on a villager 3 blocks off, none on one 10 off; NoAI holds her still
@@ -1719,13 +1722,14 @@ def main():
     record("its caster can't hurt one", "Applied" not in out, out.strip())
     rcon.run('summon minecraft:husk 10.5 200 5.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_zombie"]}')
     rcon.run("damage @e[tag=smoke_caster,limit=1] 1 minecraft:mob_attack by @e[tag=smoke_zombie,limit=1]")
+    # Up to 40 s: probed, their first dive came at 3.5 s, 18 s, and once not in 20 (1.0.9's run).
     dove = False
-    for _ in range(40):
+    for _ in range(80):
         time.sleep(0.5)
         if health("@e[tag=smoke_zombie,limit=1]") < 20.0:
             dove = True
             break
-    record("they dive on a hostile mob that hurts their caster", dove, "the husk was untouched 20 s after it hit the caster")
+    record("they dive on a hostile mob that hurts their caster", dove, "the husk was untouched 40 s after it hit the caster")
     rcon.run("kill @e[tag=smoke_zombie]")
     rcon.run("kill @e[type=item]")
     rcon.run("kill @e[tag=smoke_member_phantom]")
@@ -1876,14 +1880,17 @@ def main():
              'attributes:[{id:"minecraft:generic.max_health",base:400d}],Health:400f}')
     time.sleep(0.5)
     rcon.run("damage @e[tag=smoke_skull_lich,limit=1] 1 minecraft:mob_attack by @e[tag=smoke_skull_h,limit=1]")
+    # Counted as they appear at the lich, each new one tagged (a skull lives 5 s, as long as its casts are apart, and
+    # anything else casting Lich Skull in the world, a queen since 1.0.7, made a count of all of them read 2).
     ours = theirs = 0
-    for _ in range(30):
-        time.sleep(0.5)
-        out = rcon.run("execute if entity @e[type=dreadpatch:lich_skull]")
-        ours = max(ours, int(out.rsplit(" ", 1)[1]) if "count:" in out else 0)
-        out = rcon.run("execute if entity @e[type=iceandfire:dread_lich_skull]")
+    for _ in range(150):
+        time.sleep(0.1)
+        out = rcon.run("execute at @e[tag=smoke_skull_lich,limit=1] run tag @e[type=dreadpatch:lich_skull,distance=..4,tag=!smoke_skull_seen] add smoke_skull_seen")
+        m = re.search(r"to (\d+) entities", out)
+        ours = max(ours, int(m.group(1)) if m else 1 if "Added tag" in out else 0)
+        out = rcon.run("execute at @e[tag=smoke_skull_lich,limit=1] if entity @e[type=iceandfire:dread_lich_skull,distance=..16]")
         theirs = max(theirs, int(out.rsplit(" ", 1)[1]) if "count:" in out else 0)
-    record("a Dread Lich casts Lich Skull, one skull a cast (1.0.7)", ours == 1 and theirs == 0, f"ours at most {ours}, Ice and Fire's {theirs}")
+    record("a Dread Lich casts Lich Skull, one skull a cast (1.0.7)", ours == 1 and theirs == 0, f"at most {ours} new at once, Ice and Fire's {theirs}")
     rcon.run("kill @e[tag=smoke_skull_lich]")
     rcon.run("kill @e[tag=smoke_skull_h]")
     rcon.run("kill @e[type=!minecraft:player,x=30,y=195,z=30,dx=25,dy=20,dz=25]")
@@ -2655,12 +2662,14 @@ def main():
             found = rcon.run(dl + "run locate structure dreadpatch:dread_graveyard")
             record("Ice and Fire's graveyards come near its villages (0.98.12)", "The nearest" in found, found.strip())
             # 1.0.7: their dark oak tree is dreadwood, their grass dead (dreadpatch:dread_graveyard's processors). Counted by
-            # swapping to sponge and back with /fill, in two layers under its 32,768-block limit.
+            # swapping to sponge and back with /fill, in two layers under its 32,768-block limit. One far out, in chunks this
+            # run makes: the one nearest the origin may lie in a world made before 1.0.7, as Ice and Fire's.
+            found = rcon.run(dl + f"positioned {60000 + random.randrange(0, 200000, 4000)} 100 60000 run locate structure dreadpatch:dread_graveyard")
             grave = re.search(r"\[(-?\d+), ~?(-?\d+)?,? ?(-?\d+)\]", found)
             if grave is not None:
                 gx, gz = int(grave.group(1)), int(grave.group(3))
                 rcon.run(dl + f"run forceload add {gx - 24} {gz - 24} {gx + 24} {gz + 24}")
-                time.sleep(2.0)
+                time.sleep(6.0)
 
                 def grave_count(block):
                     total = 0
@@ -2672,8 +2681,11 @@ def main():
                             rcon.run(dl + f"run fill {gx - 16} {y0} {gz - 16} {gx + 16} {y0 + 14} {gz + 16} {block} replace minecraft:sponge")
                     return total
                 oak = sum(grave_count(b) for b in ("minecraft:dark_oak_log", "minecraft:dark_oak_wood", "minecraft:dark_oak_leaves", "minecraft:grass_block", "minecraft:vine"))
+                # Its tree isn't always there (one probed far out had soil but no tree, oak or dread): the soil shows it's built.
                 dread = grave_count("iceandfire:dreadwood_log")
-                record("a Dreadlands graveyard's tree is dreadwood, nothing green (1.0.7)", oak == 0 and dread > 0, f"{oak} dark oak or green, {dread} dreadwood logs")
+                soil = grave_count("iceandfire:graveyard_soil")
+                record("a Dreadlands graveyard's tree is dreadwood, nothing green (1.0.7)", oak == 0 and dread + soil > 0,
+                       f"{oak} dark oak or green, {dread} dreadwood logs, {soil} graveyard soil")
                 rcon.run(dl + f"run forceload remove {gx - 24} {gz - 24} {gx + 24} {gz + 24}")
             # The world's floor (0.69.0, the owner: bedrock "at least 1 layer thick throughout the entire dimension"):
             # no cave, crack or trench opens it, here where they're thickest.
@@ -3619,11 +3631,16 @@ def main():
     # it one time in four (none in 40 is 1e-5).
     out = rcon.run('summon dreadpatch:dread_queen 24.5 221 8.5 {UUID:[I;72,72,72,1],NoAI:1b,PersistenceRequired:1b}')
     record("a summoned queen spawns (boss music)", "Summoned" in out, out.strip())
-    out = rcon.run('summon dreadpatch:syndrigossa 24.5 221 4.5 {UUID:[I;72,72,72,2],NoAI:1b,PersistenceRequired:1b}')
+    # Only the boss Syndrigossa, ancient and nobody's, since 1.0.8: a plain one isn't marked.
+    out = rcon.run('summon dreadpatch:syndrigossa 24.5 221 4.5 {UUID:[I;72,72,72,2],NoAI:1b,PersistenceRequired:1b,Ancient:1b}')
     record("a summoned Syndrigossa spawns (boss music)", "Summoned" in out, out.strip())
+    rcon.run('summon dreadpatch:syndrigossa 24.5 221 0.5 {UUID:[I;72,72,72,3],NoAI:1b,PersistenceRequired:1b}')
     marked = ["Test passed" in rcon.run(f'execute as {who} if data entity @s NeoForgeData."dreadpatch:boss_music_played"')
-              for who in ("00000048-0000-0048-0000-004800000001", "00000048-0000-0048-0000-004800000002")]
-    record("a fresh queen and Syndrigossa are marked for her theme", all(marked), str(marked))
+              for who in ("00000048-0000-0048-0000-004800000001", "00000048-0000-0048-0000-004800000002",
+                          "00000048-0000-0048-0000-004800000003")]
+    record("a fresh queen and ancient Syndrigossa are marked for her theme, a plain one not (1.0.8)",
+           marked == [True, True, False], str(marked))
+    rcon.run("kill 00000048-0000-0048-0000-004800000003")
     rcon.run("kill @e[type=item]")
     for _ in range(40):
         rcon.run("execute as 00000048-0000-0048-0000-004800000002 run loot spawn 20.5 221 12.5 loot dreadpatch:entities/syndrigossa/heart")
@@ -3725,8 +3742,14 @@ def main():
     rcon.run('summon iceandfire:dread_scuttler 110.5 219 8.5 {UUID:[I;75,75,75,30],NoAI:1b,PersistenceRequired:1b,Silent:1b,Scale:1.3f,'
              'Passengers:[{id:"iceandfire:dread_thrall",UUID:[I;75,75,75,31],NoAI:1b,PersistenceRequired:1b,Silent:1b}]}')
     rcon.run('summon minecraft:item 110.5 219.2 8.5 {Item:{id:"minecraft:bread",count:3},PickupDelay:0s,Tags:["smoke_ridden_bread"]}')
-    time.sleep(2.5)
-    check("a ridden scuttler eats the food under it (0.98.20)", "execute if entity @e[tag=smoke_ridden_bread]", "Test failed")
+    # Up to 8 s: probed, it starts at once or after about 2 s, a bite each half second (2.5 s failed once, 1.0.9's run).
+    eaten = False
+    for _ in range(16):
+        time.sleep(0.5)
+        if "Test failed" in rcon.run("execute if entity @e[tag=smoke_ridden_bread]"):
+            eaten = True
+            break
+    record("a ridden scuttler eats the food under it (0.98.20)", eaten, "the bread still there after 8 s")
     for n in (31, 30):
         rcon.run(f"kill 0000004b-0000-004b-0000-004b{n:08x}")
     rcon.run('summon iceandfire:dread_horse 112.5 219 8.5 {UUID:[I;75,75,75,32],NoAI:1b,PersistenceRequired:1b,Silent:1b,Rotation:[-90f,0f],'
