@@ -3,6 +3,7 @@ package io.github.hammerknife404.dreadpatch.block;
 import com.iafenvoy.iceandfire.item.block.util.DragonProof;
 import com.mojang.serialization.MapCodec;
 import io.github.hammerknife404.dreadpatch.registry.DreadForge;
+import io.github.hammerknife404.dreadpatch.registry.DreadLights;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
@@ -35,7 +36,7 @@ public class RimefrostForgeCoreBlock extends BaseEntityBlock implements DragonPr
     public static final MapCodec<RimefrostForgeCoreBlock> CODEC = simpleCodec(RimefrostForgeCoreBlock::new);
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
     /** Its light while lit. */
-    public static final int LIGHT = io.github.hammerknife404.dreadpatch.registry.DreadLights.LIGHT;
+    public static final int LIGHT = DreadLights.LIGHT;
 
     public RimefrostForgeCoreBlock(Properties properties) {
         super(properties);

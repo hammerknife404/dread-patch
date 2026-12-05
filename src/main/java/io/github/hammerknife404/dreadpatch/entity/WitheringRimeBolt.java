@@ -1,10 +1,10 @@
 package io.github.hammerknife404.dreadpatch.entity;
 
-import net.minecraft.server.level.ServerLevel;
-import io.github.hammerknife404.dreadpatch.block.RimefireBlock;
 import com.iafenvoy.iceandfire.entity.DreadMobEntity;
 import com.iafenvoy.iceandfire.entity.util.IDreadMob;
-import io.github.hammerknife404.dreadpatch.magic.DreadDamage;
+import io.github.hammerknife404.dreadpatch.block.RimefireBlock;
+import io.github.hammerknife404.dreadpatch.effect.RimeSiphon;
+import io.github.hammerknife404.dreadpatch.magic.RimeBoltRules;
 import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
 import io.redspace.ironsspellbooks.capabilities.magic.MagicManager;
 import io.redspace.ironsspellbooks.damage.DamageSources;
@@ -14,6 +14,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
@@ -27,8 +28,8 @@ import java.util.Optional;
 
 /**
  * Her signature bolt, the cold dread fire and soot of Syndrigossa's breath at a flame's size (the
- * owner's ask; until 0.25.0 charcoal, bone and indigo dust): flat damage plus a share of the target's max health
- * ({@link DreadDamage}), then Withering Rime. Shot by her and by the Withering Rime-Bolt spell; she
+ * owner's ask; until 0.25.0 charcoal, bone and indigo dust): flat damage plus a share of the target's missing health
+ * (an execute since 1.0.3, {@link RimeBoltRules#bonus}; of its max health until then), then Withering Rime. Shot by her and by the Withering Rime-Bolt spell; she
  * takes a bigger share than a player casting it. A queen's bolt passes through the Dread, and a
  * summoned court's scuttler's through whatever it mayn't fight ({@link SummonedCourt}). Into
  * someone a Rimefire Crown holds, it shatters the crown ({@link RimefireCrown#shatterAround}).
@@ -78,18 +79,23 @@ public class WitheringRimeBolt extends AbstractMagicProjectile {
         boolean crowned = target instanceof LivingEntity living && living.hasEffect(ModRegistries.RIMEBOUND);
         float amount = this.getDamage();
         if (target instanceof LivingEntity living) {
-            amount += DreadDamage.maxHealthShare(living.getMaxHealth(), this.maxHealthShare);
+            // An execute (1.0.3): of what it has lost.
+            amount += RimeBoltRules.bonus(this.maxHealthShare, living.getMaxHealth(), living.getHealth());
         }
         boolean hurt = DamageSources.applyDamage(target, amount, ModRegistries.WITHERING_RIME_BOLT_SPELL.get().getDamageSource(this, this.getOwner()));
-        // Its shooter heals its share of their own max health on a hit (0.99.3, RimeBoltRules.heal).
+        // Its shooter heals on a hit, a reverse execute (1.0.4, RimeBoltRules.heal): of what they've lost.
         if (hurt && target instanceof LivingEntity && this.getOwner() instanceof LivingEntity shooter && shooter.isAlive()) {
-            float heal = io.github.hammerknife404.dreadpatch.magic.RimeBoltRules.heal(this.maxHealthShare, shooter.getMaxHealth());
+            // Hers capped lower (1.0.5).
+            float heal = shooter instanceof DreadQueen
+                    ? RimeBoltRules.queenHeal(this.maxHealthShare, shooter.getMaxHealth(), shooter.getHealth())
+                    : RimeBoltRules.heal(this.maxHealthShare, shooter.getMaxHealth(), shooter.getHealth());
             if (heal > 0.0F) {
                 shooter.heal(heal);
             }
         }
         if (hurt && target instanceof LivingEntity living && living.isAlive()) {
-            living.addEffect(new MobEffectInstance(ModRegistries.WITHERING_RIME, this.rimeTicks), this.getOwner());
+            // Its Withering Rime feeds its shooter (1.0.3), a player too.
+            RimeSiphon.layFromBolt(living, new MobEffectInstance(ModRegistries.WITHERING_RIME, this.rimeTicks), this.getOwner());
         }
         if (crowned) {
             RimefireCrown.shatterAround(this.level(), this, this.getOwner(), (LivingEntity) target);

@@ -3,17 +3,19 @@ package io.github.hammerknife404.dreadpatch.effect;
 import com.iafenvoy.iceandfire.registry.IafParticles;
 import io.github.hammerknife404.dreadpatch.DreadPatchConfig;
 import io.github.hammerknife404.dreadpatch.entity.DreadQueen;
-import io.github.hammerknife404.dreadpatch.magic.DreadDebuffs;
+import io.github.hammerknife404.dreadpatch.entity.RisenDread;
 import io.github.hammerknife404.dreadpatch.entity.SoulTether;
+import io.github.hammerknife404.dreadpatch.magic.DreadDebuffs;
 import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
-
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
@@ -37,6 +39,9 @@ import java.util.WeakHashMap;
  * application"), never a partner it's bonded to, and (the owner: "And can only apply 1 stack per target") a Dread mob's
  * laying on someone already withering only renews it, never deepening it ({@link #onApplicable}; the queen's and
  * Syndrigossa's own are hers as before).
+ * <p>Since 1.0.3 (the owner: "Withering Rimebolt fire from the player heals the player like the dread queen or syndragossa's
+ * does from the dot"; asked, at the Dread's rate) the Withering Rime a Withering Rime-Bolt lays ({@link #layFromBolt}) feeds
+ * its shooter, whoever it is, at {@link #dreadHeal}, as another Dread mob's does.
  */
 public final class RimeSiphon {
     public static final double RANGE = 32.0;
@@ -45,31 +50,43 @@ public final class RimeSiphon {
     public static final float HEAL_NORMAL = 2.0F;
     public static final float HEAL_HARD = 3.0F;
     /** What each tick of another Dread mob's withering heals it, by difficulty. */
-    public static final float DREAD_HEAL_EASY = 0.25F;
-    public static final float DREAD_HEAL_NORMAL = 0.5F;
+    /** At least 1 since 1.0.7 (the owner: "All dread mobs are healed by at minimum 1 target"); 0.25 and 0.5 until then. */
+    public static final float DREAD_HEAL_EASY = 1.0F;
+    public static final float DREAD_HEAL_NORMAL = 1.0F;
     public static final float DREAD_HEAL_HARD = 1.0F;
+    /**
+     * What each tick of a Withering Rime-Bolt's withering heals a shooter not of the Dread (a player), on any difficulty, and
+     * from at most {@link #BOLT_TARGETS} targets at once, the nearest (1.0.6, the owner: "withering rime ticks do not seem to
+     * heal the player - Half a heart any difficulty. Cap the number of targets the plaery can benefit from to something like
+     * 3ish?"). The Dread's rate until then.
+     */
+    public static final float BOLT_HEAL = 1.0F;
+    public static final int BOLT_TARGETS = 3;
 
     /** Server thread only: who laid each living thing's Withering Rime, and whether she was a queen. */
     private static final Map<LivingEntity, Layer> LAID_BY = new WeakHashMap<>();
 
-    private record Layer(UUID id, boolean queen, boolean dread) {
+    private record Layer(UUID id, boolean queen, boolean dread, boolean bolt) {
     }
+
+    /** Set while a bolt lays its Withering Rime, server thread only. */
+    private static boolean laidByBolt;
 
     private RimeSiphon() {
     }
 
     static void register(IEventBus gameBus) {
         gameBus.addListener(RimeSiphon::onEffectAdded);
-        gameBus.addListener(net.neoforged.bus.api.EventPriority.LOW, RimeSiphon::onApplicable);
+        gameBus.addListener(EventPriority.LOW, RimeSiphon::onApplicable);
     }
 
     /** One stack a target: a Dread mob's Withering Rime over one already there renews it at most, never deeper. */
     private static void onApplicable(MobEffectEvent.Applicable event) {
         LivingEntity entity = event.getEntity();
         Entity source = event.getEffectSource();
-        net.minecraft.world.effect.MobEffectInstance existing = entity.getEffect(ModRegistries.WITHERING_RIME);
+        MobEffectInstance existing = entity.getEffect(ModRegistries.WITHERING_RIME);
         if (entity.level().isClientSide || existing == null || !event.getEffectInstance().is(ModRegistries.WITHERING_RIME)
-                || source == null || !io.github.hammerknife404.dreadpatch.entity.RisenDread.dread(source) || DreadHits.overriding(source)
+                || source == null || !RisenDread.dread(source) || DreadHits.overriding(source)
                 || event.getResult() == MobEffectEvent.Applicable.Result.DO_NOT_APPLY) {
             return;
         }
@@ -86,9 +103,19 @@ public final class RimeSiphon {
         Entity source = event.getEffectSource();
         if (source != null) {
             LAID_BY.put(entity, new Layer(source.getUUID(), source instanceof DreadQueen,
-                    io.github.hammerknife404.dreadpatch.entity.RisenDread.dread(source)));
+                    RisenDread.dread(source), laidByBolt));
         } else {
             LAID_BY.remove(entity);
+        }
+    }
+
+    /** A Withering Rime-Bolt lays its Withering Rime on {@code victim}: it feeds {@code shooter} (1.0.3). */
+    public static void layFromBolt(LivingEntity victim, MobEffectInstance rime, @Nullable Entity shooter) {
+        laidByBolt = true;
+        try {
+            victim.addEffect(rime, shooter);
+        } finally {
+            laidByBolt = false;
         }
     }
 
@@ -119,17 +146,42 @@ public final class RimeSiphon {
         };
     }
 
+    /** How many others withering under {@code shooter}'s bolts, in range, are nearer them than {@code victim}. */
+    private static int nearerBoltTargets(ServerLevel level, Layer layer, LivingEntity shooter, LivingEntity victim) {
+        double own = shooter.distanceToSqr(victim);
+        int nearer = 0;
+        for (Map.Entry<LivingEntity, Layer> entry : LAID_BY.entrySet()) {
+            LivingEntity other = entry.getKey();
+            if (other == victim || !entry.getValue().bolt() || !entry.getValue().id().equals(layer.id()) || !other.isAlive()
+                    || other.level() != level || !other.hasEffect(ModRegistries.WITHERING_RIME)) {
+                continue;
+            }
+            double distance = shooter.distanceToSqr(other);
+            if (distance <= RANGE * RANGE && (distance < own || distance == own && other.getId() < victim.getId())) {
+                nearer++;
+            }
+        }
+        return nearer;
+    }
+
     /** Her withering has just taken health from {@code victim}: the queen who laid it, if near, is fed. */
     static void feed(LivingEntity victim) {
         Layer layer = LAID_BY.get(victim);
-        if (layer == null || !(layer.queen() || layer.dread()) || !(victim.level() instanceof ServerLevel level)) {
+        if (layer == null || !(layer.queen() || layer.dread() || layer.bolt()) || !(victim.level() instanceof ServerLevel level)) {
             return;
         }
         if (!layer.queen()) {
-            // Any other of the Dread's: it's fed what its victim loses.
-            if (level.getEntity(layer.id()) instanceof LivingEntity dread && dread.isAlive() && dread.distanceToSqr(victim) <= RANGE * RANGE
+            // Any other of the Dread's, or a bolt's shooter (a player: by UUID, a player first): it's fed what its victim loses.
+            Entity found = level.getPlayerByUUID(layer.id());
+            if (found == null) {
+                found = level.getEntity(layer.id());
+            }
+            if (found instanceof LivingEntity dread && dread.isAlive() && dread.distanceToSqr(victim) <= RANGE * RANGE
                     && dread.getHealth() < dread.getMaxHealth()) {
-                dread.heal(dreadHeal(level.getDifficulty()));
+                if (!layer.dread() && nearerBoltTargets(level, layer, dread, victim) >= BOLT_TARGETS) {
+                    return;
+                }
+                dread.heal(layer.dread() ? dreadHeal(level.getDifficulty()) : BOLT_HEAL);
                 level.sendParticles(ParticleTypes.SNOWFLAKE, dread.getX(), dread.getY(0.6), dread.getZ(), 2, 0.3, 0.4, 0.3, 0.01);
             }
             return;

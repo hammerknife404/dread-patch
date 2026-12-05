@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.github.hammerknife404.dreadpatch.DreadPatch;
 import io.github.hammerknife404.dreadpatch.entity.DreadFish;
+import io.github.hammerknife404.dreadpatch.magic.DreadFishRules;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
@@ -91,7 +92,7 @@ public class DreadFishModel extends EntityModel<DreadFish> {
         // down eight segments, land's 0.4 a segment at over two beats a second thrashed.
         // Its phase only advances, at the rate of the moment (0.98.11): it was its age times a rate that changed with its
         // state, so each change jumped the wave by the age times the change, the fish twitching between poses.
-        float swing = io.github.hammerknife404.dreadpatch.magic.DreadFishRules.waveSwing(wet, moving);
+        float swing = DreadFishRules.waveSwing(wet, moving);
         float time = fish.wave(partial);
         for (int i = 0; i < this.body.length; i++) {
             this.body[i].yRot += swing * (i == 0 ? 0.5F : 1.0F) * Mth.sin(time - i * 0.8F);

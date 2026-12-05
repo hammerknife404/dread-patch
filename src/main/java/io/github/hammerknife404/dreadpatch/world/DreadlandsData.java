@@ -1,6 +1,7 @@
 package io.github.hammerknife404.dreadpatch.world;
 
 import io.github.hammerknife404.dreadpatch.magic.WeatherRules;
+import it.unimi.dsi.fastutil.longs.LongArrayList;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -44,7 +45,7 @@ public class DreadlandsData extends SavedData {
     private boolean dreadWeather;
     private boolean dreadWeatherHot;
     /** Snow layers it laid, to melt once it's over. */
-    private final it.unimi.dsi.fastutil.longs.LongArrayList dreadSnow = new it.unimi.dsi.fastutil.longs.LongArrayList();
+    private final LongArrayList dreadSnow = new LongArrayList();
 
     public static DreadlandsData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(DreadlandsData::new, DreadlandsData::load, null), NAME);
@@ -116,7 +117,7 @@ public class DreadlandsData extends SavedData {
     }
 
     /** The snow layers the dread weather laid (block positions), still to melt. */
-    public it.unimi.dsi.fastutil.longs.LongArrayList dreadSnow() {
+    public LongArrayList dreadSnow() {
         return this.dreadSnow;
     }
 

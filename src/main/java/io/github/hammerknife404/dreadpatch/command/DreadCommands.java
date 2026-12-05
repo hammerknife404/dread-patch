@@ -3,34 +3,38 @@ package io.github.hammerknife404.dreadpatch.command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
-import io.github.hammerknife404.dreadpatch.DreadPatchConfig;
-import net.minecraft.commands.SharedSuggestionProvider;
-import net.neoforged.neoforge.common.ModConfigSpec;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import io.github.hammerknife404.dreadpatch.DreadPatchConfig;
 import io.github.hammerknife404.dreadpatch.entity.DreadPatrols;
 import io.github.hammerknife404.dreadpatch.magic.EscalationRules;
 import io.github.hammerknife404.dreadpatch.magic.WeatherRules;
-import io.github.hammerknife404.dreadpatch.world.Escalation;
+import io.github.hammerknife404.dreadpatch.world.DreadWeather;
 import io.github.hammerknife404.dreadpatch.world.Dreadlands;
 import io.github.hammerknife404.dreadpatch.world.DreadlandsData;
+import io.github.hammerknife404.dreadpatch.world.Escalation;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.coordinates.ColumnPosArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ColumnPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * {@code /dreadpatch} (0.56.0, the owner: "weather commands for dread" and "other dreadpatch related
@@ -111,7 +115,7 @@ public final class DreadCommands {
                                         .executes(context -> rise(context, IntegerArgumentType.getInteger(context, "count"), Vec3Argument.getVec3(context, "pos")))))));
     }
 
-    private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> weather(String kind) {
+    private static LiteralArgumentBuilder<CommandSourceStack> weather(String kind) {
         return Commands.literal(kind)
                 .executes(context -> setWeather(context, kind, DEFAULT_SECONDS))
                 .then(Commands.argument("seconds", IntegerArgumentType.integer(1, 1_000_000))
@@ -126,7 +130,7 @@ public final class DreadCommands {
         long wait = data.lastDefeatStorm() == 0L ? 0L
                 : Math.max(0L, data.lastDefeatStorm() + DreadPatchConfig.defeatStormCooldownMillis() - System.currentTimeMillis());
         Component storm = left > 0 ? Component.translatable("commands.dreadpatch.escalation.storm_on", left / 20)
-                : wait > 0 ? Component.translatable("commands.dreadpatch.escalation.storm_wait", String.format(java.util.Locale.ROOT, "%.1f", wait / 3_600_000.0))
+                : wait > 0 ? Component.translatable("commands.dreadpatch.escalation.storm_wait", String.format(Locale.ROOT, "%.1f", wait / 3_600_000.0))
                 : Component.translatable("commands.dreadpatch.escalation.storm_due");
         context.getSource().sendSuccess(() -> Component.translatable("commands.dreadpatch.escalation.query",
                 Component.translatable(data.queenFallen() ? "gui.yes" : "gui.no"), storm), false);
@@ -262,7 +266,7 @@ public final class DreadCommands {
         return 1;
     }
 
-    private static BlockPos column(net.minecraft.server.level.ColumnPos column) {
+    private static BlockPos column(ColumnPos column) {
         return new BlockPos(column.x(), 64, column.z());
     }
 
@@ -306,16 +310,16 @@ public final class DreadCommands {
      * The overworld's dread weather (0.89.0), started or stopped now; starting sets it raining (as {@code /weather rain})
      * and works whatever the config's switches, though it only reaches where they let it.
      */
-    private static int dreadWeather(com.mojang.brigadier.context.CommandContext<CommandSourceStack> context, boolean start) {
-        net.minecraft.server.level.ServerLevel overworld = context.getSource().getServer().overworld();
+    private static int dreadWeather(CommandContext<CommandSourceStack> context, boolean start) {
+        ServerLevel overworld = context.getSource().getServer().overworld();
         if (start) {
             overworld.setWeatherParameters(0, 6000, true, false);
-            io.github.hammerknife404.dreadpatch.world.DreadWeather.start(overworld,
-                    io.github.hammerknife404.dreadpatch.world.DreadlandsData.get(context.getSource().getServer()));
+            DreadWeather.start(overworld,
+                    DreadlandsData.get(context.getSource().getServer()));
         } else {
-            io.github.hammerknife404.dreadpatch.world.DreadWeather.stop(overworld);
+            DreadWeather.stop(overworld);
         }
-        context.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.translatable(
+        context.getSource().sendSuccess(() -> Component.translatable(
                 start ? "commands.dreadpatch.dreadweather.started" : "commands.dreadpatch.dreadweather.stopped"), true);
         return 1;
     }

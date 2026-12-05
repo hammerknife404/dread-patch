@@ -1,6 +1,9 @@
 package io.github.hammerknife404.dreadpatch.client;
 
 import io.github.hammerknife404.dreadpatch.DreadPatchConfig;
+import io.github.hammerknife404.dreadpatch.magic.SoundRules;
+import io.github.hammerknife404.dreadpatch.magic.StormRules;
+import io.github.hammerknife404.dreadpatch.world.DreadWeather;
 import io.github.hammerknife404.dreadpatch.world.Escalation;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -89,7 +92,7 @@ public final class DefeatStormClient {
         BlockPos eye = BlockPos.containing(camera.getEyePosition());
         boolean sky = level.dimension() == Level.OVERWORLD && level.canSeeSky(eye);
         dreadExposed = sky && dreadWeather && level.isRaining()
-                && io.github.hammerknife404.dreadpatch.world.DreadWeather.reaches(level, camera.blockPosition(), dreadWeatherHot);
+                && DreadWeather.reaches(level, camera.blockPosition(), dreadWeatherHot);
         exposed = dreadExposed || sky && level.getGameTime() < until
                 && (!DreadPatchConfig.defeatStormColdOnly() || Escalation.cold(level, camera.blockPosition()));
         strength = Mth.clamp(strength + (exposed ? FADE : -FADE), 0.0F, 1.0F);
@@ -118,7 +121,7 @@ public final class DefeatStormClient {
 
     /** How bad it is round the camera (for {@link SoundFilters}). */
     static float severity() {
-        return strength * io.github.hammerknife404.dreadpatch.magic.SoundRules.DEFEAT_STORM;
+        return strength * SoundRules.DEFEAT_STORM;
     }
 
     private static float strength(float partialTick) {
@@ -135,8 +138,8 @@ public final class DefeatStormClient {
         // The dread weather closes in as the Dreadlands' snow does (thicker in thunder); her defeat's to 48.
         ClientLevel level = Minecraft.getInstance().level;
         float thunder = level == null ? 0.0F : level.getThunderLevel((float) event.getPartialTick());
-        float to = dreadExposed ? Mth.lerp(thunder, io.github.hammerknife404.dreadpatch.magic.StormRules.FOG_FAR_SNOW,
-                io.github.hammerknife404.dreadpatch.magic.StormRules.FOG_FAR) : FOG_FAR;
+        float to = dreadExposed ? Mth.lerp(thunder, StormRules.FOG_FAR_SNOW,
+                StormRules.FOG_FAR) : FOG_FAR;
         event.setFarPlaneDistance(Math.min(far, Mth.lerp(amount, far, Math.min(to, far))));
         event.setNearPlaneDistance(Math.min(event.getNearPlaneDistance(), Mth.lerp(amount, event.getNearPlaneDistance(), 0.0F)));
         event.setCanceled(true);

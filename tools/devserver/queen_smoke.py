@@ -503,31 +503,38 @@ def main():
     check("and to Wither (0.99.2)", "effect give " + target + " minecraft:wither 5", "Unable to apply")
     rcon.run("kill @e[tag=smoke_target]")
 
-    # Her bolt as a player's spell: an armor stand casts it (level 5: 14 damage + 7% of 100: the share by level
-    # since 0.51.0, 3% at level 1 and a point a level) at a golem 6 blocks off.
+    # Her bolt as a player's spell: an armor stand casts it at a golem 6 blocks off. An execute since 1.0.3: level 5's
+    # 7% share is 21% of what the target has lost, so 14 alone into a fresh golem, 14 + 10.5 into one at half.
     rcon.run(golem.format(x=8.5))
     rcon.run('summon minecraft:armor_stand 2.5 200 4.5 {Tags:["smoke_caster"],Rotation:[-90f,0f]}')
     rcon.run("cast @e[tag=smoke_caster,limit=1] dreadpatch:withering_rime_bolt 5")
     time.sleep(1.0)
     hp = health(target)
-    record("her bolt (cast) hits for 14 + 7% of max health at level 5", 76 <= hp <= 81, f"golem health {hp}, expected about 79")
+    record("her bolt (cast) hits a fresh target for 14 at level 5, no execute (1.0.3)", 84 <= hp <= 87, f"golem health {hp}, expected about 86")
     record("her bolt (cast) leaves Withering Rime", has_effect(target, "dreadpatch:withering_rime"), "no Withering Rime on the golem")
+    rcon.run("kill @e[tag=smoke_target]")
+    rcon.run(golem.format(x=8.5))
+    rcon.run("data merge entity " + target + " {Health:50.0f}")
+    rcon.run("cast @e[tag=smoke_caster,limit=1] dreadpatch:withering_rime_bolt 5")
+    time.sleep(1.0)
+    hp = health(target)
+    record("into one at half, 14 + 21% of the 50 it lost (1.0.3)", 24 <= hp <= 27, f"golem health {hp}, expected about 25.5")
     rcon.run("kill @e[tag=smoke_target]")
     rcon.run("kill @e[tag=smoke_caster]")
 
     # No share-of-max-health hit takes more than 20 from anything: the same bolt into a golem given a
-    # dragon's 1,000 health takes 14 + 20 (uncapped, 14 + 80).
+    # dragon's 1,000 health, at half, takes 14 + 20 (uncapped, 14 + 105).
     rcon.run('summon minecraft:iron_golem 8.5 200 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_target"],'
-             'attributes:[{id:"minecraft:generic.max_health",base:1000.0d}],Health:1000.0f}')
+             'attributes:[{id:"minecraft:generic.max_health",base:1000.0d}],Health:500.0f}')
     rcon.run('summon minecraft:armor_stand 2.5 200 4.5 {Tags:["smoke_caster"],Rotation:[-90f,0f]}')
     rcon.run("cast @e[tag=smoke_caster,limit=1] dreadpatch:withering_rime_bolt 5")
     time.sleep(1.0)
     hp = health(target)
-    record("her bolt's share is capped at 20", 963 <= hp <= 967, f"golem health {hp}, expected about 966 (uncapped it'd be 906)")
+    record("her bolt's share is capped at 20", 463 <= hp <= 467, f"golem health {hp}, expected about 466 (uncapped it'd be 381)")
     rcon.run("kill @e[tag=smoke_target]")
     rcon.run("kill @e[tag=smoke_caster]")
-    # 0.99.3: its shooter heals its share of their own max health on a hit: a villager at 4 of 20 casts it at level 5
-    # (7%) into the same big golem: 1.4, to 5.4.
+    # 1.0.4: its shooter heals on a hit, a reverse execute: a villager at 4 of 20 casts it at level 5 (21% of what it has
+    # lost) into the same big golem: 3.36 of the 16 it lost, to 7.36.
     rcon.run('summon minecraft:iron_golem 8.5 200 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_target"],'
              'attributes:[{id:"minecraft:generic.max_health",base:1000.0d}],Health:1000.0f}')
     rcon.run('summon minecraft:villager 2.5 200 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_caster"],Rotation:[-90f,0f],Health:4.0f}')
@@ -535,9 +542,106 @@ def main():
     rcon.run("cast @e[tag=smoke_caster,limit=1] dreadpatch:withering_rime_bolt 5")
     time.sleep(1.0)
     healed = health("@e[tag=smoke_caster,limit=1]")
-    record("its shooter heals its share of their own max health (0.99.3)", 5.2 <= healed <= 5.6, f"caster health {healed}, expected 5.4")
+    # (A tick of its withering may have fed it 1 by now, 1.0.6.)
+    record("its shooter heals 21% of what they've lost (1.0.4)", 7.2 <= healed <= 8.9, f"caster health {healed}, expected 7.36 (8.36 after a withering tick)")
+    # 1.0.6: its Withering Rime feeds a shooter not of the Dread 1 a second on any difficulty (0.25 on Easy in 1.0.3).
+    time.sleep(3.0)
+    fed = health("@e[tag=smoke_caster,limit=1]")
+    record("its withering feeds its shooter 1 a second (1.0.6)", fed >= healed + 2.5, f"caster health {healed} -> {fed}, expected about +3")
     rcon.run("kill @e[tag=smoke_target]")
     rcon.run("kill @e[tag=smoke_caster]")
+    # 1.0.6: a target dummy's withering feeds too (its health never drops; until then only a hit that took health fed).
+    if "Unknown" not in rcon.run('summon dummmmmmy:target_dummy 8.5 200 4.5 {Tags:["smoke_target"],Rotation:[90f,0f]}'):
+        rcon.run('summon minecraft:villager 2.5 200 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_caster"],Rotation:[-90f,0f],Health:4.0f}')
+        time.sleep(0.5)
+        rcon.run("cast @e[tag=smoke_caster,limit=1] dreadpatch:withering_rime_bolt 5")
+        time.sleep(1.0)
+        healed = health("@e[tag=smoke_caster,limit=1]")
+        time.sleep(3.0)
+        fed = health("@e[tag=smoke_caster,limit=1]")
+        record("a target dummy's withering feeds its shooter (1.0.6)", fed >= healed + 2.5, f"caster health {healed} -> {fed}")
+        rcon.run("kill @e[tag=smoke_target]")
+        rcon.run("kill @e[tag=smoke_caster]")
+
+    # 1.0.6: the queen and the boss Syndrigossa, 15 s out of a fight, mend 5 a second (about 50 in the next 10).
+    rcon.run('summon dreadpatch:dread_queen 4.5 200 4.5 {Tags:["smoke_target","smoke_rest_queen"],PersistenceRequired:1b}')
+    rcon.run('summon dreadpatch:syndrigossa 12.5 200 12.5 {Tags:["smoke_target","smoke_rest_dragon"],PersistenceRequired:1b,Ancient:1b}')
+    time.sleep(0.5)
+    rcon.run("data merge entity @e[tag=smoke_rest_queen,limit=1] {Health:100.0f}")
+    rcon.run("data merge entity @e[tag=smoke_rest_dragon,limit=1] {Health:100.0f}")
+    time.sleep(12.0)
+    early = (health("@e[tag=smoke_rest_queen,limit=1]"), health("@e[tag=smoke_rest_dragon,limit=1]"))
+    time.sleep(13.0)
+    late = (health("@e[tag=smoke_rest_queen,limit=1]"), health("@e[tag=smoke_rest_dragon,limit=1]"))
+    record("they don't mend before 15 s out of a fight (1.0.6)", early == (100.0, 100.0), f"queen, dragon {early}")
+    # (1.0.9's run: the dragon alone never mended, though alone she passed 3 of 3: likely engaged by a stray; her target's printed.)
+    targets = [rcon.run(f"execute as @e[tag={t},limit=1] on target run data get entity @s id").strip()
+               for t in ("smoke_rest_queen", "smoke_rest_dragon")]
+    record("then the queen and the boss Syndrigossa mend 5 a second (1.0.6)", all(40.0 <= h - 100.0 <= 60.0 for h in late),
+           f"queen, dragon {late} at 25 s, expected about 150; targets {targets}")
+    rcon.run("kill @e[tag=smoke_target]")
+
+    # 1.0.7: the queen's icy aura, on foot: Rimefrost on a villager 3 blocks off, none on one 10 off; NoAI holds her still
+    # (the aura isn't her AI's).
+    rcon.run('summon minecraft:villager 4.5 200 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_target","smoke_aura_near"]}')
+    rcon.run('summon minecraft:villager 4.5 200 17.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_target","smoke_aura_far"]}')
+    rcon.run('summon dreadpatch:dread_queen 7.5 200 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_target"]}')
+    time.sleep(2.0)
+    record("the queen's icy aura lays Rimefrost within 4 (1.0.7)", has_effect("@e[tag=smoke_aura_near,limit=1]", "dreadpatch:rimefrost")
+           and not has_effect("@e[tag=smoke_aura_far,limit=1]", "dreadpatch:rimefrost"), "near or far wrong")
+    # 1.0.8: a quarter larger, 2.44 tall: her hitbox reaches 2.3 above her feet, not 2.5 (a player's 1.95 until then).
+    reach = [rcon.run(f"execute positioned 7 {200 + up} 4 if entity @e[type=dreadpatch:dread_queen,dx=0,dy=0,dz=0]")
+             for up in (2.3, 2.5)]
+    record("the queen is a quarter larger (1.0.8)", "Test passed" in reach[0] and "Test failed" in reach[1], f"{reach}")
+    rcon.run("kill @e[tag=smoke_target]")
+
+    # 1.0.8: the queen ducks like a dread knight (in a sealed 2-block tunnel her box stays under 1.85), and on Hard a thrall
+    # breaks a closed fence gate to reach a villager in a pen.
+    rcon.run("difficulty hard")
+    rcon.run("fill 18 199 0 30 199 14 minecraft:stone")
+    rcon.run("fill 18 200 12 30 202 14 minecraft:stone")
+    rcon.run("fill 19 200 13 29 201 13 minecraft:air")
+    rcon.run('summon dreadpatch:dread_queen 24.5 200 13.5 {PersistenceRequired:1b,Tags:["smoke_target","smoke_duck"]}')
+    for wall in ("22 200 4 28 200 4", "22 200 10 28 200 10", "22 200 4 22 200 10", "28 200 4 28 200 10"):
+        rcon.run(f"fill {wall} minecraft:oak_fence")
+    rcon.run("setblock 25 200 4 minecraft:oak_fence_gate[facing=north,open=false]")
+    rcon.run('summon minecraft:villager 25.5 200 7.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_target"]}')
+    rcon.run('summon iceandfire:dread_thrall 25.5 200 1.5 {PersistenceRequired:1b,Tags:["smoke_target"]}')
+    time.sleep(4.0)
+    ducked = rcon.run("execute positioned 24 201.85 13 if entity @e[tag=smoke_duck,dx=6,dy=0,dz=0]")
+    record("the queen ducks in a 2-block tunnel (1.0.8)", "Test failed" in ducked, ducked.strip())
+    gate = ""
+    for _ in range(15):
+        time.sleep(2.0)
+        gate = rcon.run("execute if block 25 200 4 minecraft:oak_fence_gate")
+        if "Test failed" in gate:
+            break
+    record("a thrall breaks a fence gate on Hard (1.0.8)", "Test failed" in gate, "the gate still stands after 30 s")
+    rcon.run("kill @e[tag=smoke_target]")
+    rcon.run("fill 18 200 12 30 202 14 minecraft:air")
+    rcon.run("fill 22 200 4 28 200 10 minecraft:air")
+    rcon.run("fill 18 199 0 30 199 14 minecraft:air")
+    rcon.run("difficulty easy")
+
+    # 1.0.7: completely inside, Whiteout clears: a villager in a sealed stone box loses it, one outside keeps it.
+    rcon.run("fill 2 200 10 6 204 14 minecraft:stone hollow")
+    rcon.run('summon minecraft:villager 4.5 201 12.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_target","smoke_in"]}')
+    rcon.run('summon minecraft:villager 12.5 200 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_target","smoke_out"]}')
+    rcon.run("effect give @e[tag=smoke_in] dreadpatch:whiteout 30")
+    rcon.run("effect give @e[tag=smoke_out] dreadpatch:whiteout 30")
+    time.sleep(1.5)
+    record("Whiteout clears completely inside (1.0.7)", not has_effect("@e[tag=smoke_in,limit=1]", "dreadpatch:whiteout")
+           and has_effect("@e[tag=smoke_out,limit=1]", "dreadpatch:whiteout"), "inside or outside wrong")
+    rcon.run("kill @e[tag=smoke_target]")
+    rcon.run("fill 2 200 10 6 204 14 minecraft:air")
+
+    # 1.0.6: every Dread mob eats what's dropped: a hurt thrall, a block and a half from bread, eats it.
+    rcon.run('summon iceandfire:dread_thrall 4.5 200 4.5 {Tags:["smoke_target","smoke_eater"],PersistenceRequired:1b}')
+    rcon.run("data merge entity @e[tag=smoke_eater,limit=1] {Health:5.0f}")
+    rcon.run('summon minecraft:item 6.5 200 4.5 {Item:{id:"minecraft:bread",count:3},Tags:["smoke_target","smoke_bread"],PickupDelay:0s}')
+    time.sleep(8.0)
+    record("a hurt thrall eats bread (1.0.6)", health("@e[tag=smoke_eater,limit=1]") > 5.0, f"thrall health {health('@e[tag=smoke_eater,limit=1]')}")
+    rcon.run("kill @e[tag=smoke_target]")
 
     # Sublimate (0.74.0): an instant piercing cone, 12 blocks at level 5, from an armor stand facing +x: a golem
     # 6 off and one 10 off behind it are both struck (8 damage) and left Rimefrost I; one 6 off but 8 to the
@@ -631,7 +735,7 @@ def main():
     after = health(target)
     check("a bolt shatters the crown", crowns, "Test failed")
     record("shattering frees the target", not has_effect(target, "dreadpatch:rimebound"), "still rooted")
-    record("bolt and shrapnel both land (22 + 10)", before - after >= 31, f"health {before} -> {after}")
+    record("bolt and shrapnel both land (14 and its execute's share + 10)", before - after >= 24, f"health {before} -> {after}")
     rcon.run("kill @e[tag=smoke_target]")
     rcon.run("kill @e[tag=smoke_caster]")
     rcon.run("setblock 9 200 5 minecraft:air")
@@ -1166,6 +1270,28 @@ def main():
         rcon.run(f"kill @e[tag={tag}]")
     clear_court()
 
+    # On Peaceful (1.0.2) a player's summons stay (a court thrall and a phantom of the spell's), while a wild thrall
+    # (the control) is gone on its first tick, as vanilla discards any monster there; a mob's (court_unbound) go too.
+    was = re.search(r"The difficulty is (\w+)", rcon.run("difficulty"))
+    rcon.run("difficulty peaceful")
+    rcon.run('summon iceandfire:dread_thrall 5.5 200 5.5 {NoAI:1b,CommanderUUID:[I;7,7,7,7],Tags:["smoke_peaceful_court"],'
+             'NeoForgeData:{"dreadpatch:court_expires":999999999L}}')
+    rcon.run('summon dreadpatch:dread_phantom 5.5 204 5.5 {NoAI:1b,Summoner:[I;7,7,7,7],Tags:["smoke_peaceful_court"],'
+             'NeoForgeData:{"dreadpatch:court_expires":999999999L}}')
+    rcon.run('summon iceandfire:dread_thrall 7.5 200 5.5 {NoAI:1b,CommanderUUID:[I;7,7,7,7],Tags:["smoke_peaceful_unbound"],'
+             'NeoForgeData:{"dreadpatch:court_expires":999999999L,"dreadpatch:court_unbound":1b}}')
+    rcon.run('summon iceandfire:dread_thrall 9.5 200 5.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_peaceful_wild"]}')
+    time.sleep(1.0)
+    kept = re.search(r"count: (\d+)", rcon.run("execute if entity @e[tag=smoke_peaceful_court]"))
+    wild = "Test passed" in rcon.run("execute if entity @e[tag=smoke_peaceful_wild]")
+    unbound = "Test passed" in rcon.run("execute if entity @e[tag=smoke_peaceful_unbound]")
+    record("a player's summons stay on Peaceful (1.0.2)", kept is not None and int(kept.group(1)) == 2,
+           f"{kept and kept.group(1)} of 2 standing")
+    record("a wild thrall and a mob's summons don't", not wild and not unbound, f"wild there: {wild}, unbound there: {unbound}")
+    for tag in ("smoke_peaceful_court", "smoke_peaceful_unbound", "smoke_peaceful_wild"):
+        rcon.run(f"kill @e[tag={tag}]")
+    rcon.run("difficulty " + (was.group(1).lower() if was else "easy"))
+
     # The dread phantom (0.45.0). At noon in open sky a phantom burns and a dread phantom doesn't; it's
     # undead and of the Dread (no Withering Rime, Whiteout or Rimefrost for it). Rimefrost slows a zombie
     # by a quarter. Its loot table gives the dread thrall's drops, and membrane and Rimefrost scales
@@ -1525,6 +1651,21 @@ def main():
     lanterned = int(lanterned.group(1)) if lanterned else 0
     record("about one in six spawns with its lantern", 0 < lanterned < 18, f"{lanterned} of 36")
     rcon.run("kill @e[type=dreadpatch:dread_fish,x=44.5,y=202,z=44.5,distance=..4]")
+    # Out of a fight a lantern fish's glow pulse comes every 17-38 s (1.0.3), its first at 17: Glowing only, no Rimefrost
+    # or Whiteout, on a zombie beside the pool. (NoAI: it hunts nothing, so it's at rest.)
+    rcon.run('summon dreadpatch:dread_fish 43.5 198 43.5 {NoAI:1b,PersistenceRequired:1b,Lantern:1b,Tags:["smoke_idle_fish"]}')
+    rcon.run('summon minecraft:zombie 43.5 200 46.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_eel_prey"]}')
+    rcon.run("effect give @e[tag=smoke_eel_prey,limit=1] minecraft:fire_resistance 120 0 true")
+    glowed = False
+    for _ in range(44):
+        time.sleep(0.5)
+        if has_effect(prey, "minecraft:glowing"):
+            glowed = True
+            break
+    record("at rest a lantern fish's glow pulse lights what's near (1.0.3)", glowed, "no Glowing on the zombie within 22 s")
+    record("Glowing only, at rest", not has_effect(prey, "dreadpatch:rimefrost") and not has_effect(prey, "dreadpatch:whiteout"), "it took the fight's pulse")
+    rcon.run("kill @e[tag=smoke_eel_prey]")
+    rcon.run("kill @e[tag=smoke_idle_fish]")
     # An alpha (0.80.0, the owner: "A mix of heavy natural armor and slow easy to read attacks. Hit hrd and with
     # knockback."): summoned at an alpha's size (its build set as it loads), it has 14 armour, 4 toughness, knockback
     # 1.5, a bite 1.75 times its size's; and against a zombie it still lands its slow, wound-up bite.
@@ -1581,13 +1722,14 @@ def main():
     record("its caster can't hurt one", "Applied" not in out, out.strip())
     rcon.run('summon minecraft:husk 10.5 200 5.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_zombie"]}')
     rcon.run("damage @e[tag=smoke_caster,limit=1] 1 minecraft:mob_attack by @e[tag=smoke_zombie,limit=1]")
+    # Up to 40 s: probed, their first dive came at 3.5 s, 18 s, and once not in 20 (1.0.9's run).
     dove = False
-    for _ in range(40):
+    for _ in range(80):
         time.sleep(0.5)
         if health("@e[tag=smoke_zombie,limit=1]") < 20.0:
             dove = True
             break
-    record("they dive on a hostile mob that hurts their caster", dove, "the husk was untouched 20 s after it hit the caster")
+    record("they dive on a hostile mob that hurts their caster", dove, "the husk was untouched 40 s after it hit the caster")
     rcon.run("kill @e[tag=smoke_zombie]")
     rcon.run("kill @e[type=item]")
     rcon.run("kill @e[tag=smoke_member_phantom]")
@@ -1599,6 +1741,11 @@ def main():
     time.sleep(0.5)
     n = phantoms_of_caster()
     record("a new cast replaces the last (still 2)", n == 2, f"{n} standing")
+    # Three levels since 1.0.3: 5 at level 3.
+    rcon.run("cast @e[tag=smoke_caster,limit=1] dreadpatch:summon_dread_phantoms 3")
+    time.sleep(0.5)
+    n = phantoms_of_caster()
+    record("at level 3 it calls 5 (1.0.3)", n == 5, f"{n} standing")
     rcon.run('execute as @e[type=dreadpatch:dread_phantom,nbt={Summoner:[I;7,7,7,7]}] run data merge entity @s {NeoForgeData:{"dreadpatch:court_expires":0L}}')
     time.sleep(1.5)
     n = phantoms_of_caster()
@@ -1721,7 +1868,8 @@ def main():
     rcon.run("kill @e[tag=smoke_skull_h]")
     rcon.run("kill @e[tag=smoke_skull_v]")
     rcon.run("kill @e[type=dreadpatch:lich_skull]")
-    # A Dread Lich casts it from its staff (0.98.24): on Hard, 3 of ours at once and none of Ice and Fire's own skulls.
+    # A Dread Lich casts it from its staff (0.98.24): one of ours at a time since 1.0.7 (3 on Hard until then), and none of
+    # Ice and Fire's own skulls.
     # Summoned bare (no NBT), so it gets its staff; tagged after.
     was_hard = re.search(r"The difficulty is (\w+)", rcon.run("difficulty"))
     rcon.run("difficulty hard")
@@ -1732,14 +1880,17 @@ def main():
              'attributes:[{id:"minecraft:generic.max_health",base:400d}],Health:400f}')
     time.sleep(0.5)
     rcon.run("damage @e[tag=smoke_skull_lich,limit=1] 1 minecraft:mob_attack by @e[tag=smoke_skull_h,limit=1]")
+    # Counted as they appear at the lich, each new one tagged (a skull lives 5 s, as long as its casts are apart, and
+    # anything else casting Lich Skull in the world, a queen since 1.0.7, made a count of all of them read 2).
     ours = theirs = 0
-    for _ in range(30):
-        time.sleep(0.5)
-        out = rcon.run("execute if entity @e[type=dreadpatch:lich_skull]")
-        ours = max(ours, int(out.rsplit(" ", 1)[1]) if "count:" in out else 0)
-        out = rcon.run("execute if entity @e[type=iceandfire:dread_lich_skull]")
+    for _ in range(150):
+        time.sleep(0.1)
+        out = rcon.run("execute at @e[tag=smoke_skull_lich,limit=1] run tag @e[type=dreadpatch:lich_skull,distance=..4,tag=!smoke_skull_seen] add smoke_skull_seen")
+        m = re.search(r"to (\d+) entities", out)
+        ours = max(ours, int(m.group(1)) if m else 1 if "Added tag" in out else 0)
+        out = rcon.run("execute at @e[tag=smoke_skull_lich,limit=1] if entity @e[type=iceandfire:dread_lich_skull,distance=..16]")
         theirs = max(theirs, int(out.rsplit(" ", 1)[1]) if "count:" in out else 0)
-    record("a Dread Lich casts Lich Skull, 3 on Hard (0.98.24)", ours >= 3 and theirs == 0, f"ours at most {ours}, Ice and Fire's {theirs}")
+    record("a Dread Lich casts Lich Skull, one skull a cast (1.0.7)", ours == 1 and theirs == 0, f"at most {ours} new at once, Ice and Fire's {theirs}")
     rcon.run("kill @e[tag=smoke_skull_lich]")
     rcon.run("kill @e[tag=smoke_skull_h]")
     rcon.run("kill @e[type=!minecraft:player,x=30,y=195,z=30,dx=25,dy=20,dz=25]")
@@ -2508,7 +2659,34 @@ def main():
             # Iron's ice spider dens taken out again (0.98.12, the owner: "Remove ice cave spiders from generating"); Ice and
             # Fire's graveyards near the villages instead.
             check("Iron's ice spider dens don't come in the Dreadlands (0.98.12)", dl + "run locate structure irons_spellbooks:ice_spider_den", "Could not find")
-            check("Ice and Fire's graveyards come near its villages (0.98.12)", dl + "run locate structure dreadpatch:dread_graveyard", "The nearest")
+            found = rcon.run(dl + "run locate structure dreadpatch:dread_graveyard")
+            record("Ice and Fire's graveyards come near its villages (0.98.12)", "The nearest" in found, found.strip())
+            # 1.0.7: their dark oak tree is dreadwood, their grass dead (dreadpatch:dread_graveyard's processors). Counted by
+            # swapping to sponge and back with /fill, in two layers under its 32,768-block limit. One far out, in chunks this
+            # run makes: the one nearest the origin may lie in a world made before 1.0.7, as Ice and Fire's.
+            found = rcon.run(dl + f"positioned {60000 + random.randrange(0, 200000, 4000)} 100 60000 run locate structure dreadpatch:dread_graveyard")
+            grave = re.search(r"\[(-?\d+), ~?(-?\d+)?,? ?(-?\d+)\]", found)
+            if grave is not None:
+                gx, gz = int(grave.group(1)), int(grave.group(3))
+                rcon.run(dl + f"run forceload add {gx - 24} {gz - 24} {gx + 24} {gz + 24}")
+                time.sleep(6.0)
+
+                def grave_count(block):
+                    total = 0
+                    for y0 in (60, 75, 90):
+                        out = rcon.run(dl + f"run fill {gx - 16} {y0} {gz - 16} {gx + 16} {y0 + 14} {gz + 16} minecraft:sponge replace {block}")
+                        m = re.search(r"filled (\d+)", out)
+                        if m:
+                            total += int(m.group(1))
+                            rcon.run(dl + f"run fill {gx - 16} {y0} {gz - 16} {gx + 16} {y0 + 14} {gz + 16} {block} replace minecraft:sponge")
+                    return total
+                oak = sum(grave_count(b) for b in ("minecraft:dark_oak_log", "minecraft:dark_oak_wood", "minecraft:dark_oak_leaves", "minecraft:grass_block", "minecraft:vine"))
+                # Its tree isn't always there (one probed far out had soil but no tree, oak or dread): the soil shows it's built.
+                dread = grave_count("iceandfire:dreadwood_log")
+                soil = grave_count("iceandfire:graveyard_soil")
+                record("a Dreadlands graveyard's tree is dreadwood, nothing green (1.0.7)", oak == 0 and dread + soil > 0,
+                       f"{oak} dark oak or green, {dread} dreadwood logs, {soil} graveyard soil")
+                rcon.run(dl + f"run forceload remove {gx - 24} {gz - 24} {gx + 24} {gz + 24}")
             # The world's floor (0.69.0, the owner: bedrock "at least 1 layer thick throughout the entire dimension"):
             # no cave, crack or trench opens it, here where they're thickest.
             bedrock = chasma_count("minecraft:bedrock", -64, -64)
@@ -3444,6 +3622,8 @@ def main():
         rcon.run("loot spawn 20.5 221 12.5 loot dreadpatch:chests/spire_summit")
     discs = count("dreadpatch:music_disc_entombed_in_rimefrost")
     record("spire summit chests hold the disc now and then", 1 <= discs <= 20, f"{discs} in 60 chests")
+    discs = count("dreadpatch:music_disc_beneath_the_rimefrost")
+    record("and Beneath the Rimefrost's (1.0.3)", 1 <= discs <= 20, f"{discs} in 60 chests")
     rcon.run("kill @e[type=item]")
 
     # Her boss theme (0.72.0): a fresh queen or Syndrigossa is marked as she spawns (the start goes to players
@@ -3451,11 +3631,16 @@ def main():
     # it one time in four (none in 40 is 1e-5).
     out = rcon.run('summon dreadpatch:dread_queen 24.5 221 8.5 {UUID:[I;72,72,72,1],NoAI:1b,PersistenceRequired:1b}')
     record("a summoned queen spawns (boss music)", "Summoned" in out, out.strip())
-    out = rcon.run('summon dreadpatch:syndrigossa 24.5 221 4.5 {UUID:[I;72,72,72,2],NoAI:1b,PersistenceRequired:1b}')
+    # Only the boss Syndrigossa, ancient and nobody's, since 1.0.8: a plain one isn't marked.
+    out = rcon.run('summon dreadpatch:syndrigossa 24.5 221 4.5 {UUID:[I;72,72,72,2],NoAI:1b,PersistenceRequired:1b,Ancient:1b}')
     record("a summoned Syndrigossa spawns (boss music)", "Summoned" in out, out.strip())
+    rcon.run('summon dreadpatch:syndrigossa 24.5 221 0.5 {UUID:[I;72,72,72,3],NoAI:1b,PersistenceRequired:1b}')
     marked = ["Test passed" in rcon.run(f'execute as {who} if data entity @s NeoForgeData."dreadpatch:boss_music_played"')
-              for who in ("00000048-0000-0048-0000-004800000001", "00000048-0000-0048-0000-004800000002")]
-    record("a fresh queen and Syndrigossa are marked for her theme", all(marked), str(marked))
+              for who in ("00000048-0000-0048-0000-004800000001", "00000048-0000-0048-0000-004800000002",
+                          "00000048-0000-0048-0000-004800000003")]
+    record("a fresh queen and ancient Syndrigossa are marked for her theme, a plain one not (1.0.8)",
+           marked == [True, True, False], str(marked))
+    rcon.run("kill 00000048-0000-0048-0000-004800000003")
     rcon.run("kill @e[type=item]")
     for _ in range(40):
         rcon.run("execute as 00000048-0000-0048-0000-004800000002 run loot spawn 20.5 221 12.5 loot dreadpatch:entities/syndrigossa/heart")
@@ -3557,8 +3742,14 @@ def main():
     rcon.run('summon iceandfire:dread_scuttler 110.5 219 8.5 {UUID:[I;75,75,75,30],NoAI:1b,PersistenceRequired:1b,Silent:1b,Scale:1.3f,'
              'Passengers:[{id:"iceandfire:dread_thrall",UUID:[I;75,75,75,31],NoAI:1b,PersistenceRequired:1b,Silent:1b}]}')
     rcon.run('summon minecraft:item 110.5 219.2 8.5 {Item:{id:"minecraft:bread",count:3},PickupDelay:0s,Tags:["smoke_ridden_bread"]}')
-    time.sleep(2.5)
-    check("a ridden scuttler eats the food under it (0.98.20)", "execute if entity @e[tag=smoke_ridden_bread]", "Test failed")
+    # Up to 8 s: probed, it starts at once or after about 2 s, a bite each half second (2.5 s failed once, 1.0.9's run).
+    eaten = False
+    for _ in range(16):
+        time.sleep(0.5)
+        if "Test failed" in rcon.run("execute if entity @e[tag=smoke_ridden_bread]"):
+            eaten = True
+            break
+    record("a ridden scuttler eats the food under it (0.98.20)", eaten, "the bread still there after 8 s")
     for n in (31, 30):
         rcon.run(f"kill 0000004b-0000-004b-0000-004b{n:08x}")
     rcon.run('summon iceandfire:dread_horse 112.5 219 8.5 {UUID:[I;75,75,75,32],NoAI:1b,PersistenceRequired:1b,Silent:1b,Rotation:[-90f,0f],'
@@ -3813,10 +4004,14 @@ def main():
             rcon.run(f'summon iceandfire:{kind} {41 + (i % 28)}.5 200 {41 + (i // 28) * 2}.5 {{NoAI:1b,PersistenceRequired:1b,Tags:["s_gear"]}}')
         time.sleep(1.0)
         gear[kind] = (how_many('@e[tag=s_gear,nbt={HandItems:[{},{id:"minecraft:shield"}]}]'),
-                      how_many('@e[tag=s_gear,nbt={body_armor_item:{id:"minecraft:black_banner"}}]'))
+                      how_many('@e[tag=s_gear,nbt={body_armor_item:{id:"minecraft:black_banner"}}]'),
+                      how_many('@e[tag=s_gear,nbt={HandItems:[{},{id:"minecraft:shield",components:{"minecraft:banner_patterns":'
+                               '[{pattern:"minecraft:base",color:"cyan"},{pattern:"iceandfire:dread",color:"white"}]}}]}]'))
         rcon.run("kill @e[tag=s_gear]")
     record("some thralls and liches bear Dread Shields, knights none (0.99.0)",
            gear["dread_thrall"][0] > 0 and gear["dread_lich"][0] > 0 and gear["dread_knight"][0] == 0, str(gear))
+    record("their shields bear the dread knight's pattern (1.0.8)",
+           all(g[2] == g[0] for g in gear.values()), str(gear))
     record("none carries a banner (0.99.1: \"remove the banner carrying for now\")",
            all(g[1] == 0 for g in gear.values()), str(gear))
     sizes = []

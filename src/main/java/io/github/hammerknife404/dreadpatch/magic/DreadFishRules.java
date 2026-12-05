@@ -72,8 +72,6 @@ public final class DreadFishRules {
     /** On land, in combat: a lunge at a target 1.5-5 blocks off, then 2 s before the next (ours). */
     public static final double LUNGE_MIN = 1.5;
     public static final double LUNGE_MAX = 7.0;  // 5 until 0.90.1, when its lunge became the leap
-    public static final double LUNGE_SPEED = 0.7;
-    public static final double LUNGE_LIFT = 0.3;
     public static final int LUNGE_TICKS = 40;
 
     /** Out of water it looks for water this far round (and this far up or down). */
@@ -326,6 +324,86 @@ public final class DreadFishRules {
     /** Its lure's reach next tick: a step toward out (searching) or in. */
     public static float reachToward(float reach, boolean searching) {
         return searching ? Math.min(1.0F, reach + REACH_STEP) : Math.max(0.0F, reach - REACH_STEP);
+    }
+
+    /** Its lure's reach next tick: a step toward {@code target}. */
+    public static float reachToward(float reach, float target) {
+        return approach(reach, target, REACH_STEP);
+    }
+
+    /*
+     * Its lure at rest (1.0.3, the owner: "Give the dread angler fish ... lamp apendage a little more animation. During idle it
+     * should bob in and out slowly. Once extended mostly out, the light then pulsing more rythmically. Then going back to a
+     * mostly still or lazy bobbing. Occasionally it should emit its glow pulse ... every 17-38 seconds"). Each fish runs its
+     * own cycle, by its seed and the game's clock (so the same on the server and every client): a lazy bob mostly drawn in
+     * for IDLE_REST_MIN to + IDLE_REST_SPREAD ticks, IDLE_SWING ticks reaching out, IDLE_OUT_MIN to + IDLE_OUT_SPREAD held
+     * mostly out (IDLE_OUT_REACH) with its light pulsing every IDLE_BEAT ticks, IDLE_SWING drawing back in.
+     */
+    public static final int IDLE_REST_MIN = 160;
+    public static final int IDLE_REST_SPREAD = 240;
+    public static final int IDLE_SWING = 50;
+    public static final int IDLE_OUT_MIN = 100;
+    public static final int IDLE_OUT_SPREAD = 100;
+    /** The longest a cycle can be. */
+    static final int IDLE_CYCLE_MAX = IDLE_REST_MIN + IDLE_REST_SPREAD + 2 * IDLE_SWING + IDLE_OUT_MIN + IDLE_OUT_SPREAD;
+    public static final float IDLE_REST_REACH = 0.1F;
+    public static final float IDLE_REST_BOB = 0.06F;
+    public static final float IDLE_OUT_REACH = 0.85F;
+    public static final float IDLE_OUT_BOB = 0.04F;
+    public static final int IDLE_BEAT = 30;
+    /** Its light at the bottom of a beat; the top is full. */
+    public static final float IDLE_BEAT_LOW = 0.45F;
+    /** Its glow pulse at rest: Glowing only (asked), every 17-38 s. */
+    public static final int IDLE_GLOW_MIN = 340;
+    public static final int IDLE_GLOW_SPREAD = 420;
+
+    /**
+     * How far out its idle cycle holds it at {@code time} (game ticks, partial too), 0 (at rest) to 1 (held out): a smooth
+     * swing out and back between rests. Cycles are {@link #IDLE_CYCLE_MAX} long slots, each of its own lengths by the hash.
+     */
+    public static float idleOut(int seed, float time) {
+        int slot = (int) Math.floor(time / IDLE_CYCLE_MAX);
+        float into = time - slot * (float) IDLE_CYCLE_MAX;
+        int rest = IDLE_REST_MIN + (int) (hash(seed ^ 0x27d4eb2f, slot) * IDLE_REST_SPREAD);
+        int out = IDLE_OUT_MIN + (int) (hash(seed ^ 0x165667b1, slot) * IDLE_OUT_SPREAD);
+        if (into < rest) {
+            return 0.0F;
+        }
+        into -= rest;
+        if (into < IDLE_SWING) {
+            return smooth(into / IDLE_SWING);
+        }
+        into -= IDLE_SWING;
+        if (into < out) {
+            return 1.0F;
+        }
+        into -= out;
+        return into < IDLE_SWING ? 1.0F - smooth(into / IDLE_SWING) : 0.0F;
+    }
+
+    /** Its lure's reach at rest at {@code time}: a lazy bob mostly in, swinging out to a slower bob mostly out and back. */
+    public static float idleReach(int seed, float time) {
+        float out = idleOut(seed, time);
+        float phase = (seed & 0xFF) / 40.0F;
+        float rest = IDLE_REST_REACH + IDLE_REST_BOB * (float) Math.sin(time * 0.05F + phase);
+        float held = IDLE_OUT_REACH + IDLE_OUT_BOB * (float) Math.sin(time * 0.035F + phase);
+        return Math.max(0.0F, Math.min(1.0F, rest + (held - rest) * out));
+    }
+
+    /** Its light held out at rest: a steady beat every {@link #IDLE_BEAT} ticks, {@link #IDLE_BEAT_LOW} to full. */
+    public static float beatLevel(float time) {
+        float wave = 0.5F + 0.5F * (float) Math.sin(time * Math.PI * 2.0 / IDLE_BEAT);
+        return IDLE_BEAT_LOW + (1.0F - IDLE_BEAT_LOW) * wave;
+    }
+
+    /** Ticks till its next glow pulse at rest, from a roll in [0, 1): 17 to 38 s. */
+    public static int idleGlowTicks(double roll) {
+        return IDLE_GLOW_MIN + (int) (roll * IDLE_GLOW_SPREAD);
+    }
+
+    private static float smooth(float t) {
+        float c = Math.max(0.0F, Math.min(1.0F, t));
+        return c * c * (3.0F - 2.0F * c);
     }
 
     public static boolean lureLit(int seed, int tick) {

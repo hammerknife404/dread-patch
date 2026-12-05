@@ -4,6 +4,7 @@ import com.iafenvoy.iceandfire.registry.IafSounds;
 import io.github.hammerknife404.dreadpatch.block.DreadGateBlock;
 import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -55,10 +56,6 @@ public class SyndrigossaEggEntity extends Entity {
     public boolean onDreadstone() {
         BlockPos below = BlockPos.containing(this.getX(), this.getY() - 0.1, this.getZ());
         return this.level().getBlockState(below).is(DreadGateBlock.FRAME);
-    }
-
-    public int getSoaked() {
-        return this.soaked;
     }
 
     /** A full storm has passed over it: one closer to hatching, if it lies on dreadstone. */
@@ -138,7 +135,7 @@ public class SyndrigossaEggEntity extends Entity {
         }
         ItemStack egg = new ItemStack(ModRegistries.SYNDRIGOSSA_EGG.get());
         if (this.hasCustomName()) {
-            egg.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, this.getCustomName());
+            egg.set(DataComponents.CUSTOM_NAME, this.getCustomName());
         }
         this.spawnAtLocation(egg, 0.2F);
         this.playSound(SoundEvents.ITEM_PICKUP, 1.0F, 0.8F);

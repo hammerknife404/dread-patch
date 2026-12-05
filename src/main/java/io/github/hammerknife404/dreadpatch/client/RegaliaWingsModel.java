@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -98,7 +99,7 @@ public final class RegaliaWingsModel extends Model {
         // Gliding, by how it's flying (0.82.2, the owner: "more flight animations in general, dynamic with speeds and
         // tilt"): faster, swept back and tucked; diving, tucked tighter; climbing or slow, opened up and beating to hold
         // the air (harder the slower); a flutter growing with speed.
-        net.minecraft.world.phys.Vec3 motion = entity.getDeltaMovement();
+        Vec3 motion = entity.getDeltaMovement();
         float speed = (float) motion.length();
         state.speed += (speed - state.speed) * step;
         state.climb += ((speed > 0.05F ? Mth.clamp((float) motion.y / speed, -1.0F, 1.0F) : 0.0F) - state.climb) * step;

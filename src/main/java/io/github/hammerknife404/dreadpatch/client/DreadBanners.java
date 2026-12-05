@@ -1,11 +1,13 @@
 package io.github.hammerknife404.dreadpatch.client;
 
+import com.iafenvoy.iceandfire.registry.IafEntities;
 import com.iafenvoy.iceandfire.render.model.BipedBaseModel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import io.github.hammerknife404.dreadpatch.entity.Syndrigossa;
 import io.github.hammerknife404.dreadpatch.item.DreadBanner;
+import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
@@ -20,6 +22,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.BannerItem;
@@ -60,14 +63,14 @@ public final class DreadBanners {
         flag = root.getChild("flag");
         pole = root.getChild("pole");
         bar = root.getChild("bar");
-        for (net.minecraft.world.entity.EntityType<?> type : new net.minecraft.world.entity.EntityType<?>[] {
-                com.iafenvoy.iceandfire.registry.IafEntities.DREAD_KNIGHT.get(), com.iafenvoy.iceandfire.registry.IafEntities.DREAD_LICH.get()}) {
+        for (EntityType<?> type : new EntityType<?>[] {
+                IafEntities.DREAD_KNIGHT.get(), IafEntities.DREAD_LICH.get()}) {
             EntityRenderer<?> renderer = event.getRenderer(type);
             if (renderer instanceof LivingEntityRenderer living) {
                 living.addLayer(new BackLayer(living));
             }
         }
-        EntityRenderer<?> syndrigossa = event.getRenderer(io.github.hammerknife404.dreadpatch.registry.ModRegistries.SYNDRIGOSSA.get());
+        EntityRenderer<?> syndrigossa = event.getRenderer(ModRegistries.SYNDRIGOSSA.get());
         if (syndrigossa instanceof SyndrigossaRenderer renderer) {
             renderer.addRenderLayer(new DragonLayer(renderer));
         }

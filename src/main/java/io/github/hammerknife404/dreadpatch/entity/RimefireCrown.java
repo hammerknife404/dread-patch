@@ -2,6 +2,7 @@ package io.github.hammerknife404.dreadpatch.entity;
 
 import com.iafenvoy.iceandfire.entity.util.IDreadMob;
 import com.iafenvoy.iceandfire.registry.IafParticles;
+import io.github.hammerknife404.dreadpatch.block.DreadCampfireBlock;
 import io.github.hammerknife404.dreadpatch.magic.CrownShape;
 import io.github.hammerknife404.dreadpatch.magic.DreadDamage;
 import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
@@ -159,7 +160,7 @@ public class RimefireCrown extends Entity implements TraceableEntity {
         if (state.is(BlockTags.FIRE)) {
             level.removeBlock(pos, false);
         } else if (state.hasProperty(CampfireBlock.LIT) && state.getValue(CampfireBlock.LIT)
-                && !(state.getBlock() instanceof io.github.hammerknife404.dreadpatch.block.DreadCampfireBlock)) {
+                && !(state.getBlock() instanceof DreadCampfireBlock)) {
             // Not a Dread Campfire (0.98.5): dread fire is its own, and it burns until put out.
             level.setBlockAndUpdate(pos, state.setValue(CampfireBlock.LIT, false));
         }

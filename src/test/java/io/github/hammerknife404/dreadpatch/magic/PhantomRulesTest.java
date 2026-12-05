@@ -1,5 +1,6 @@
 package io.github.hammerknife404.dreadpatch.magic;
 
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.util.Random;
@@ -56,10 +57,20 @@ class PhantomRulesTest {
 
     @Test
     void aFlockIsQuieterEach() {
-        org.junit.jupiter.api.Assertions.assertEquals(1.0F, PhantomRules.crowdVolume(1));
-        org.junit.jupiter.api.Assertions.assertEquals(0.5F, PhantomRules.crowdVolume(4), 1.0E-6F);
-        org.junit.jupiter.api.Assertions.assertEquals(PhantomRules.CROWD_FLOOR, PhantomRules.crowdVolume(40));
+        Assertions.assertEquals(1.0F, PhantomRules.crowdVolume(1));
+        Assertions.assertEquals(0.5F, PhantomRules.crowdVolume(4), 1.0E-6F);
+        Assertions.assertEquals(PhantomRules.CROWD_FLOOR, PhantomRules.crowdVolume(40));
         // Its swoop heard close by: at most 16 blocks (a volume of 1 or less).
-        org.junit.jupiter.api.Assertions.assertTrue(PhantomRules.SWOOP_VOLUME * PhantomRules.VOLUME <= 1.0F);
+        Assertions.assertTrue(PhantomRules.SWOOP_VOLUME * PhantomRules.VOLUME <= 1.0F);
+    }
+
+    @Test
+    void theSpellCallsTwoThreeOrFiveByLevel() {
+        org.junit.jupiter.api.Assertions.assertEquals(3, PhantomRules.SPELL_MAX_LEVEL);
+        org.junit.jupiter.api.Assertions.assertEquals(2, PhantomRules.spellCount(1));
+        org.junit.jupiter.api.Assertions.assertEquals(3, PhantomRules.spellCount(2));
+        org.junit.jupiter.api.Assertions.assertEquals(5, PhantomRules.spellCount(3));
+        org.junit.jupiter.api.Assertions.assertEquals(2, PhantomRules.spellCount(0));
+        org.junit.jupiter.api.Assertions.assertEquals(5, PhantomRules.spellCount(9));
     }
 }

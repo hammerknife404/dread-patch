@@ -4,38 +4,79 @@ import com.iafenvoy.iceandfire.entity.DragonBaseEntity;
 import com.iafenvoy.iceandfire.entity.DreadQueenEntity;
 import com.iafenvoy.iceandfire.registry.IafAttributes;
 import com.mojang.logging.LogUtils;
+import io.github.hammerknife404.dreadpatch.command.DreadCommands;
 import io.github.hammerknife404.dreadpatch.effect.DreadEvents;
 import io.github.hammerknife404.dreadpatch.entity.BarrowHusk;
+import io.github.hammerknife404.dreadpatch.entity.BeastVoices;
 import io.github.hammerknife404.dreadpatch.entity.DragonCorpses;
+import io.github.hammerknife404.dreadpatch.entity.DreadDoors;
+import io.github.hammerknife404.dreadpatch.entity.DreadFeeding;
+import io.github.hammerknife404.dreadpatch.entity.DreadFish;
 import io.github.hammerknife404.dreadpatch.entity.DreadGate;
+import io.github.hammerknife404.dreadpatch.entity.DreadKnights;
+import io.github.hammerknife404.dreadpatch.entity.DreadLeaps;
+import io.github.hammerknife404.dreadpatch.entity.DreadLichCasting;
+import io.github.hammerknife404.dreadpatch.entity.DreadPatrols;
 import io.github.hammerknife404.dreadpatch.entity.DreadPhantom;
-import io.github.hammerknife404.dreadpatch.entity.PhantomCalling;
 import io.github.hammerknife404.dreadpatch.entity.DreadQueen;
+import io.github.hammerknife404.dreadpatch.entity.DreadSizes;
+import io.github.hammerknife404.dreadpatch.entity.MiniatureDreadPhantom;
+import io.github.hammerknife404.dreadpatch.entity.PhantomCalling;
+import io.github.hammerknife404.dreadpatch.entity.PhantomHits;
 import io.github.hammerknife404.dreadpatch.entity.QueenRegalia;
+import io.github.hammerknife404.dreadpatch.entity.Rimewalk;
+import io.github.hammerknife404.dreadpatch.entity.RisenDread;
 import io.github.hammerknife404.dreadpatch.entity.ScuttlerBolts;
 import io.github.hammerknife404.dreadpatch.entity.ScuttlerClimbing;
-import io.github.hammerknife404.dreadpatch.entity.Syndrigossa;
+import io.github.hammerknife404.dreadpatch.entity.ScuttlerJockeys;
+import io.github.hammerknife404.dreadpatch.entity.ScuttlerWebs;
 import io.github.hammerknife404.dreadpatch.entity.SummonedCourt;
+import io.github.hammerknife404.dreadpatch.entity.Syndrigossa;
 import io.github.hammerknife404.dreadpatch.entity.SyndrigossaEvents;
+import io.github.hammerknife404.dreadpatch.entity.ThrallWeapons;
+import io.github.hammerknife404.dreadpatch.entity.VillagerFear;
 import io.github.hammerknife404.dreadpatch.entity.WhiteoutDominion;
 import io.github.hammerknife404.dreadpatch.item.DragonArmor;
 import io.github.hammerknife404.dreadpatch.item.DreadDragonsteel;
+import io.github.hammerknife404.dreadpatch.item.DreadLichStaff;
 import io.github.hammerknife404.dreadpatch.item.DreadQueenStaff;
 import io.github.hammerknife404.dreadpatch.item.DreadQueenSword;
 import io.github.hammerknife404.dreadpatch.item.DreadRegalia;
+import io.github.hammerknife404.dreadpatch.loot.FallbackTableModifier;
+import io.github.hammerknife404.dreadpatch.registry.DreadCampfire;
+import io.github.hammerknife404.dreadpatch.registry.DreadDragonArmor;
 import io.github.hammerknife404.dreadpatch.registry.DreadForge;
 import io.github.hammerknife404.dreadpatch.registry.DreadGear;
+import io.github.hammerknife404.dreadpatch.registry.DreadPotions;
+import io.github.hammerknife404.dreadpatch.registry.DreadTab;
+import io.github.hammerknife404.dreadpatch.registry.DreadTomes;
+import io.github.hammerknife404.dreadpatch.registry.Dreadwood;
+import io.github.hammerknife404.dreadpatch.registry.Hoard;
 import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
+import io.github.hammerknife404.dreadpatch.world.BossMusic;
+import io.github.hammerknife404.dreadpatch.world.DreadBeds;
+import io.github.hammerknife404.dreadpatch.world.DreadCold;
+import io.github.hammerknife404.dreadpatch.world.DreadFlames;
+import io.github.hammerknife404.dreadpatch.world.DreadSwarm;
+import io.github.hammerknife404.dreadpatch.world.DreadTerrain;
+import io.github.hammerknife404.dreadpatch.world.DreadWeather;
 import io.github.hammerknife404.dreadpatch.world.Dreadlands;
-import io.github.hammerknife404.dreadpatch.world.DreadlandsStorms;
+import io.github.hammerknife404.dreadpatch.world.DreadlandsMusic;
 import io.github.hammerknife404.dreadpatch.world.DreadlandsSpawns;
+import io.github.hammerknife404.dreadpatch.world.DreadlandsStorms;
+import io.github.hammerknife404.dreadpatch.world.DreadlandsUndead;
 import io.github.hammerknife404.dreadpatch.world.DreadlandsWhiteout;
-import io.github.hammerknife404.dreadpatch.entity.DreadPatrols;
+import io.github.hammerknife404.dreadpatch.world.DreadwoodSaplings;
+import io.github.hammerknife404.dreadpatch.world.Escalation;
+import io.github.hammerknife404.dreadpatch.world.RimefrostNests;
+import io.github.hammerknife404.dreadpatch.world.RisenSpawns;
 import io.github.hammerknife404.dreadpatch.world.SpireEncounters;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.ItemStack;
@@ -48,9 +89,9 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
 import org.slf4j.Logger;
+
+import java.util.List;
 
 @Mod(DreadPatch.MODID)
 public final class DreadPatch {
@@ -60,33 +101,34 @@ public final class DreadPatch {
     public DreadPatch(IEventBus modBus, ModContainer container) {
         ModRegistries.register(modBus);
         DreadGear.register(modBus);
+        DreadTab.register(modBus);
         DreadForge.register(modBus);
-        io.github.hammerknife404.dreadpatch.registry.DreadPotions.register(modBus);
-        io.github.hammerknife404.dreadpatch.registry.Hoard.register(modBus);
-        io.github.hammerknife404.dreadpatch.registry.DreadTomes.register(modBus);
-        io.github.hammerknife404.dreadpatch.registry.DreadCampfire.register(modBus);
-        io.github.hammerknife404.dreadpatch.registry.DreadDragonArmor.register(modBus);
-        io.github.hammerknife404.dreadpatch.registry.Dreadwood.register(modBus);
-        io.github.hammerknife404.dreadpatch.world.DreadTerrain.register(modBus);
+        DreadPotions.register(modBus);
+        Hoard.register(modBus);
+        DreadTomes.register(modBus);
+        DreadCampfire.register(modBus);
+        DreadDragonArmor.register(modBus);
+        Dreadwood.register(modBus);
+        DreadTerrain.register(modBus);
         container.registerConfig(ModConfig.Type.SERVER, DreadPatchConfig.SPEC);
         modBus.addListener(DreadPatch::onEntityAttributes);
         modBus.addListener(DreadPatch::onEntityAttributeModification);
         modBus.addListener(DreadPatch::onCreativeTabs);
         DreadEvents.register(NeoForge.EVENT_BUS);
         DreadQueenStaff.register(modBus, NeoForge.EVENT_BUS);
-        io.github.hammerknife404.dreadpatch.item.DreadLichStaff.register(modBus);
-        io.github.hammerknife404.dreadpatch.loot.FallbackTableModifier.register(modBus);
+        DreadLichStaff.register(modBus);
+        FallbackTableModifier.register(modBus);
         DreadQueenSword.register(modBus, NeoForge.EVENT_BUS);
         DreadRegalia.register(modBus, NeoForge.EVENT_BUS);
         SyndrigossaEvents.register(NeoForge.EVENT_BUS);
         ScuttlerBolts.register(NeoForge.EVENT_BUS);
         ScuttlerClimbing.register(NeoForge.EVENT_BUS);
-        io.github.hammerknife404.dreadpatch.entity.ScuttlerJockeys.register(NeoForge.EVENT_BUS);
-        io.github.hammerknife404.dreadpatch.entity.DreadLichCasting.register(NeoForge.EVENT_BUS);
-        io.github.hammerknife404.dreadpatch.entity.DreadSizes.register(NeoForge.EVENT_BUS);
+        ScuttlerJockeys.register(NeoForge.EVENT_BUS);
+        DreadLichCasting.register(NeoForge.EVENT_BUS);
+        DreadSizes.register(NeoForge.EVENT_BUS);
         io.github.hammerknife404.dreadpatch.entity.DreadGear.register(NeoForge.EVENT_BUS);
-        io.github.hammerknife404.dreadpatch.entity.ScuttlerWebs.register(NeoForge.EVENT_BUS);
-        io.github.hammerknife404.dreadpatch.entity.DreadKnights.register(NeoForge.EVENT_BUS);
+        ScuttlerWebs.register(NeoForge.EVENT_BUS);
+        DreadKnights.register(NeoForge.EVENT_BUS);
         WhiteoutDominion.register(NeoForge.EVENT_BUS);
         DreadGate.register(NeoForge.EVENT_BUS);
         SummonedCourt.register(NeoForge.EVENT_BUS);
@@ -99,31 +141,31 @@ public final class DreadPatch {
         SpireEncounters.register(NeoForge.EVENT_BUS);
         DreadlandsStorms.register(NeoForge.EVENT_BUS);
         DreadlandsSpawns.register(NeoForge.EVENT_BUS);
-        io.github.hammerknife404.dreadpatch.world.DreadBeds.register(NeoForge.EVENT_BUS);
+        DreadBeds.register(NeoForge.EVENT_BUS);
         DreadlandsWhiteout.register(NeoForge.EVENT_BUS);
-        io.github.hammerknife404.dreadpatch.world.DreadSwarm.register(NeoForge.EVENT_BUS);
-        io.github.hammerknife404.dreadpatch.command.DreadCommands.register(NeoForge.EVENT_BUS);
-        io.github.hammerknife404.dreadpatch.world.DreadFlames.register(NeoForge.EVENT_BUS);
+        DreadSwarm.register(NeoForge.EVENT_BUS);
+        DreadCommands.register(NeoForge.EVENT_BUS);
+        DreadFlames.register(NeoForge.EVENT_BUS);
         DreadPatrols.register(NeoForge.EVENT_BUS);
-        io.github.hammerknife404.dreadpatch.world.RimefrostNests.register(NeoForge.EVENT_BUS);
-        io.github.hammerknife404.dreadpatch.entity.DreadFeeding.register(NeoForge.EVENT_BUS);
-        io.github.hammerknife404.dreadpatch.entity.ThrallWeapons.register(NeoForge.EVENT_BUS);
-        io.github.hammerknife404.dreadpatch.entity.DreadDoors.register(NeoForge.EVENT_BUS);
-        io.github.hammerknife404.dreadpatch.entity.Rimewalk.register(NeoForge.EVENT_BUS);
-        io.github.hammerknife404.dreadpatch.entity.VillagerFear.register(NeoForge.EVENT_BUS);
-        io.github.hammerknife404.dreadpatch.entity.DreadLeaps.register(NeoForge.EVENT_BUS);
-        io.github.hammerknife404.dreadpatch.entity.BeastVoices.register(NeoForge.EVENT_BUS);
-        io.github.hammerknife404.dreadpatch.entity.PhantomHits.register(NeoForge.EVENT_BUS);
+        RimefrostNests.register(NeoForge.EVENT_BUS);
+        DreadFeeding.register(NeoForge.EVENT_BUS);
+        ThrallWeapons.register(NeoForge.EVENT_BUS);
+        DreadDoors.register(NeoForge.EVENT_BUS);
+        Rimewalk.register(NeoForge.EVENT_BUS);
+        VillagerFear.register(NeoForge.EVENT_BUS);
+        DreadLeaps.register(NeoForge.EVENT_BUS);
+        BeastVoices.register(NeoForge.EVENT_BUS);
+        PhantomHits.register(NeoForge.EVENT_BUS);
         DevKit.register(NeoForge.EVENT_BUS);
-        io.github.hammerknife404.dreadpatch.world.DreadlandsMusic.register(modBus, NeoForge.EVENT_BUS);
-        io.github.hammerknife404.dreadpatch.world.BossMusic.register(modBus, NeoForge.EVENT_BUS);
-        io.github.hammerknife404.dreadpatch.world.DreadlandsUndead.register(NeoForge.EVENT_BUS);
-        io.github.hammerknife404.dreadpatch.world.DreadwoodSaplings.register(NeoForge.EVENT_BUS);
-        io.github.hammerknife404.dreadpatch.world.Escalation.register(modBus, NeoForge.EVENT_BUS);
-        io.github.hammerknife404.dreadpatch.world.DreadWeather.register(modBus, NeoForge.EVENT_BUS);
-        io.github.hammerknife404.dreadpatch.entity.RisenDread.register(modBus, NeoForge.EVENT_BUS);
-        io.github.hammerknife404.dreadpatch.world.RisenSpawns.register(NeoForge.EVENT_BUS);
-        io.github.hammerknife404.dreadpatch.world.DreadCold.register(NeoForge.EVENT_BUS);
+        DreadlandsMusic.register(modBus, NeoForge.EVENT_BUS);
+        BossMusic.register(modBus, NeoForge.EVENT_BUS);
+        DreadlandsUndead.register(NeoForge.EVENT_BUS);
+        DreadwoodSaplings.register(NeoForge.EVENT_BUS);
+        Escalation.register(modBus, NeoForge.EVENT_BUS);
+        DreadWeather.register(modBus, NeoForge.EVENT_BUS);
+        RisenDread.register(modBus, NeoForge.EVENT_BUS);
+        RisenSpawns.register(NeoForge.EVENT_BUS);
+        DreadCold.register(NeoForge.EVENT_BUS);
     }
 
     public static ResourceLocation id(String path) {
@@ -142,14 +184,14 @@ public final class DreadPatch {
         event.put(ModRegistries.SYNDRIGOSSA.get(), DragonBaseEntity.bakeAttributes().add(IafAttributes.DRAGON_FORGE_SPEED).build());
         event.put(ModRegistries.RIMEFROST_DRAGON.get(), DragonBaseEntity.bakeAttributes().add(IafAttributes.DRAGON_FORGE_SPEED).build());
         event.put(ModRegistries.DREAD_PHANTOM.get(), DreadPhantom.createAttributes().build());
-        event.put(ModRegistries.MINIATURE_DREAD_PHANTOM.get(), io.github.hammerknife404.dreadpatch.entity.MiniatureDreadPhantom.createAttributes().build());
-        event.put(ModRegistries.DREAD_FISH.get(), io.github.hammerknife404.dreadpatch.entity.DreadFish.createAttributes().build());
+        event.put(ModRegistries.MINIATURE_DREAD_PHANTOM.get(), MiniatureDreadPhantom.createAttributes().build());
+        event.put(ModRegistries.DREAD_FISH.get(), DreadFish.createAttributes().build());
     }
 
     /** Rimefrost's spell power and resistance on everything living (0.51.0), as Iron's gives its schools'. */
     private static void onEntityAttributeModification(EntityAttributeModificationEvent event) {
         for (EntityType<? extends LivingEntity> type : event.getTypes()) {
-            for (var attribute : java.util.List.of(ModRegistries.RIMEFROST_SPELL_POWER, ModRegistries.RIMEFROST_MAGIC_RESIST)) {
+            for (var attribute : List.of(ModRegistries.RIMEFROST_SPELL_POWER, ModRegistries.RIMEFROST_MAGIC_RESIST)) {
                 if (!event.has(type, attribute)) {
                     event.add(type, attribute);
                 }
@@ -169,13 +211,13 @@ public final class DreadPatch {
             event.accept(ModRegistries.DREAD_FISH_SPAWN_EGG.get());
         } else if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
             event.accept(ModRegistries.DREAD_LANTERN_ITEM.get());
-            event.accept(io.github.hammerknife404.dreadpatch.registry.DreadCampfire.ITEM.get());
+            event.accept(DreadCampfire.ITEM.get());
             DreadForge.forgeItems().forEach(item -> event.accept(item.get()));
         } else if (event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
             event.accept(DreadForge.SCALE_BLOCK_ITEM.get());
-            io.github.hammerknife404.dreadpatch.registry.Dreadwood.items().forEach(item -> event.accept(item.get()));
-            event.accept(io.github.hammerknife404.dreadpatch.registry.Hoard.IRON_PILE_ITEM.get());
-            event.accept(io.github.hammerknife404.dreadpatch.registry.DreadDragonArmor.DREAD_DRAGONSTEEL_BLOCK_ITEM.get());
+            Dreadwood.items().forEach(item -> event.accept(item.get()));
+            event.accept(Hoard.IRON_PILE_ITEM.get());
+            event.accept(DreadDragonArmor.DREAD_DRAGONSTEEL_BLOCK_ITEM.get());
         } else if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
             event.accept(ModRegistries.SYNDRIGOSSA_EGG.get());
             event.accept(DreadGear.RIMEFROST_DRAGON_SCALE.get());
@@ -186,14 +228,15 @@ public final class DreadPatch {
             DreadGear.regalia().forEach(item -> event.accept(item.get()));
             event.accept(DreadGear.DREAD_DRAGONSTEEL_SWORD.get());
             event.accept(DreadGear.DREAD_DRAGONSTEEL_AXE.get());
-            io.github.hammerknife404.dreadpatch.registry.DreadDragonArmor.ARMOR.forEach(item -> event.accept(item.get()));
+            DreadDragonArmor.ARMOR.forEach(item -> event.accept(item.get()));
         } else if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(DreadGear.DREAD_DRAGONSTEEL_PICKAXE.get());
             event.accept(DreadGear.DREAD_DRAGONSTEEL_AXE.get());
             event.accept(DreadGear.DREAD_DRAGONSTEEL_SHOVEL.get());
             event.accept(DreadGear.DREAD_DRAGONSTEEL_HOE.get());
-            io.github.hammerknife404.dreadpatch.registry.DreadTomes.items().forEach(item -> event.accept(item.get()));
+            DreadTomes.items().forEach(item -> event.accept(item.get()));
             event.accept(ModRegistries.MUSIC_DISC_ENTOMBED_IN_RIMEFROST.get());
+            event.accept(ModRegistries.MUSIC_DISC_BENEATH_THE_RIMEFROST.get());
             event.accept(ModRegistries.MUSIC_DISC_BENEATH_THE_PERMAFROST.get());
         }
     }
@@ -202,7 +245,7 @@ public final class DreadPatch {
      * The queen's spawn egg carrying {@code WithSyndrigossa:1b}: she rises riding an ancient
      * Syndrigossa, as the boss will, where the plain egg gives her alone.
      */
-    private static ItemStack queenWithSyndrigossaEgg() {
+    public static ItemStack queenWithSyndrigossaEgg() {
         ItemStack egg = new ItemStack(ModRegistries.DREAD_QUEEN_SPAWN_EGG.get());
         CompoundTag data = new CompoundTag();
         data.putString("id", ModRegistries.DREAD_QUEEN.getId().toString());
@@ -217,7 +260,7 @@ public final class DreadPatch {
      * where the plain egg gives Ice and Fire's random age. Named by {@code item_name}, which (unlike a
      * custom name) isn't passed on to what it spawns.
      */
-    private static ItemStack ancientSyndrigossaEgg() {
+    public static ItemStack ancientSyndrigossaEgg() {
         ItemStack egg = new ItemStack(ModRegistries.SYNDRIGOSSA_SPAWN_EGG.get());
         CompoundTag data = new CompoundTag();
         data.putString("id", ModRegistries.SYNDRIGOSSA.getId().toString());

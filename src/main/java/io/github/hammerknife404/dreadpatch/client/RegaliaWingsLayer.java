@@ -4,19 +4,26 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import io.github.hammerknife404.dreadpatch.DreadPatch;
 import io.github.hammerknife404.dreadpatch.registry.DreadGear;
+import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.ElytraModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.CapeLayer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -67,7 +74,7 @@ public final class RegaliaWingsLayer<T extends LivingEntity, M extends HumanoidM
             this.getParentModel().copyPropertiesTo(this.elytra);
             this.elytra.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
             this.elytra.idle(entity, ageInTicks);
-            this.elytra.renderToBuffer(poseStack, net.minecraft.client.renderer.entity.ItemRenderer.getArmorFoilBuffer(buffers,
+            this.elytra.renderToBuffer(poseStack, ItemRenderer.getArmorFoilBuffer(buffers,
                     RenderType.armorCutoutNoCull(ELYTRA), entity.getItemBySlot(EquipmentSlot.CHEST).hasFoil()), light, OverlayTexture.NO_OVERLAY);
             poseStack.popPose();
             return;
@@ -84,7 +91,7 @@ public final class RegaliaWingsLayer<T extends LivingEntity, M extends HumanoidM
     @SuppressWarnings({"unchecked", "rawtypes"})
     static void onAddLayers(EntityRenderersEvent.AddLayers event) {
         RegaliaWingsModel model = new RegaliaWingsModel(event.getEntityModels().bakeLayer(RegaliaWingsModel.LAYER));
-        net.minecraft.client.model.geom.ModelPart elytra = event.getEntityModels().bakeLayer(net.minecraft.client.model.geom.ModelLayers.ELYTRA);
+        ModelPart elytra = event.getEntityModels().bakeLayer(ModelLayers.ELYTRA);
         for (var skin : event.getSkins()) {
             if (event.getSkin(skin) instanceof LivingEntityRenderer renderer && renderer.getModel() instanceof PlayerModel) {
                 renderer.addLayer(new RegaliaWingsLayer(renderer, model, new IdleElytra(elytra)));
@@ -140,7 +147,7 @@ public final class RegaliaWingsLayer<T extends LivingEntity, M extends HumanoidM
             if (!winged(player) || player.isInvisible() || player.distanceToSqr(minecraft.gameRenderer.getMainCamera().getPosition()) > 64 * 64) {
                 continue;
             }
-            float yaw = player.yBodyRot * net.minecraft.util.Mth.DEG_TO_RAD;
+            float yaw = player.yBodyRot * Mth.DEG_TO_RAD;
             double rx = Math.cos(yaw), rz = Math.sin(yaw);
             double speed = player.getDeltaMovement().length();
             // The trail only going fast (0.82.5, with the wings' sweep: RegaliaWingsModel.FAST), more the faster; a few
@@ -149,13 +156,13 @@ public final class RegaliaWingsLayer<T extends LivingEntity, M extends HumanoidM
                 for (int side = -1; side <= 1; side += 2) {
                     // Off the wingtips: out to either side of the body, a little behind.
                     double x = player.getX() + rx * 1.7 * side, z = player.getZ() + rz * 1.7 * side;
-                    minecraft.level.addParticle(random.nextInt(3) == 0 ? net.minecraft.core.particles.ParticleTypes.SNOWFLAKE
-                                    : io.github.hammerknife404.dreadpatch.registry.ModRegistries.RIME_FLAME_SMALL.get(),
+                    minecraft.level.addParticle(random.nextInt(3) == 0 ? ParticleTypes.SNOWFLAKE
+                                    : ModRegistries.RIME_FLAME_SMALL.get(),
                             x, player.getY() + 0.4, z, -player.getDeltaMovement().x * 0.2, 0.0, -player.getDeltaMovement().z * 0.2);
                 }
             } else if (random.nextInt(25) == 0) {
                 int side = random.nextBoolean() ? 1 : -1;
-                minecraft.level.addParticle(net.minecraft.core.particles.ParticleTypes.SNOWFLAKE,
+                minecraft.level.addParticle(ParticleTypes.SNOWFLAKE,
                         player.getX() + rx * 0.9 * side - Math.sin(yaw) * 0.3, player.getY() + 1.2 + random.nextDouble() * 0.6,
                         player.getZ() + rz * 0.9 * side + Math.cos(yaw) * 0.3, 0.0, -0.02, 0.0);
             }
@@ -166,8 +173,8 @@ public final class RegaliaWingsLayer<T extends LivingEntity, M extends HumanoidM
      * A vanilla elytra's wings (0.98.7) with the same small idle the dragon wings have: not gliding, a slow sway and now
      * and then a resettle ({@link RegaliaWingsModel#idleSettle}), on the wings vanilla poses.
      */
-    static final class IdleElytra<T extends LivingEntity> extends net.minecraft.client.model.ElytraModel<T> {
-        IdleElytra(net.minecraft.client.model.geom.ModelPart root) {
+    static final class IdleElytra<T extends LivingEntity> extends ElytraModel<T> {
+        IdleElytra(ModelPart root) {
             super(root);
         }
 
@@ -175,9 +182,9 @@ public final class RegaliaWingsLayer<T extends LivingEntity, M extends HumanoidM
             if (entity.isFallFlying()) {
                 return;
             }
-            float sway = 0.04F * net.minecraft.util.Mth.sin(time * 0.1F) + 0.12F * RegaliaWingsModel.idleSettle(time);
+            float sway = 0.04F * Mth.sin(time * 0.1F) + 0.12F * RegaliaWingsModel.idleSettle(time);
             int i = 0;
-            for (net.minecraft.client.model.geom.ModelPart wing : this.bodyParts()) {
+            for (ModelPart wing : this.bodyParts()) {
                 // Vanilla's order: the left wing, then the right; each opens outward from the back.
                 float side = i++ == 0 ? 1.0F : -1.0F;
                 wing.zRot += sway * side;

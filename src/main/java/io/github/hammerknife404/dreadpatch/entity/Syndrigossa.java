@@ -1,13 +1,16 @@
 package io.github.hammerknife404.dreadpatch.entity;
 
 import com.iafenvoy.iceandfire.entity.DreadQueenEntity;
+import com.iafenvoy.iceandfire.entity.ai.DragonAITargetItemsGoal;
 import io.github.hammerknife404.dreadpatch.DreadPatch;
 import io.github.hammerknife404.dreadpatch.magic.DragonAge;
 import io.redspace.ironsspellbooks.api.util.Utils;
-import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
@@ -29,6 +32,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.UUID;
 
 /**
  * Syndrigossa, the Dread Queen's undead frost wyrm: in the owner's taxonomy a unique, named dragon of
@@ -61,11 +66,11 @@ public class Syndrigossa extends RimefrostDragon {
      * Syndragossa as a boss when spawned with the Dread Queen"), drawn behind her saddle ({@code client/DreadBanners}).
      */
     public static final String BANNER_KEY = "Banner";
-    private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> BANNER =
-            net.minecraft.network.syncher.SynchedEntityData.defineId(Syndrigossa.class, net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> BANNER =
+            SynchedEntityData.defineId(Syndrigossa.class, EntityDataSerializers.BOOLEAN);
 
     @Override
-    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(BANNER, false);
     }
@@ -96,6 +101,8 @@ public class Syndrigossa extends RimefrostDragon {
     static final int GROUNDED_TICKS = 200;
 
     private boolean ancient;
+    /** Her rest out of a fight, as the boss (1.0.6); null only while her goals are made, in Mob's constructor. */
+    private final BossRest rest = new BossRest();
     /**
      * Her own boss bar (0.34.0, the owner's ask), white beside her queen's blue: shown to every player
      * tracking her (as vanilla's Wither), hidden while she's tame and once she's a corpse.
@@ -242,10 +249,6 @@ public class Syndrigossa extends RimefrostDragon {
         }
     }
 
-    public boolean isAncient() {
-        return this.ancient;
-    }
-
     /**
      * Ice and Fire's stats for her age, but her health is hers by difficulty (the owner's numbers:
      * 500 Easy, 750 Normal, 1,000 Hard at full strength, {@link DragonAge#fullHealth}), grown with her
@@ -270,6 +273,26 @@ public class Syndrigossa extends RimefrostDragon {
         float share = this.getHealth() / this.getMaxHealth();
         this.refreshDirtyAttributes();
         this.setHealth(share * this.getMaxHealth());
+    }
+
+    /** Whether she's the boss: ancient and nobody's. */
+    public boolean boss() {
+        return this.ancient && !this.isTame();
+    }
+
+    /**
+     * As the boss she eats only rested (1.0.6, {@link BossRest}: 10 s out of a fight): Ice and Fire's own going after
+     * dropped food is gated; tamed or not ancient, she eats as its dragons do.
+     */
+    @Override
+    protected void registerGoals() {
+        super.registerGoals();
+        BossRest.gate(this.goalSelector, DragonAITargetItemsGoal.class, this::mayEat);
+        BossRest.gate(this.targetSelector, DragonAITargetItemsGoal.class, this::mayEat);
+    }
+
+    private boolean mayEat() {
+        return !this.boss() || this.rest != null && this.rest.mayEat();
     }
 
     /** Makes her ancient, the boss: grown to {@link DragonAge#ANCIENT_DAYS} if she's younger, and whole. */
@@ -371,6 +394,14 @@ public class Syndrigossa extends RimefrostDragon {
         }
         if (!this.isTame() && !this.isNoAi() && this.level() instanceof ServerLevel server) {
             this.summons.tick(server, this.getTarget());
+        }
+        if (this.boss()) {
+            // Out of a fight 15 s, the boss mends 5 a second (1.0.6).
+            this.rest.tick(this);
+        }
+        if (!this.isTame() && this.level() instanceof ServerLevel server) {
+            // Her icy aura, wider than her queen's (1.0.7); a tame one keeps hers in, near its owner's home.
+            FrostAura.tick(server, this, FrostAura.DRAGON);
         }
         if (this.eclipseCooldown > 0) {
             this.eclipseCooldown--;

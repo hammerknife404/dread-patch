@@ -59,9 +59,13 @@ public final class BossMusic {
         event.registrar("1").playToClient(Start.TYPE, Start.CODEC, (payload, context) -> BossMusicClient.start());
     }
 
-    /** Whether this entity's spawn plays her theme. */
+    /**
+     * Whether this entity's spawn plays her theme: a queen, or Syndrigossa as the boss (ancient, nobody's). Since 1.0.8
+     * (the owner: "Beneath The Permafrost should be the Dread Queen and Syndragossa's boss music only"), never a tamed or
+     * young Syndrigossa's.
+     */
     public static boolean isBoss(Entity entity) {
-        return entity instanceof DreadQueen || entity instanceof Syndrigossa;
+        return entity instanceof DreadQueen || entity instanceof Syndrigossa syndrigossa && syndrigossa.boss();
     }
 
     private static void onJoin(EntityJoinLevelEvent event) {

@@ -1,8 +1,11 @@
 package io.github.hammerknife404.dreadpatch.magic;
 
 import java.util.ArrayDeque;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
+import java.util.function.ToIntFunction;
 
 /**
  * A pool in a Rime Chasma plate (0.97.0, the owner: "sometimes 1 or two block deep pools of water fill an occassional
@@ -155,8 +158,8 @@ public final class PoolRules {
      * first down), and never more than one deeper than a neighbour in the pool (so each side of its water is the solid
      * ground under that neighbour's). Columns with no solid under them at all give 0; any 0 means no pool.
      */
-    public static java.util.Map<Long, Integer> depths(Set<Long> cells, java.util.function.ToIntFunction<Long> solidUnder) {
-        java.util.Map<Long, Integer> depths = new java.util.HashMap<>();
+    public static Map<Long, Integer> depths(Set<Long> cells, ToIntFunction<Long> solidUnder) {
+        Map<Long, Integer> depths = new HashMap<>();
         for (long cell : cells) {
             depths.put(cell, Math.min(depth(cells, x(cell), z(cell)), Math.max(0, solidUnder.applyAsInt(cell))));
         }

@@ -3,6 +3,7 @@ package io.github.hammerknife404.dreadpatch.client;
 import com.iafenvoy.iceandfire.entity.DreadKnightEntity;
 import com.iafenvoy.iceandfire.entity.DreadLichEntity;
 import com.iafenvoy.iceandfire.entity.DreadThrallEntity;
+import com.iafenvoy.iceandfire.registry.IafEntities;
 import com.iafenvoy.iceandfire.render.model.DreadKnightModel;
 import com.iafenvoy.iceandfire.render.model.DreadLichModel;
 import com.iafenvoy.iceandfire.render.model.DreadThrallModel;
@@ -48,9 +49,9 @@ public final class DreadSwingArms {
         if (!ModList.get().isLoaded("playeranimator")) {
             return;
         }
-        swap(event, com.iafenvoy.iceandfire.registry.IafEntities.DREAD_KNIGHT.get(), Knight::new);
-        swap(event, com.iafenvoy.iceandfire.registry.IafEntities.DREAD_THRALL.get(), Thrall::new);
-        swap(event, com.iafenvoy.iceandfire.registry.IafEntities.DREAD_LICH.get(), Lich::new);
+        swap(event, IafEntities.DREAD_KNIGHT.get(), Knight::new);
+        swap(event, IafEntities.DREAD_THRALL.get(), Thrall::new);
+        swap(event, IafEntities.DREAD_LICH.get(), Lich::new);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

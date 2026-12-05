@@ -1,6 +1,9 @@
 package io.github.hammerknife404.dreadpatch.magic;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
+import java.util.SplittableRandom;
 
 /**
  * Game-free: one of the Dreadlands' spires (0.46.0), in blocks round its base centre ({@code dx},
@@ -133,7 +136,7 @@ public final class SpireShape {
         this.ledgeStart = random.nextDouble() * 2.0 * Math.PI;
         // Its roost and spiders by a well-mixed roll of its seed: the spire's seeds come from the world's chunk random, and
         // the hash below ran a roost on 10 of 46 spires placed in the dev world (5.6% on random seeds).
-        java.util.SplittableRandom features = new java.util.SplittableRandom(seed ^ 0x2005_5B1D_E5L);
+        SplittableRandom features = new SplittableRandom(seed ^ 0x2005_5B1D_E5L);
         double roostRoll = features.nextDouble();
         double spiderRoll = features.nextDouble();
         this.featureRoll = features.nextLong();
@@ -166,9 +169,9 @@ public final class SpireShape {
 
     /** Where its 1-{@link #MAX_SPIDERS} ice spiders stand: on its summit (clear of its dais, chest and forge) or its ledge. */
     private int[][] spiderSpots() {
-        java.util.SplittableRandom roll = new java.util.SplittableRandom(this.featureRoll);
+        SplittableRandom roll = new SplittableRandom(this.featureRoll);
         int count = 1 + roll.nextInt(MAX_SPIDERS);
-        java.util.List<int[]> spots = new java.util.ArrayList<>();
+        List<int[]> spots = new ArrayList<>();
         for (int i = 0; i < count; i++) {
             double where = roll.nextDouble();
             double angle = 2.0 * Math.PI * roll.nextDouble();

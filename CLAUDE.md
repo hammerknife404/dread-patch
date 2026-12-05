@@ -6,10 +6,10 @@ This file holds the rules and the shape of the code. How each part works, what I
 
 ## Where things stand
 
-- **Version:** `mod_version` in `gradle.properties`. 1.0.0 (2026-11-29) finished the v1.0 pass (`docs/dev/v1.md`), released on GitHub as usual (beta into `main`); on Modrinth the owner lists it as a beta, not stable (the owner: "release the 1.0.0 publicly but on modrinth it will be listed as betta"). Modrinth is the owner's to publish, as ever.
+- **Version:** `mod_version` in `gradle.properties`; 1.0.9 (2026-12-05: 1.0.2-1.0.9, the owner's 1.0.0 feedback) is the latest release. 1.0.0 (2026-11-29) finished the v1.0 pass (`docs/dev/v1.md`), released on GitHub as usual (beta into `main`); on Modrinth the owner lists it as a beta, not stable (the owner: "release the 1.0.0 publicly but on modrinth it will be listed as betta"). Modrinth is the owner's to publish, as ever.
 - **History:** what each version did is in `docs/dev/decisions.md` (the owner's asks, by version, quoted) and the git log; each part's page in `docs/dev/` has its details. The owner's feature dumps (`Feature_Dump_11-23.md`, `-11-24`, `-11-27`, local) are all built.
 - **Working on:** `beta` (below, PRs), held: work branches from it and merges into it; `beta` goes into `main` only when the owner says to release.
-- **Owed:** the owner's boot of a release jar on a real dedicated server with the pack's server mods (in progress, 2026-11-29); the client checks in `docs/dev/testing.md` (Client), Iris/Complementary among them.
+- **Owed:** the owner's boot of a release jar on a real dedicated server with the pack's server mods (started 2026-11-29, no result reported yet); the client checks in `docs/dev/testing.md` (Client), Iris/Complementary among them.
 - The queen's only natural spawning is her encounter atop the Dreadlands' spires (0.47.0). Player riders sit properly on Ice and Fire's dragons since 0.49.0.
 
 ## Keep in step
@@ -73,7 +73,7 @@ Design proposals: the owner's two chats with another assistant, `proposed_stuff_
 - Every value is read where it's used, never cached, so a change applies at once. Give a new value the same treatment, a comment (the screen's tooltip), lang `dreadpatch.configuration.<key>` (sections too; the file's title is `dreadpatch.configuration.section.dreadpatch.server.toml[.title]`), and a row on the wiki's Settings page.
 
 **Her spells** (details in `spells.md`):
-- They're of our **Rimefrost** school, a subtype of Ice. Iron's per-world spell config stores each spell's school, so each spell of hers overrides `getSchoolType`.
+- They're of our **Rimefrost** school, a subtype of Ice. Iron's per-world spell config stores each spell's school, so each spell of hers extends `spell/RimefrostSpell`, whose `getSchoolType` returns Rimefrost (it holds the spell's id and default config too).
 - They stay out of random loot (`allowLooting()` false) and, but for Rimefire Blast, the Scroll Forge. **Add each new one to her loot table's `spell_filter` list** (`data/dreadpatch/loot_table/entities/dread_queen.json`), and a lesser one (not a storm, court or dragon) to the spire summit chest's (`chests/spire_summit`).
 - A spell that deals damage under its own id needs a death message: lang `death.attack.<spell id>`, plus the `.item` form Iron's own spells carry.
 - Iron's wants item models for every school (`<ns>:item/scroll_<school>`, `affinity_ring_<school>`); after a client run, grep its log for `Unable to load model: 'dreadpatch:`.

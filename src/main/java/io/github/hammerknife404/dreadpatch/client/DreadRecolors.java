@@ -1,5 +1,6 @@
 package io.github.hammerknife404.dreadpatch.client;
 
+import com.iafenvoy.iceandfire.data.DragonArmorPart;
 import com.iafenvoy.iceandfire.render.model.armor.DragonSteelIceArmorModel;
 import com.iafenvoy.iceandfire.render.model.armor.IceDragonScaleArmorModel;
 import com.mojang.blaze3d.platform.NativeImage;
@@ -9,6 +10,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.hammerknife404.dreadpatch.DreadPatch;
 import io.github.hammerknife404.dreadpatch.item.DreadArmorItem;
 import io.github.hammerknife404.dreadpatch.magic.DreadRecolor;
+import io.github.hammerknife404.dreadpatch.registry.DreadDragonArmor;
 import io.github.hammerknife404.dreadpatch.registry.DreadGear;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
@@ -22,15 +24,17 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterSpriteSourceTypesEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 
 import java.io.IOException;
-import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
@@ -58,8 +62,8 @@ public final class DreadRecolors {
 
     /** One recolouring: an Ice and Fire sprite in, ours out; by the Dread's palette unless it names another (0.84.0: iron). */
     record Entry(ResourceLocation from, ResourceLocation to, DreadRecolor.Palette palette) {
-        static final Codec<DreadRecolor.Palette> PALETTE = Codec.STRING.xmap(name -> DreadRecolor.Palette.valueOf(name.toUpperCase(java.util.Locale.ROOT)),
-                palette -> palette.name().toLowerCase(java.util.Locale.ROOT));
+        static final Codec<DreadRecolor.Palette> PALETTE = Codec.STRING.xmap(name -> DreadRecolor.Palette.valueOf(name.toUpperCase(Locale.ROOT)),
+                palette -> palette.name().toLowerCase(Locale.ROOT));
         static final Codec<Entry> CODEC = RecordCodecBuilder.create(i -> i.group(
                 ResourceLocation.CODEC.fieldOf("from").forGetter(Entry::from),
                 ResourceLocation.CODEC.fieldOf("to").forGetter(Entry::to),
@@ -134,7 +138,7 @@ public final class DreadRecolors {
         if (made != null) {
             return made;
         }
-        try (NativeImage image = read(source)) {
+        try (NativeImage image = TextureFiles.read(source)) {
             recolor(image);
             NativeImage copy = new NativeImage(image.getWidth(), image.getHeight(), false);
             copy.copyFrom(image);
@@ -166,16 +170,6 @@ public final class DreadRecolors {
         dragonArmorMade = false;
     }
 
-    private static NativeImage read(ResourceLocation location) throws IOException {
-        Optional<Resource> resource = Minecraft.getInstance().getResourceManager().getResource(location);
-        if (resource.isEmpty()) {
-            throw new IOException("no texture " + location);
-        }
-        try (InputStream in = resource.get().open()) {
-            return NativeImage.read(in);
-        }
-    }
-
     /**
      * Dread dragonsteel dragon armour on a dragon (0.84.4; 0.84.0's blacksteel armour's way): Ice and Fire draws a
      * dragon's armour from {@code iceandfire:textures/entity/dragon_armor/armor_<part>_<material>.png}, each piece a
@@ -186,16 +180,16 @@ public final class DreadRecolors {
      * owner, at a Rimefrost dragon in its screen: "the dread dragonsteel dragon armor breaks the rimefrost dragons
      * textures").
      */
-    static void dragonArmor(net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
+    static void dragonArmor(ClientTickEvent.Post event) {
         if (dragonArmorMade || Minecraft.getInstance().level == null) {
             return;
         }
         dragonArmorMade = true;
-        for (com.iafenvoy.iceandfire.data.DragonArmorPart part : com.iafenvoy.iceandfire.data.DragonArmorPart.values()) {
+        for (DragonArmorPart part : DragonArmorPart.values()) {
             String path = "textures/entity/dragon_armor/armor_" + part.getId() + "_";
             ResourceLocation target = ResourceLocation.fromNamespaceAndPath("iceandfire",
-                    path + io.github.hammerknife404.dreadpatch.registry.DreadDragonArmor.DREAD_DRAGONSTEEL.name() + ".png");
-            try (NativeImage image = read(ResourceLocation.fromNamespaceAndPath("iceandfire", path + "dragon_steel_ice.png"))) {
+                    path + DreadDragonArmor.DREAD_DRAGONSTEEL.name() + ".png");
+            try (NativeImage image = TextureFiles.read(ResourceLocation.fromNamespaceAndPath("iceandfire", path + "dragon_steel_ice.png"))) {
                 recolor(image);
                 NativeImage copy = new NativeImage(image.getWidth(), image.getHeight(), false);
                 copy.copyFrom(image);
@@ -207,7 +201,7 @@ public final class DreadRecolors {
         }
     }
 
-    private static final List<ResourceLocation> DRAGON_ARMOR = new java.util.ArrayList<>();
+    private static final List<ResourceLocation> DRAGON_ARMOR = new ArrayList<>();
     private static boolean dragonArmorMade;
 
     /** {@link DreadRecolor} over a {@link NativeImage}, which keeps its pixels ABGR, by {@code palette}. */

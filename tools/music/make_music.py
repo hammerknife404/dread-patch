@@ -9,9 +9,10 @@ two Ogg Vorbis files, both brought to TARGET_LUFS by a plain gain (so its dynami
 recordings are about -12.4 LUFS, vanilla's music about -15 to -16.5, and the owner asked for it not too
 loud):
 
-- sounds/music/<name>.ogg, stereo: played as music (the Dreadlands', 0.60.0; her boss theme, 0.72.0);
-- sounds/records/<name>.ogg, mono: its music disc. A jukebox's sound fades with distance only if it's
-  mono (OpenAL plays stereo at full volume wherever the listener is).
+- sounds/music/<name>.ogg, stereo: played as music (the Dreadlands', 0.60.0, with a second track since 1.0.2;
+  her boss theme, 0.72.0);
+- sounds/records/<name>.ogg, mono: its music disc, for a track that has one (DISCS). A jukebox's sound fades
+  with distance only if it's mono (OpenAL plays stereo at full volume wherever the listener is).
 
 It prints each file's length: the jukebox song's length_in_seconds must cover it.
 """
@@ -26,7 +27,10 @@ MUSIC = REPO / "custom_music"
 TRACKS = {
     "entombed_in_rimefrost": "Entombed In Rimefrost.mp4",
     "beneath_the_permafrost": "Beneath_the_Permafrost.mp4",
+    "beneath_the_rimefrost": "Beneath_the_Rimefrost.mp4",
 }
+# The tracks with a music disc.
+DISCS = {"entombed_in_rimefrost", "beneath_the_permafrost", "beneath_the_rimefrost"}  # the last since 1.0.3
 TARGET_LUFS = -17.0
 # Vorbis quality: 4 is about 128 kb/s stereo, vanilla's own music is near it.
 QUALITY = {"music": 4, "records": 3}
@@ -67,7 +71,8 @@ def make(source, name, folder, channels):
 def main():
     for name, file in TRACKS.items():
         make(MUSIC / file, name, "music", 2)
-        make(MUSIC / file, name, "records", 1)
+        if name in DISCS:
+            make(MUSIC / file, name, "records", 1)
 
 
 if __name__ == "__main__":

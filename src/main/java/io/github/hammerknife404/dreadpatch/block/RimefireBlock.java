@@ -2,6 +2,7 @@ package io.github.hammerknife404.dreadpatch.block;
 
 import com.iafenvoy.iceandfire.entity.util.IDreadMob;
 import com.mojang.serialization.MapCodec;
+import io.github.hammerknife404.dreadpatch.effect.RimefrostEffect;
 import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -128,7 +129,7 @@ public class RimefireBlock extends Block {
         if (living instanceof IDreadMob) {
             living.heal(HEAL);
         } else {
-            living.addEffect(new MobEffectInstance(ModRegistries.RIMEFROST, CHILL_TICKS, io.github.hammerknife404.dreadpatch.effect.RimefrostEffect.HEAVY));
+            living.addEffect(new MobEffectInstance(ModRegistries.RIMEFROST, CHILL_TICKS, RimefrostEffect.HEAVY));
             living.hurt(level.damageSources().source(ModRegistries.RIMEFIRE_DAMAGE), DAMAGE);
         }
     }

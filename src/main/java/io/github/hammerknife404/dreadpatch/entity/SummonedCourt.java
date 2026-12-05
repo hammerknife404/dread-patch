@@ -1,8 +1,8 @@
 package io.github.hammerknife404.dreadpatch.entity;
 
+import com.iafenvoy.iceandfire.entity.DreadBeastEntity;
 import com.iafenvoy.iceandfire.entity.DreadMobEntity;
 import com.iafenvoy.iceandfire.entity.util.IDreadMob;
-import com.iafenvoy.iceandfire.entity.DreadBeastEntity;
 import com.iafenvoy.iceandfire.registry.IafEntities;
 import com.iafenvoy.iceandfire.registry.IafSounds;
 import io.github.hammerknife404.dreadpatch.DreadPatchConfig;
@@ -12,6 +12,7 @@ import io.github.hammerknife404.dreadpatch.magic.SummonRules;
 import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
 import io.redspace.ironsspellbooks.capabilities.magic.MagicManager;
 import io.redspace.ironsspellbooks.capabilities.magic.SummonManager;
+import io.redspace.ironsspellbooks.damage.DamageSources;
 import io.redspace.ironsspellbooks.entity.mobs.IMagicSummon;
 import io.redspace.ironsspellbooks.entity.mobs.goals.GenericCopyOwnerTargetGoal;
 import io.redspace.ironsspellbooks.entity.mobs.goals.GenericFollowOwnerGoal;
@@ -25,9 +26,9 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
-import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -45,6 +46,7 @@ import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.MobDespawnEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
@@ -52,6 +54,7 @@ import org.joml.Vector3f;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 /**
  * A court raised by Summon Court: her court's dread mobs (Ice and Fire's, through
@@ -96,6 +99,23 @@ public final class SummonedCourt {
         gameBus.addListener(SummonedCourt::onChangeTarget);
         gameBus.addListener(SummonedCourt::onIncomingDamage);
         gameBus.addListener(SummonedCourt::onTick);
+        gameBus.addListener(SummonedCourt::onDespawn);
+    }
+
+    /**
+     * A player's summons ({@link #playersOwn}) stay on Peaceful (1.0.2, the owner: "Dread/court summons for players do not
+     * summon on peaceful difficulty. They should"): Ice and Fire's dread mobs, ours and the phantoms are all monsters, which
+     * vanilla discards there on their first tick. They go when their time's up, as anywhere.
+     */
+    private static void onDespawn(MobDespawnEvent event) {
+        if (playersOwn(event.getEntity())) {
+            event.setResult(MobDespawnEvent.Result.DENY);
+        }
+    }
+
+    /** A court member bound by a player's terms: not a mob's summons ({@link #UNBOUND_KEY}). */
+    public static boolean playersOwn(@Nullable Entity entity) {
+        return isMember(entity) && !unbound(entity);
     }
 
     /**
@@ -191,14 +211,14 @@ public final class SummonedCourt {
     }
 
     /**
-     * The spell's dread phantoms (0.45.0): {@link PhantomRules#SPELL_COUNT} rise over {@code caster} for
+     * The spell's dread phantoms (0.45.0): {@link PhantomRules#spellCount} rise over {@code caster} for
      * {@link PhantomRules#SPELL_SECONDS}, after dismissing the phantoms they called before. How many rose.
      */
-    public static int raisePhantoms(ServerLevel level, LivingEntity caster) {
+    public static int raisePhantoms(ServerLevel level, LivingEntity caster, int spellLevel) {
         dismiss(level, caster, DreadPhantom.class);
         long expires = level.getGameTime() + PhantomRules.SPELL_SECONDS * 20L;
         int raised = 0;
-        for (int i = 0; i < PhantomRules.SPELL_COUNT; i++) {
+        for (int i = 0; i < PhantomRules.spellCount(spellLevel); i++) {
             if (PhantomCalling.rise(level, caster, expires) != null) {
                 raised++;
             }
@@ -348,7 +368,7 @@ public final class SummonedCourt {
     }
 
     /** As {@link #dismiss}, only those {@code which} takes. */
-    static void dismiss(ServerLevel level, Entity caster, Class<? extends Mob> kind, java.util.function.Predicate<Entity> which) {
+    static void dismiss(ServerLevel level, Entity caster, Class<? extends Mob> kind, Predicate<Entity> which) {
         List<Mob> members = new ArrayList<>();
         for (Entity entity : level.getAllEntities()) {
             if (kind.isInstance(entity) && serves(entity, caster) && which.test(entity)) {
@@ -397,6 +417,8 @@ public final class SummonedCourt {
             return;
         }
         // Between Ice and Fire's melee (2) and its stroll (5), as Iron's summons follow (15 out, to 5; past 25, a teleport).
+        // 1.0.3 kept them at a wolf's 10 and 12; 1.0.6 (the owner: "Allow the player court to wander as they could before,
+        // just minus the door breaking") put back the roaming, DreadDoors still leaving them out.
         // A fish too (0.93.0), after its leap and bite (1-2), before its breaching (4); never teleported, so it keeps to what it can reach.
         boolean fish = member instanceof DreadFish;
         member.goalSelector.addGoal(fish ? 3 : 4, new GenericFollowOwnerGoal(member, () -> commander(member), 1.0, 15.0F, 5.0F, false, fish ? Float.MAX_VALUE : 25.0F));
@@ -429,6 +451,9 @@ public final class SummonedCourt {
         }
         LivingEntity victim = event.getEntity();
         if (isMember(victim) && onCastersSide(commander(victim), attacker)) {
+            event.setCanceled(true);
+        } else if (playersOwn(victim) && friendly(attacker) && !DreadPatchConfig.courtTerms().attackFriendlyMobs()) {
+            // Friendly mobs leave a player's court be, their stray blows too (a golem's sweep, a guard's arrow, a blast).
             event.setCanceled(true);
         } else if (isMember(attacker) && !mayFight((Mob) attacker, victim)) {
             event.setCanceled(true);
@@ -476,13 +501,19 @@ public final class SummonedCourt {
 
     /**
      * {@code entity} is {@code caster}, on their team, their pet, their summon (Iron's), their court,
-     * or their Barrow-Step husk.
+     * or their Barrow-Step husk; or, by Iron's friendly fire rules (1.0.2, the owner: "fall under friendly fire rules"),
+     * one {@code caster} mayn't harm, a court member counting as its caster: a player out of reach with PvP off or on a
+     * team without friendly fire, and their summons and court.
      */
     static boolean onCastersSide(@Nullable Entity caster, Entity entity) {
         if (caster == null) {
             return false;
         }
         if (entity == caster || caster.isAlliedTo(entity) || entity.isAlliedTo(caster) || serves(entity, caster)) {
+            return true;
+        }
+        Entity other = playersOwn(entity) ? commander(entity) : entity;
+        if (other != null && DamageSources.isFriendlyFireBetween(caster, other)) {
             return true;
         }
         if (entity instanceof OwnableEntity pet && caster.getUUID().equals(pet.getOwnerUUID())) {
