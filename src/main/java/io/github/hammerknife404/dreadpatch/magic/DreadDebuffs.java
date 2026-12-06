@@ -93,4 +93,9 @@ public final class DreadDebuffs {
     public static float healThrough(int amplifier) {
         return amplifier < 0 ? 0.0F : amplifier == 0 ? 0.5F : 1.0F;
     }
+
+    /** {@code value} to the nearest quarter, at least 0 (1.0.12: the siphon's settings go in quarters). */
+    public static float quarters(double value) {
+        return Math.max(0.0F, Math.round(value * 4.0) / 4.0F);
+    }
 }

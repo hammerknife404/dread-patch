@@ -29,6 +29,9 @@ The "one in" values are chances: 0 turns that thing off.
 | `undead_cap` | `4` | No more of them rise while this many of vanilla's undead are within 64 blocks of the player. |
 | `ice_spider_spawns` | `20` | One in this chance, per player within 96 blocks of a Dreadlands village every 10 seconds, of 1-2 of Iron's ice spiders rising 24-48 blocks off. 0 for never. |
 | `ice_spider_cap` | `2` | No more of them rise while this many ice spiders are within 64 blocks of the player. |
+| `cave_undead_spawns` | `8` | Vanilla's undead underground: each player's one-in-this chance every 10 seconds of 1-2 on a dark cave floor near them. 0 for never. |
+| `cave_undead_cap` | `4` | No more of them rise while this many of vanilla's undead out of the sky are within 64 blocks of the player. |
+| `cave_ice_spiders` | `60` | Iron's ice spiders underground, anywhere in the Dreadlands: each player's one-in-this chance every 10 seconds of one on a dark cave floor near them, under `ice_spider_cap`. 0 for never. |
 | `village_liches` | `3` | One abandoned village in this many has a Dread Lich at its heart, from when the village is made (villages already made keep what they had). 0 for none. |
 | `phantoms` | `8` | One in this chance, every 30 s, of dread phantoms coming down on a player under the open sky. |
 | `phantoms_near_spires` | `3` | The same within 96 blocks of a spire. |
@@ -57,6 +60,8 @@ Bats, parrots and water creatures risen Dread, stirring on their own; and Dread 
 | `cave_dread_water` | `40` | The same for a Dread water creature (glow squid mostly, squid, cod, salmon) in underground water near them; in the Dreadlands, a Dread Fish in dark underground water. 0 for never. |
 | `chasma_dread_water` | `8` | In the Dreadlands' Rime Chasma, the same for a Dread Fish in one of the pockets of water sealed in its ice near them (on top of the above). 0 for never. |
 | `dreadlands_dread_fish` | `10` | In the Dreadlands, the same for a Dread Fish in any dark water near them (two deep, light 6 or less), on top of the above; never more than 4 fish near. 0 for never. |
+| `deep_dread_fish` | `3` | In the deeps (the lakes over the bedrock), each player within 48 blocks over their water has a one-in-this chance every 10 seconds of a Dread Fish in it, on top of the above. 0 for never. |
+| `deep_dread_fish_cap` | `8` | The deeps' own cap: no more rise there while this many Dread Fish are within 64 blocks of the player. |
 | `chasma_surface_fish` | `20` | In the Rime Chasma, each player's one-in-this chance every 10 seconds of a Dread Fish near them: in dark water if there's any near, else out on the chasma's open floor, from where it makes for water. On top of the above; never more than 4 fish near. 0 for never. |
 
 ## `[siphon]`
@@ -67,7 +72,13 @@ How Withering Rime heals whoever laid it (the Dread Queen, every other Dread mob
 |---|---|---|
 | `siphon_max_targets` | `5` | How many of those the Dread Queen or any other Dread mob is withering feed it at once, the nearest first. 0 for every one. |
 | `siphon_split` | `false` | The Dread Queen's heal is shared among those feeding her, so all of them heal her what one would. |
-| `siphon_heal_scale` | `0.5` | What each withering tick heals, as a share of its base: the queen's 1 / 2 / 3 by difficulty, another Dread mob's 1, a bolt's shooter's 1. 0 for no healing at all. |
+| `queen_siphon_easy` | `0.5` | What each withering tick of the Dread Queen's Withering Rime heals her on Easy (and Peaceful), for each target. In quarters: anything else rounds to the nearest 0.25. |
+| `queen_siphon_normal` | `1.0` | The same on Normal. |
+| `queen_siphon_hard` | `1.5` | The same on Hard. |
+| `dread_siphon_easy` | `0.5` | What each withering tick of any other Dread mob's Withering Rime heals it on Easy (and Peaceful), for each target. In quarters. |
+| `dread_siphon_normal` | `0.5` | The same on Normal. |
+| `dread_siphon_hard` | `0.5` | The same on Hard. |
+| `bolt_siphon` | `0.5` | What each withering tick of your Withering Rime-Bolt heals you, on any difficulty, for each target. In quarters. |
 | `bolt_heal_targets` | `3` | How many of those a player's Withering Rime-Bolts are withering feed them at once, the nearest first. 0 for every one. |
 
 ## `[regalia]`

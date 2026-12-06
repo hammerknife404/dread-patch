@@ -1,5 +1,6 @@
 package io.github.hammerknife404.dreadpatch.entity;
 
+import io.github.hammerknife404.dreadpatch.world.BossNotch;
 import com.iafenvoy.iceandfire.entity.DreadQueenEntity;
 import com.iafenvoy.iceandfire.entity.IceDragonEntity;
 import com.iafenvoy.uranus.animation.AnimationHandler;
@@ -21,6 +22,7 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
@@ -303,6 +305,13 @@ public class DreadQueen extends DreadQueenEntity {
     protected EntityDimensions getDefaultDimensions(Pose pose) {
         EntityDimensions standing = super.getDefaultDimensions(pose);
         return pose == Pose.CROUCHING ? Ducking.crouched(standing.scale(this.getScale())).scale(1.0F / this.getScale()) : standing;
+    }
+
+    @Override
+    public void startSeenByPlayer(ServerPlayer player) {
+        super.startSeenByPlayer(player);
+        // Ice and Fire's boss bar on her, notched at half (1.0.12).
+        BossNotch.send(player, BossNotch.queenBar(this));
     }
 
     @Override

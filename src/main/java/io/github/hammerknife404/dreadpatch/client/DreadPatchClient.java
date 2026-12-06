@@ -70,6 +70,7 @@ public final class DreadPatchClient {
         DreadlandsAmbience.register(NeoForge.EVENT_BUS);
         DreadlandsMusicClient.register(NeoForge.EVENT_BUS);
         BossMusicClient.register(NeoForge.EVENT_BUS);
+        BossNotchClient.register(NeoForge.EVENT_BUS);
         DreadKnightCrouch.register(NeoForge.EVENT_BUS);
         ScuttlerWallPose.register(NeoForge.EVENT_BUS);
         DefeatStormClient.register(NeoForge.EVENT_BUS);

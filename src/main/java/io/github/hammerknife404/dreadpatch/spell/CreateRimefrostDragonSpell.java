@@ -46,8 +46,9 @@ import java.util.Optional;
 /**
  * Create Rimefrost Dragon (0.38.0, the owner's design): an Ice spell that raises an Ice and Fire ice
  * dragon's corpse, the one the caster looks at within {@link #RANGE} blocks, as a Rimefrost dragon of
- * the same age (so the same stage), gender and colour ({@link #raise}). It rises with half (rounded
- * down) of its caster's missing health ({@link RimefrostRaising#risingHealth}), and is the caster's:
+ * the same age (so the same stage), gender and colour ({@link #raise}). It rises with a third (rounded
+ * down) of its corpse's max health ({@link RimefrostRaising#risingHealth}; half its caster's missing health until 1.0.12),
+ * and is the caster's:
  * a player's tamed to them, anyone else's answering to them. One at a time: a new raising sends the
  * last back. Only the queen drops its scroll; she casts it herself, for nothing ({@code DreadQueen}).
  * <p>
@@ -171,7 +172,7 @@ public class CreateRimefrostDragonSpell extends RimefrostSpell {
 
     /**
      * Raises {@code corpse} as {@code caster}'s Rimefrost dragon: the same age, gender and colour, where
-     * it lay; its health half the caster's missing health (at least 1); a player's tamed to them,
+     * it lay; its health a third of its corpse's max health (at least 1; 1.0.12); a player's tamed to them,
      * anyone else's answering to them. The caster's last one is sent back first.
      */
     public static RimefrostDragon raise(ServerLevel level, LivingEntity caster, IceDragonEntity corpse) {
@@ -188,7 +189,7 @@ public class CreateRimefrostDragonSpell extends RimefrostSpell {
         dragon.setAgeInTicks(corpse.getAgeInTicks());
         dragon.refreshDirtyAttributes();
         dragon.refreshDimensions();
-        dragon.setHealth(RimefrostRaising.risingHealth(caster.getMaxHealth(), caster.getHealth(), dragon.getMaxHealth()));
+        dragon.setHealth(RimefrostRaising.risingHealth(corpse.getMaxHealth(), dragon.getMaxHealth()));
         dragon.setRaisedBy(caster.getUUID());
         dragon.setPersistenceRequired();
         if (caster instanceof Player player) {
