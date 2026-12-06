@@ -132,3 +132,14 @@ How the Dread Queen's regalia looks, on you, on her and in hand. Each player's o
 | `classic_regalia_sword` | `true` | Her sword as Ice and Fire draws it. Off: the redrawn glowing blade. |
 | `classic_regalia_staff` | `true` | Her staff as Ice and Fire draws it. Off: the redrawn glowing staff. |
 | `regalia_wings` | `DRAGON` | The winged bodice's wings: `DRAGON`, its ice-bone dragon wings; `ELYTRA`, a vanilla elytra's. |
+
+## Client settings: `[sound]`
+
+How the Dread's weather and Dread Patch's own sounds are heard. Each player's own, in the same file and screen; changes are heard at once.
+
+| Option | Default | What it does |
+|---|---|---|
+| `storm_muffling` | `true` | The Dread's storms (the Dreadlands' snow, a whiteout, Whiteout Dominion, the storm after her defeat) muffle sounds around you, the more the further off they are and the worse the weather. Off: never. |
+| `storm_muffling_strength` | `1.0` | How hard they muffle, 0 to 1: at 1, in a whiteout a sound 8 blocks off is at half and 16 off at a fifth; at 0.5, half as hard (16 off at a third); 0, not at all. |
+| `muffle_music` | `true` | Music, jukeboxes and note blocks are muffled by the storms too, as though at least 8 blocks off. Off: they never are. |
+| `soften_dread_sounds` | `true` | Dread Patch's own sounds (its music, discs, ambience, the dread phantoms' extra layer) have their highs cut a little. Off: played as they are. |

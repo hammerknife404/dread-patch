@@ -38,6 +38,8 @@ import java.util.Map;
  * Through OpenAL's EFX (OpenAL Soft, which Minecraft ships, has it); with no EFX, nothing. A source is reused,
  * so each start sets its filter, or clears it. Every {@link #RECHECK} ticks (0.69.0; until then only at its start)
  * each sound still playing is set again, so a song or a long sound follows the weather as it comes and goes.
+ * <p>Since 1.0.14 each part is the player's to set ({@link DreadPatchClientConfig}): the muffling off or weaker (the
+ * severity scaled), music left alone, our highs left whole.
  */
 public final class SoundFilters {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -66,8 +68,13 @@ public final class SoundFilters {
         return Math.max(Math.max(DreadlandsClient.severity(), WhiteoutClient.windStrength()), DefeatStormClient.severity());
     }
 
+    /** {@link #severity} as the player's settings have it muffle (1.0.14). */
+    private static float muffling() {
+        return SoundRules.scaled(severity(), DreadPatchClientConfig.stormMuffling());
+    }
+
     private static void onStart(SoundEvent.SoundSourceEvent event) {
-        apply(event.getSound(), event.getChannel(), severity(), Minecraft.getInstance().gameRenderer.getMainCamera().getPosition());
+        apply(event.getSound(), event.getChannel(), muffling(), Minecraft.getInstance().gameRenderer.getMainCamera().getPosition());
     }
 
     /** Every playing sound set again for the weather now: on the sound thread, as each start is. */
@@ -83,7 +90,7 @@ public final class SoundFilters {
             SoundEngine engine = ObfuscationReflectionHelper.getPrivateValue(SoundManager.class, minecraft.getSoundManager(), "soundEngine");
             @SuppressWarnings("unchecked")
             Map<SoundInstance, ChannelAccess.ChannelHandle> channels = (Map<SoundInstance, ChannelAccess.ChannelHandle>) channelsField.get(engine);
-            float severity = severity();
+            float severity = muffling();
             Vec3 ear = minecraft.gameRenderer.getMainCamera().getPosition();
             for (Map.Entry<SoundInstance, ChannelAccess.ChannelHandle> entry : channels.entrySet()) {
                 SoundInstance sound = entry.getKey();
@@ -108,11 +115,13 @@ public final class SoundFilters {
                 return;
             }
             float gain = 1.0F;
-            float highs = DreadPatch.MODID.equals(sound.getLocation().getNamespace()) ? SoundRules.OUR_HIGHS : 1.0F;
+            float highs = DreadPatchClientConfig.softenHighs() && DreadPatch.MODID.equals(sound.getLocation().getNamespace())
+                    ? SoundRules.OUR_HIGHS : 1.0F;
             boolean placed = !sound.isRelative() && sound.getAttenuation() == SoundInstance.Attenuation.LINEAR;
-            if (severity > 0.0F && (placed || music(sound))) {
+            boolean music = music(sound);
+            if (severity > 0.0F && (music ? DreadPatchClientConfig.muffleMusic() : placed)) {
                 double distance = placed ? ear.distanceTo(new Vec3(sound.getX(), sound.getY(), sound.getZ())) : 0.0;
-                float muffle = SoundRules.muffle(severity, SoundRules.heardAt(music(sound), distance));
+                float muffle = SoundRules.muffle(severity, SoundRules.heardAt(music, distance));
                 gain *= muffle;
                 highs *= muffle;
             }
