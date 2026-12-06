@@ -74,4 +74,12 @@ class DreadDebuffsTest {
         Assertions.assertTrue(DreadDebuffs.roll(DreadDebuffs.Kind.UNARMED_THRALL, 0.29F, 0.29F).rimefrostTicks() > 0);
         Assertions.assertEquals(DreadDebuffs.Hit.NONE, DreadDebuffs.roll(DreadDebuffs.Kind.UNARMED_THRALL, 0.31F, 0.31F));
     }
+
+    @Test
+    void hearthbloodLetsHalfAHealThroughAtIAndAllAtII() {
+        Assertions.assertEquals(0.0F, DreadDebuffs.healThrough(-1));
+        Assertions.assertEquals(0.5F, DreadDebuffs.healThrough(0));
+        Assertions.assertEquals(1.0F, DreadDebuffs.healThrough(1));
+        Assertions.assertEquals(1.0F, DreadDebuffs.healThrough(4));
+    }
 }

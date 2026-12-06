@@ -309,12 +309,12 @@ public class DreadFish extends Monster implements IDreadMob {
     /** Of the Dread: never at odds with them. */
     @Override
     public boolean isAlliedTo(Entity entity) {
-        return entity instanceof IDreadMob || super.isAlliedTo(entity);
+        return entity instanceof IDreadMob && !DreadHunt.atOdds(this, entity) || super.isAlliedTo(entity);
     }
 
     @Override
     public boolean canAttack(LivingEntity target) {
-        return !RisenDread.dread(target) && super.canAttack(target);
+        return (!RisenDread.dread(target) || DreadHunt.atOdds(this, target)) && super.canAttack(target);
     }
 
     @Override

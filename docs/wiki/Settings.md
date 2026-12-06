@@ -61,12 +61,14 @@ Bats, parrots and water creatures risen Dread, stirring on their own; and Dread 
 
 ## `[siphon]`
 
-How her Withering Rime heals her when it's on several at once. The defaults keep every target feeding her in full.
+How Withering Rime heals whoever laid it (the Dread Queen, every other Dread mob, a Withering Rime-Bolt's shooter) each time it withers someone.
 
 | Option | Default | What it does |
 |---|---|---|
-| `siphon_targets` | `0` | How many of those she's withering feed her at once, the nearest first. 0 for every one. |
-| `siphon_split` | `false` | Her heal is shared among those feeding her, so all of them heal her what one would. |
+| `siphon_max_targets` | `5` | How many of those the Dread Queen or any other Dread mob is withering feed it at once, the nearest first. 0 for every one. |
+| `siphon_split` | `false` | The Dread Queen's heal is shared among those feeding her, so all of them heal her what one would. |
+| `siphon_heal_scale` | `0.5` | What each withering tick heals, as a share of its base: the queen's 1 / 2 / 3 by difficulty, another Dread mob's 1, a bolt's shooter's 1. 0 for no healing at all. |
+| `bolt_heal_targets` | `3` | How many of those a player's Withering Rime-Bolts are withering feed them at once, the nearest first. 0 for every one. |
 
 ## `[regalia]`
 

@@ -102,7 +102,8 @@ public final class DreadTab {
         item.accept(Hoard.IRON_PILE_ITEM.get());
         // Potions, in each form vanilla brews.
         List<Holder<Potion>> potions = List.of(DreadPotions.RIMEFROST, DreadPotions.LONG_RIMEFROST, DreadPotions.STRONG_RIMEFROST,
-                DreadPotions.WITHERING_RIME, DreadPotions.LONG_WITHERING_RIME, DreadPotions.STRONG_WITHERING_RIME);
+                DreadPotions.WITHERING_RIME, DreadPotions.LONG_WITHERING_RIME, DreadPotions.STRONG_WITHERING_RIME,
+                DreadPotions.HEARTHBLOOD, DreadPotions.LONG_HEARTHBLOOD, DreadPotions.STRONG_HEARTHBLOOD);
         for (Item form : List.of(Items.POTION, Items.SPLASH_POTION, Items.LINGERING_POTION, Items.TIPPED_ARROW)) {
             for (Holder<Potion> potion : potions) {
                 ItemStack stack = new ItemStack(form);

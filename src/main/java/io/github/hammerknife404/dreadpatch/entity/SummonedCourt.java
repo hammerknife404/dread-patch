@@ -400,6 +400,7 @@ public final class SummonedCourt {
             phantom.targetSelector.removeAllGoals(goal -> true);
             phantom.targetSelector.addGoal(1, new GenericOwnerHurtByTargetGoal(phantom, () -> commander(phantom)));
             phantom.targetSelector.addGoal(2, new GenericOwnerHurtTargetGoal(phantom, () -> commander(phantom)));
+            phantom.targetSelector.addGoal(3, new DreadHunt.HuntGoal(phantom, () -> commander(phantom)));
             phantom.targetSelector.addGoal(4, new DreadPhantom.RevengeGoal(phantom));
             phantom.targetSelector.addGoal(5, new GenericProtectOwnerTargetGoal(phantom, () -> commander(phantom)));
             return;
@@ -410,6 +411,7 @@ public final class SummonedCourt {
         member.targetSelector.addGoal(1, new GenericOwnerHurtByTargetGoal(member, () -> commander(member)));
         member.targetSelector.addGoal(2, new GenericOwnerHurtTargetGoal(member, () -> commander(member)));
         member.targetSelector.addGoal(3, new GenericCopyOwnerTargetGoal(member, () -> commander(member)));
+        member.targetSelector.addGoal(3, new DreadHunt.HuntGoal(member, () -> commander(member)));
         member.targetSelector.addGoal(4, new HurtByTargetGoal(member));
         member.targetSelector.addGoal(5, new GenericProtectOwnerTargetGoal(member, () -> commander(member)));
         if (unbound(member)) {
@@ -486,7 +488,8 @@ public final class SummonedCourt {
             return CourtRules.Stance.CASTERS_SIDE;
         }
         if (target instanceof IDreadMob) {
-            return CourtRules.Stance.DREAD;
+            // A hunter's summons take the wild Dread for hostile mobs (1.0.11, DreadHunt's hidden set bonus).
+            return DreadHunt.hunts(caster) && DreadHunt.wild(target) ? CourtRules.Stance.HOSTILE : CourtRules.Stance.DREAD;
         }
         if (target instanceof Player) {
             return CourtRules.Stance.PLAYER;

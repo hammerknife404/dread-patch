@@ -681,16 +681,16 @@ public class RimefrostDragon extends IceDragonEntity implements IDreadMob {
 
     @Override
     public boolean isAlliedTo(Entity other) {
-        return other instanceof IDreadMob || super.isAlliedTo(other);
+        return other instanceof IDreadMob && !DreadHunt.atOdds(this, other) || super.isAlliedTo(other);
     }
 
     @Override
     public boolean canAttack(LivingEntity target) {
-        return !(target instanceof IDreadMob) && super.canAttack(target);
+        return (!(target instanceof IDreadMob) || DreadHunt.atOdds(this, target)) && super.canAttack(target);
     }
 
     @Override
     protected boolean shouldTarget(Entity entity) {
-        return !(entity instanceof IDreadMob) && super.shouldTarget(entity);
+        return (!(entity instanceof IDreadMob) || DreadHunt.atOdds(this, entity)) && super.shouldTarget(entity);
     }
 }

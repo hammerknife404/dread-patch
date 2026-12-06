@@ -39,6 +39,16 @@ public final class DreadPotions {
             () -> new Potion("withering_rime", new MobEffectInstance(ModRegistries.WITHERING_RIME, 1200)));
     public static final DeferredHolder<Potion, Potion> STRONG_WITHERING_RIME = POTIONS.register("strong_withering_rime",
             () -> new Potion("withering_rime", new MobEffectInstance(ModRegistries.WITHERING_RIME, 300, 1)));
+    /**
+     * Hearthblood (1.0.11): healing through Withering Rime, from fire dragon blood. I 3:00, long 8:00; strong II, all healing
+     * let through, 1:30.
+     */
+    public static final DeferredHolder<Potion, Potion> HEARTHBLOOD = POTIONS.register("hearthblood",
+            () -> new Potion("hearthblood", new MobEffectInstance(ModRegistries.HEARTHBLOOD, 3600)));
+    public static final DeferredHolder<Potion, Potion> LONG_HEARTHBLOOD = POTIONS.register("long_hearthblood",
+            () -> new Potion("hearthblood", new MobEffectInstance(ModRegistries.HEARTHBLOOD, 9600)));
+    public static final DeferredHolder<Potion, Potion> STRONG_HEARTHBLOOD = POTIONS.register("strong_hearthblood",
+            () -> new Potion("hearthblood", new MobEffectInstance(ModRegistries.HEARTHBLOOD, 1800, 1)));
 
     private DreadPotions() {
     }
@@ -51,6 +61,7 @@ public final class DreadPotions {
     private static void onBrewing(RegisterBrewingRecipesEvent event) {
         mixes(event, Potions.AWKWARD, DreadGear.RIMEFROST_DRAGON_SCALE.get(), RIMEFROST, LONG_RIMEFROST, STRONG_RIMEFROST);
         mixes(event, Potions.AWKWARD, IafItems.DREAD_SHARD.get(), WITHERING_RIME, LONG_WITHERING_RIME, STRONG_WITHERING_RIME);
+        mixes(event, Potions.AWKWARD, IafItems.FIRE_DRAGON_BLOOD.get(), HEARTHBLOOD, LONG_HEARTHBLOOD, STRONG_HEARTHBLOOD);
     }
 
     private static void mixes(RegisterBrewingRecipesEvent event, Holder<Potion> base, Item ingredient,

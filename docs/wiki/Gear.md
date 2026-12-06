@@ -17,7 +17,8 @@ Rimefrost dragons' scales make the Dread's answer to Ice and Fire's ice dragon g
 
 - **Potion of Rimefrost:** brewed from an awkward potion and a Rimefrost Dragon Scale: Rimefrost for 1:30, slowing a little; redstone makes it last 4:00, glowstone makes it Rimefrost II, slowing heavily, for 0:45.
 - **Potion of Withering Rime:** brewed from an awkward potion and a dread shard: Withering Rime for 0:30, nothing healing through it; redstone makes it last 1:00, glowstone makes it Withering Rime II, withering twice as fast, for 0:15.
-- **Splash, lingering and tipped arrows** of both are made as any potion's are. The Dread can't be harmed by either.
+- **Potion of Hearthblood** (1.0.11): brewed from an awkward potion and fire dragon blood. Fire dragon's blood keeps Withering Rime from shutting out all healing: Hearthblood I lets half of every heal through it, for 3:00; redstone makes it last 8:00, glowstone makes it Hearthblood II, letting all healing through, for 1:30. It does nothing where there's no Withering Rime.
+- **Splash, lingering and tipped arrows** of all three are made as any potion's are. The Dread can't be harmed by Rimefrost or Withering Rime.
 - **Dread thralls** with crossbows fire an Arrow of Rimefrost or of Withering Rime one shot in five.
 
 ## The Rimefrost dragonforge

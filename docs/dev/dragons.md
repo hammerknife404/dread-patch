@@ -19,7 +19,8 @@ Part of the notes for agents working here: [CLAUDE.md](../../CLAUDE.md) has the 
 - **An `IceDragonEntity` subclass:** Ice and Fire's model, animations, growth, flight, AI and riding all come with it.
 - **An `IDreadMob`:**
   - no Withering Rime;
-  - allied with the Dread through `isAlliedTo`, `canAttack` and `shouldTarget`;
+  - allied with the Dread through `isAlliedTo`, `canAttack` and `shouldTarget` (1.0.11: but a tame one of a player in the hidden set and a wild one are at odds, `DreadHunt`);
+  - wild (no owner), it refuses helpful effects that are ambient (a beacon's, a conduit's) or laid by anyone not of the Dread (1.0.11, `DreadEvents.outsidersGift`; the owner: "wild rimefrost dragons are accepting friendly beacon/potion effects": Friendly Beacons counts an unowned dragon as passive). Commands' (no source) still land. Being undead, it never took Regeneration anyway;
   - `getCommander` is none (Syndrigossa's is her queen).
 - **Colour:** a Rimefrost dragon keeps Ice and Fire's `Variant`, so every colour lookup works and its corpse's scales come out in its colour (`iceandfire:dragon_loot` swaps any scales for `DragonColor.getById(getVariant()).getScaleItem()`). Syndrigossa's `getVariant` is always `white`.
 - **Boss bar:** a `ServerBossEvent` (white, progress), as vanilla's Wither keeps one:

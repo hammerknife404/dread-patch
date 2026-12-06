@@ -56,12 +56,15 @@ public final class RimeSiphon {
     public static final float DREAD_HEAL_HARD = 1.0F;
     /**
      * What each tick of a Withering Rime-Bolt's withering heals a shooter not of the Dread (a player), on any difficulty, and
-     * from at most {@link #BOLT_TARGETS} targets at once, the nearest (1.0.6, the owner: "withering rime ticks do not seem to
-     * heal the player - Half a heart any difficulty. Cap the number of targets the plaery can benefit from to something like
-     * 3ish?"). The Dread's rate until then.
+     * from at most the config's {@code bolt_heal_targets} targets at once, the nearest (1.0.6, the owner: "withering rime ticks
+     * do not seem to heal the player - Half a heart any difficulty. Cap the number of targets the plaery can benefit from to
+     * something like 3ish?"). The Dread's rate until then.
+     * <p>Since 1.0.11 (the owner: "Cap healing from withering rime sources to 5 max and reduce its heal by half - my thought is to
+     * keep an entire army being an instant full heal every few seconds - OR add adjusters into the ingame mod config"; asked:
+     * everyone, configurable) every heal here is scaled by {@code siphon_heal_scale} (0.5), and the queen and every other Dread
+     * mob are fed by at most {@code siphon_max_targets} (5) of their targets at once, the nearest.
      */
     public static final float BOLT_HEAL = 1.0F;
-    public static final int BOLT_TARGETS = 3;
 
     /** Server thread only: who laid each living thing's Withering Rime, and whether she was a queen. */
     private static final Map<LivingEntity, Layer> LAID_BY = new WeakHashMap<>();
@@ -146,17 +149,20 @@ public final class RimeSiphon {
         };
     }
 
-    /** How many others withering under {@code shooter}'s bolts, in range, are nearer them than {@code victim}. */
-    private static int nearerBoltTargets(ServerLevel level, Layer layer, LivingEntity shooter, LivingEntity victim) {
-        double own = shooter.distanceToSqr(victim);
+    /**
+     * How many others withering under {@code feeder}'s laying (a bolt's alone, for a shooter not of the Dread), in range, are
+     * nearer them than {@code victim}.
+     */
+    private static int nearerTargets(ServerLevel level, Layer layer, LivingEntity feeder, LivingEntity victim) {
+        double own = feeder.distanceToSqr(victim);
         int nearer = 0;
         for (Map.Entry<LivingEntity, Layer> entry : LAID_BY.entrySet()) {
             LivingEntity other = entry.getKey();
-            if (other == victim || !entry.getValue().bolt() || !entry.getValue().id().equals(layer.id()) || !other.isAlive()
-                    || other.level() != level || !other.hasEffect(ModRegistries.WITHERING_RIME)) {
+            if (other == victim || !(layer.dread() || entry.getValue().bolt()) || !entry.getValue().id().equals(layer.id())
+                    || !other.isAlive() || other.level() != level || !other.hasEffect(ModRegistries.WITHERING_RIME)) {
                 continue;
             }
-            double distance = shooter.distanceToSqr(other);
+            double distance = feeder.distanceToSqr(other);
             if (distance <= RANGE * RANGE && (distance < own || distance == own && other.getId() < victim.getId())) {
                 nearer++;
             }
@@ -178,16 +184,24 @@ public final class RimeSiphon {
             }
             if (found instanceof LivingEntity dread && dread.isAlive() && dread.distanceToSqr(victim) <= RANGE * RANGE
                     && dread.getHealth() < dread.getMaxHealth()) {
-                if (!layer.dread() && nearerBoltTargets(level, layer, dread, victim) >= BOLT_TARGETS) {
+                int cap = layer.dread() ? DreadPatchConfig.siphonTargets() : DreadPatchConfig.boltHealTargets();
+                if (cap > 0 && nearerTargets(level, layer, dread, victim) >= cap) {
                     return;
                 }
-                dread.heal(layer.dread() ? dreadHeal(level.getDifficulty()) : BOLT_HEAL);
+                float heal = (layer.dread() ? dreadHeal(level.getDifficulty()) : BOLT_HEAL) * DreadPatchConfig.siphonHealScale();
+                if (heal <= 0.0F) {
+                    return;
+                }
+                dread.heal(heal);
                 level.sendParticles(ParticleTypes.SNOWFLAKE, dread.getX(), dread.getY(0.6), dread.getZ(), 2, 0.3, 0.4, 0.3, 0.01);
             }
             return;
         }
         if (level.getEntity(layer.id()) instanceof DreadQueen queen && queen.isAlive() && queen.distanceToSqr(victim) <= RANGE * RANGE) {
-            float heal = heal(level.getDifficulty());
+            float heal = heal(level.getDifficulty()) * DreadPatchConfig.siphonHealScale();
+            if (heal <= 0.0F) {
+                return;
+            }
             int maxTargets = DreadPatchConfig.siphonTargets();
             boolean split = DreadPatchConfig.siphonSplit();
             if (maxTargets > 0 || split) {

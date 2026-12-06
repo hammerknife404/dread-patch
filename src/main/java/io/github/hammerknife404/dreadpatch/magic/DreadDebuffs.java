@@ -84,4 +84,13 @@ public final class DreadDebuffs {
         int counted = Math.max(1, maxTargets > 0 ? Math.min(feeding, maxTargets) : feeding);
         return heal / counted;
     }
+
+    /**
+     * Hearthblood (1.0.11, the owner: "some kind of buff to reduce or negate the negation of healing debuff frome withering
+     * rime"): the share of a heal that gets through Withering Rime with Hearthblood at {@code amplifier} (−1: none). None
+     * without it, half at I, all at II and up.
+     */
+    public static float healThrough(int amplifier) {
+        return amplifier < 0 ? 0.0F : amplifier == 0 ? 0.5F : 1.0F;
+    }
 }
