@@ -270,4 +270,27 @@ class DreadFishRulesTest {
         org.junit.jupiter.api.Assertions.assertEquals(17 * 20, DreadFishRules.idleGlowTicks(0.0));
         org.junit.jupiter.api.Assertions.assertTrue(DreadFishRules.idleGlowTicks(0.9999) <= 38 * 20);
     }
+
+    @Test
+    void aRimeWyrmsBiteWithersHalfTheTimeAtTwo() {
+        assertEquals(0.5F, DreadFishRules.witheringChance(true));
+        assertEquals(1, DreadFishRules.witheringAmplifier(true), "II");
+        assertEquals(DreadFishRules.WITHERING_CHANCE, DreadFishRules.witheringChance(false));
+        assertEquals(0, DreadFishRules.witheringAmplifier(false));
+    }
+
+    @Test
+    void aLanternWyrmsSkullComesEvery8To24Seconds() {
+        assertEquals(8 * 20, DreadFishRules.skullTicks(0.0));
+        assertTrue(DreadFishRules.skullTicks(0.9999) <= 24 * 20);
+        assertTrue(DreadFishRules.skullTicks(0.9999) > 23 * 20);
+    }
+
+    @Test
+    void sublimateComesNoSoonerThanTheSpellsCooldown() {
+        assertEquals(8 * 20, DreadFishRules.sublimateTicks(0.0));
+        assertTrue(DreadFishRules.sublimateTicks(0.9999) <= 16 * 20);
+        assertEquals(1, DreadFishRules.SUBLIMATE_LEVEL);
+        assertEquals(1, DreadFishRules.SKULL_LEVEL);
+    }
 }

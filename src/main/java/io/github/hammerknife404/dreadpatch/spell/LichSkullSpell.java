@@ -88,6 +88,19 @@ public class LichSkullSpell extends RimefrostSpell {
         }
     }
 
+    /**
+     * One skull from {@code from} straight at {@code target} (1.0.18: a lantern Rime Wyrm's, from its lantern), steering
+     * after it as any skull of the spell does.
+     */
+    public static void loose(Level level, LivingEntity caster, LivingEntity target, Vec3 from, float damage) {
+        LichSkull skull = new LichSkull(level, caster, target, damage);
+        Vec3 aim = target.getBoundingBox().getCenter().subtract(from);
+        aim = aim.lengthSqr() < 1.0E-6 ? caster.getLookAngle() : aim.normalize();
+        skull.setPos(from.x, from.y, from.z);
+        skull.setDeltaMovement(aim.scale(SkullRules.SPEED));
+        level.addFreshEntity(skull);
+    }
+
     /** Its foes in sight and range, nearest the caster's aim first; a mob's own target before all (0.98.24). */
     static List<LivingEntity> targets(LivingEntity caster) {
         Vec3 look = caster.getLookAngle();
