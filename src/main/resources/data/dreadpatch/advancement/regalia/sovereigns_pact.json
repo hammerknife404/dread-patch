@@ -1,0 +1,21 @@
+{
+  "parent": "dreadpatch:regalia/complete",
+  "display": {
+    "icon": {
+      "id": "dreadpatch:dread_queen_crown"
+    },
+    "title": {
+      "translate": "advancements.dreadpatch.regalia.sovereigns_pact.title"
+    },
+    "description": {
+      "translate": "advancements.dreadpatch.regalia.sovereigns_pact.description"
+    },
+    "frame": "goal",
+    "hidden": true
+  },
+  "criteria": {
+    "pact": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

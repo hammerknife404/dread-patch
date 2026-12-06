@@ -1,5 +1,6 @@
 package io.github.hammerknife404.dreadpatch;
 
+import io.github.hammerknife404.dreadpatch.magic.DreadDebuffs;
 import com.electronwill.nightconfig.core.UnmodifiableConfig;
 import io.github.hammerknife404.dreadpatch.magic.ColdRules;
 import io.github.hammerknife404.dreadpatch.magic.CourtRules;
@@ -38,6 +39,11 @@ public final class DreadPatchConfig {
     private static final ModConfigSpec.IntValue UNDEAD_CAP;
     private static final ModConfigSpec.IntValue ICE_SPIDERS;
     private static final ModConfigSpec.IntValue ICE_SPIDER_CAP;
+    private static final ModConfigSpec.IntValue CAVE_UNDEAD;
+    private static final ModConfigSpec.IntValue CAVE_UNDEAD_CAP;
+    private static final ModConfigSpec.IntValue CAVE_ICE_SPIDERS;
+    private static final ModConfigSpec.IntValue DEEP_FISH;
+    private static final ModConfigSpec.IntValue DEEP_FISH_CAP;
     private static final ModConfigSpec.IntValue VILLAGE_LICHES;
     private static final ModConfigSpec.IntValue MAUSOLEUM_DREAD;
     private static final ModConfigSpec.IntValue CAVE_PHANTOMS;
@@ -65,11 +71,22 @@ public final class DreadPatchConfig {
     private static final ModConfigSpec.BooleanValue REGALIA_EASES_WEATHER;
     private static final ModConfigSpec.IntValue SIPHON_TARGETS;
     private static final ModConfigSpec.BooleanValue SIPHON_SPLIT;
-    private static final ModConfigSpec.DoubleValue SIPHON_HEAL_SCALE;
+    /** By difficulty, Easy (and Peaceful), Normal, Hard (1.0.12). */
+    private static final ModConfigSpec.DoubleValue[] QUEEN_SIPHON = new ModConfigSpec.DoubleValue[3];
+    private static final ModConfigSpec.DoubleValue[] DREAD_SIPHON = new ModConfigSpec.DoubleValue[3];
+    private static final ModConfigSpec.DoubleValue BOLT_SIPHON;
     private static final ModConfigSpec.IntValue BOLT_HEAL_TARGETS;
     /** 1.0.11 (the owner: "Cap healing from withering rime sources to 5 max and reduce its heal by half"): the defaults. */
     public static final int DEFAULT_SIPHON_TARGETS = 5;
-    public static final double DEFAULT_SIPHON_HEAL_SCALE = 0.5;
+    /**
+     * 1.0.12 (the owner: "Change the Siphon scales into .25's, allowing two values per difficultly basically. The tunning on this
+     * needs the fine adjusters for now"): what each withering tick heals, set apart for the queen and the rest of the Dread on
+     * each difficulty and for a bolt's shooter, in quarters. The defaults are 1.0.11's (half the old 1 / 2 / 3, and 1).
+     */
+    public static final double[] DEFAULT_QUEEN_SIPHON = {0.5, 1.0, 1.5};
+    public static final double[] DEFAULT_DREAD_SIPHON = {0.5, 0.5, 0.5};
+    public static final double DEFAULT_BOLT_SIPHON = 0.5;
+    private static final String[] DIFFICULTIES = {"easy", "normal", "hard"};
     public static final int DEFAULT_BOLT_HEAL_TARGETS = 3;
     /** The default: the owner's "after a lengthy time like several IRL hours"; ours, 6. */
     public static final double DEFAULT_ENCOUNTER_RESET_HOURS = 6.0;
@@ -107,6 +124,12 @@ public final class DreadPatchConfig {
                 .defineInRange("ice_spider_spawns", DreadlandsSpawning.ICE_SPIDER_ONE_IN, 0, 10000);
         ICE_SPIDER_CAP = builder.comment("No more of them rise while this many ice spiders are within 64 blocks of the player.")
                 .defineInRange("ice_spider_cap", DreadlandsSpawning.ICE_SPIDER_CAP, 0, 100);
+        CAVE_UNDEAD = builder.comment("Vanilla's undead underground in the Dreadlands: each player has a one-in-this chance every 10 s of 1-2",
+                "rising on a dark cave floor near them. 0: never.").defineInRange("cave_undead_spawns", DreadlandsSpawning.CAVE_UNDEAD_ONE_IN, 0, 10000);
+        CAVE_UNDEAD_CAP = builder.comment("No more of them rise while this many of vanilla's undead out of the sky are within 64 blocks of the player.")
+                .defineInRange("cave_undead_cap", DreadlandsSpawning.CAVE_UNDEAD_CAP, 0, 100);
+        CAVE_ICE_SPIDERS = builder.comment("Iron's ice spiders underground in the Dreadlands, anywhere: each player's one-in-this chance every 10 s of one",
+                "on a dark cave floor near them, under ice_spider_cap. 0: never.").defineInRange("cave_ice_spiders", DreadlandsSpawning.CAVE_ICE_SPIDER_ONE_IN, 0, 10000);
         VILLAGE_LICHES = builder.comment("One abandoned village in this many has a Dread Lich at its heart, from when it's made (villages already made",
                 "keep what they had). 0: none.").defineInRange("village_liches", DreadlandsSpawning.VILLAGE_LICH_ONE_IN, 0, 10000);
         PHANTOMS = builder.comment("Dread phantoms coming down on a player under the open sky: a one-in-this chance every 30 s. 0: never.")
@@ -158,6 +181,11 @@ public final class DreadPatchConfig {
         DARK_WATER_EELS = builder.comment("In the Dreadlands, each player's one-in-this chance every 10 s of a Dread Fish in any dark water near them",
                 "(two deep, light 6 or less), on top of the above; never past 4 fish near. 0: never.")
                 .defineInRange("dreadlands_dread_fish", DreadFishRules.DARK_WATER_ONE_IN, 0, 10000);
+        DEEP_FISH = builder.comment("In the Dreadlands' deeps (the lakes over the bedrock), each player within 48 blocks over their water has a",
+                "one-in-this chance every 10 s of a Dread Fish in it, on top of the above. 0: never.")
+                .defineInRange("deep_dread_fish", DreadFishRules.DEEP_ONE_IN, 0, 10000);
+        DEEP_FISH_CAP = builder.comment("The deeps' own cap: no more rise there while this many Dread Fish are within 64 blocks of the player.")
+                .defineInRange("deep_dread_fish_cap", DreadFishRules.DEEP_CAP, 0, 100);
         CHASMA_SURFACE_EELS = builder.comment("In the Rime Chasma, each player's one-in-this chance every 10 s of a Dread Fish near them: in dark water",
                 "if there's any near, else out on the chasma's open floor; on top of the above, never past 4 fish near. 0: never.")
                 .defineInRange("chasma_surface_fish", DreadFishRules.CHASMA_SURFACE_ONE_IN, 0, 10000);
@@ -168,9 +196,18 @@ public final class DreadPatchConfig {
                 "0: every one.").defineInRange("siphon_max_targets", DEFAULT_SIPHON_TARGETS, 0, 64);
         SIPHON_SPLIT = builder.comment("Whether the Dread Queen's heal is shared among those feeding her, so all of them heal her what one would.")
                 .define("siphon_split", false);
-        SIPHON_HEAL_SCALE = builder.comment("What each withering tick heals, as a share of its base: the queen's 1 / 2 / 3 by difficulty, another",
-                "Dread mob's 1, a bolt's shooter's 1. 0.5 is half; 0: the siphon heals no one.")
-                .defineInRange("siphon_heal_scale", DEFAULT_SIPHON_HEAL_SCALE, 0.0, 10.0);
+        for (int i = 0; i < 3; i++) {
+            QUEEN_SIPHON[i] = builder.comment("What each withering tick of the Dread Queen's Withering Rime heals her on " + DIFFICULTIES[i]
+                            + (i == 0 ? " (and Peaceful)" : "") + ", per target. In quarters: anything else rounds to the nearest 0.25.")
+                    .defineInRange("queen_siphon_" + DIFFICULTIES[i], DEFAULT_QUEEN_SIPHON[i], 0.0, 10.0);
+        }
+        for (int i = 0; i < 3; i++) {
+            DREAD_SIPHON[i] = builder.comment("What each withering tick of any other Dread mob's Withering Rime heals it on " + DIFFICULTIES[i]
+                            + (i == 0 ? " (and Peaceful)" : "") + ", per target. In quarters.")
+                    .defineInRange("dread_siphon_" + DIFFICULTIES[i], DEFAULT_DREAD_SIPHON[i], 0.0, 10.0);
+        }
+        BOLT_SIPHON = builder.comment("What each withering tick of a player's Withering Rime-Bolt heals them, on any difficulty, per target. In quarters.")
+                .defineInRange("bolt_siphon", DEFAULT_BOLT_SIPHON, 0.0, 10.0);
         BOLT_HEAL_TARGETS = builder.comment("How many of those a player's Withering Rime-Bolts are withering feed them at once, the nearest first. 0: every one.")
                 .defineInRange("bolt_heal_targets", DEFAULT_BOLT_HEAL_TARGETS, 0, 64);
         builder.pop();
@@ -234,6 +271,26 @@ public final class DreadPatchConfig {
 
     public static int iceSpiderCap() {
         return SPEC.isLoaded() ? ICE_SPIDER_CAP.get() : DreadlandsSpawning.ICE_SPIDER_CAP;
+    }
+
+    public static int caveUndeadOneIn() {
+        return SPEC.isLoaded() ? CAVE_UNDEAD.get() : DreadlandsSpawning.CAVE_UNDEAD_ONE_IN;
+    }
+
+    public static int caveUndeadCap() {
+        return SPEC.isLoaded() ? CAVE_UNDEAD_CAP.get() : DreadlandsSpawning.CAVE_UNDEAD_CAP;
+    }
+
+    public static int caveIceSpiderOneIn() {
+        return SPEC.isLoaded() ? CAVE_ICE_SPIDERS.get() : DreadlandsSpawning.CAVE_ICE_SPIDER_ONE_IN;
+    }
+
+    public static int deepFishOneIn() {
+        return SPEC.isLoaded() ? DEEP_FISH.get() : DreadFishRules.DEEP_ONE_IN;
+    }
+
+    public static int deepFishCap() {
+        return SPEC.isLoaded() ? DEEP_FISH_CAP.get() : DreadFishRules.DEEP_CAP;
     }
 
     public static int undeadCap() {
@@ -353,8 +410,21 @@ public final class DreadPatchConfig {
         return SPEC.isLoaded() ? SIPHON_TARGETS.get() : DEFAULT_SIPHON_TARGETS;
     }
 
-    public static float siphonHealScale() {
-        return (float) (SPEC.isLoaded() ? SIPHON_HEAL_SCALE.get() : DEFAULT_SIPHON_HEAL_SCALE);
+    /** What a withering tick heals the queen on difficulty {@code id} (0 Peaceful to 3 Hard), in quarters. */
+    public static float queenSiphon(int id) {
+        int i = Math.max(0, id - 1);
+        return DreadDebuffs.quarters(SPEC.isLoaded() ? QUEEN_SIPHON[i].get() : DEFAULT_QUEEN_SIPHON[i]);
+    }
+
+    /** The same for any other Dread mob. */
+    public static float dreadSiphon(int id) {
+        int i = Math.max(0, id - 1);
+        return DreadDebuffs.quarters(SPEC.isLoaded() ? DREAD_SIPHON[i].get() : DEFAULT_DREAD_SIPHON[i]);
+    }
+
+    /** The same for a bolt's shooter not of the Dread. */
+    public static float boltSiphon() {
+        return DreadDebuffs.quarters(SPEC.isLoaded() ? BOLT_SIPHON.get() : DEFAULT_BOLT_SIPHON);
     }
 
     public static int boltHealTargets() {

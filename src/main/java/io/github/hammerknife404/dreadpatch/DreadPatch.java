@@ -55,6 +55,7 @@ import io.github.hammerknife404.dreadpatch.registry.Dreadwood;
 import io.github.hammerknife404.dreadpatch.registry.Hoard;
 import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
 import io.github.hammerknife404.dreadpatch.world.BossMusic;
+import io.github.hammerknife404.dreadpatch.world.BossNotch;
 import io.github.hammerknife404.dreadpatch.world.DreadBeds;
 import io.github.hammerknife404.dreadpatch.world.DreadCold;
 import io.github.hammerknife404.dreadpatch.world.DreadFlames;
@@ -161,6 +162,7 @@ public final class DreadPatch {
         DevKit.register(NeoForge.EVENT_BUS);
         DreadlandsMusic.register(modBus, NeoForge.EVENT_BUS);
         BossMusic.register(modBus, NeoForge.EVENT_BUS);
+        BossNotch.register(modBus);
         DreadlandsUndead.register(NeoForge.EVENT_BUS);
         DreadwoodSaplings.register(NeoForge.EVENT_BUS);
         Escalation.register(modBus, NeoForge.EVENT_BUS);

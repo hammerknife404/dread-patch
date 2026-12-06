@@ -1966,7 +1966,8 @@ def main():
 
     # Create Rimefrost Dragon (0.38.0), cast by a villager (NoAI, Resistance V, at 6 of 20 health) at
     # an Ice and Fire ice dragon's corpse in its sights: the corpse rises as a Rimefrost dragon of the
-    # same age and colour, with half the caster's missing health (7), raised by it; cast at another,
+    # same age and colour, with a third of its corpse's max health (1.0.12; half the caster's missing health until then),
+    # raised by it; cast at another,
     # the first is sent back (one at a time). (A player's cooldown, recast window and mana need a client.)
     def ice_corpse(x, colour, tag):
         rcon.run(f'summon iceandfire:ice_dragon {x} 200 7.5 {{NoAI:1b,AgeTicks:1300000,Variant:"{colour}",Tags:["{tag}"]}}')
@@ -1988,7 +1989,8 @@ def main():
     check("a Rimefrost dragon rises in its place", "execute positioned 11.5 200 7.5 if entity @e[type=dreadpatch:rimefrost_dragon,distance=..3]", "Test passed")
     check("in its colour", "data get entity " + raised + " Variant", '"silver"')
     record("at its age", 1300000 <= age_ticks(raised) < 1300000 + 400, f"AgeTicks {age_ticks(raised)}")
-    record("with half its caster's missing health, rounded down", hp_risen == 7.0, f"health {hp_risen} (the caster at 6 of 20)")
+    third = math.floor(max_health(raised) / 3.0)
+    record("with a third of its corpse's max health, rounded down (1.0.12)", hp_risen == third, f"health {hp_risen}, expected {third}")
     check("raised by its caster", "data get entity " + raised + " RaisedBy", "[I; 5, 5, 5, 5]")
     # The first raised dragon out of the way before the second corpse lies down (0.83.0: full grown, it stood over where
     # the second one is summoned, and could shove it or stand across the spell's ray, which stops at the first thing it
@@ -2008,7 +2010,7 @@ def main():
 
     # And the queen casts it herself (for nothing), once she's lost a quarter of her health: here at
     # 100 of 300, against a golem under Resistance V, an ice dragon's corpse 8 blocks off. Her first
-    # raising is 10 s in; hers answers to her, and rises with half what she's lost.
+    # raising is 10 s in; hers answers to her, and rises with a third of its corpse's max health (1.0.12).
     ice_corpse(12.5, "white", "smoke_ice_corpse_3")
     # The golem without its AI (she targets it all the same): once (0.52.0's run) she was gone by the time
     # of the check, and a golem with its AI fights her. The summon is checked too, to tell the two apart.
@@ -2031,9 +2033,9 @@ def main():
     if risen:
         hp = health("@e[type=dreadpatch:rimefrost_dragon,limit=1]")
         hp_max = max_health("@e[type=dreadpatch:rimefrost_dragon,limit=1]")
-        # At most half her 300 (her health moves meanwhile: the golem hits her, her rime heals her, and
-        # its own breath feeds it a little), and not whole.
-        record("it rises with half what she's lost, not whole", 1.0 <= hp <= 160.0 and hp < hp_max, f"health {hp} of {hp_max}")
+        # A third of its max (its corpse's, the same age), and a little over if its breath has fed it meanwhile.
+        third = math.floor(hp_max / 3.0)
+        record("hers rises with a third of its corpse's max health (1.0.12)", third <= hp <= third + 10, f"health {hp} of {hp_max}, expected {third}")
     rcon.run("kill @e[type=dreadpatch:dread_queen]")
     rcon.run("kill @e[type=dreadpatch:rimefrost_dragon]")
     rcon.run("kill @e[type=iceandfire:ice_dragon]")

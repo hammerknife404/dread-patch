@@ -82,4 +82,13 @@ class DreadDebuffsTest {
         Assertions.assertEquals(1.0F, DreadDebuffs.healThrough(1));
         Assertions.assertEquals(1.0F, DreadDebuffs.healThrough(4));
     }
+
+    @Test
+    void siphonSettingsGoInQuarters() {
+        Assertions.assertEquals(0.5F, DreadDebuffs.quarters(0.5));
+        Assertions.assertEquals(0.75F, DreadDebuffs.quarters(0.8));
+        Assertions.assertEquals(1.25F, DreadDebuffs.quarters(1.2));
+        Assertions.assertEquals(0.0F, DreadDebuffs.quarters(0.1));
+        Assertions.assertEquals(0.0F, DreadDebuffs.quarters(-1.0));
+    }
 }

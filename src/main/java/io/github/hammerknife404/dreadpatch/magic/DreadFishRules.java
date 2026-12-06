@@ -107,6 +107,14 @@ public final class DreadFishRules {
     public static final int CHASMA_SURFACE_ONE_IN = 20;
     /** Never past this many within 64 of the player. */
     public static final int CAP = 4;
+    /**
+     * The deeps (1.0.12, the owner: "Allow more dread fish to spawn in the large underground lakes that spawn near ontop of the
+     * bedrock layers"): with the player within {@link #DEEP_REACH} over the deeps' water, each player's one-in-this chance every
+     * 10 s of a Dread Fish in it (dark water down there, 8-32 off), never past {@link #DEEP_CAP} fish within 64.
+     */
+    public static final int DEEP_ONE_IN = 3;
+    public static final int DEEP_CAP = 8;
+    public static final int DEEP_REACH = 48;
     /** Where: 8-32 blocks off, within 16 up or down. */
     public static final int SEARCH_MIN = 8;
     public static final int SEARCH_MAX = 32;

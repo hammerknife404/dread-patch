@@ -1,8 +1,13 @@
 package io.github.hammerknife404.dreadpatch.entity;
 
+import io.github.hammerknife404.dreadpatch.DreadPatch;
 import io.github.hammerknife404.dreadpatch.item.DreadArmorItem;
+import io.github.hammerknife404.dreadpatch.item.DreadRegalia;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.resources.ResourceLocation;
 import io.github.hammerknife404.dreadpatch.magic.RegaliaBonuses;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -15,6 +20,7 @@ import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
@@ -43,6 +49,8 @@ public final class DreadHunt {
     static final double GUARD_RANGE = 16.0;
     /** How far a summons goes after a wild one. */
     static final double HUNT_RANGE = 32.0;
+    /** "Dread Sovereign's Pact", the hunt's advancement (1.0.12). */
+    static final ResourceLocation PACT = DreadPatch.id("regalia/sovereigns_pact");
 
     private DreadHunt() {
     }
@@ -50,6 +58,7 @@ public final class DreadHunt {
     public static void register(IEventBus gameBus) {
         gameBus.addListener(DreadHunt::onJoin);
         gameBus.addListener(DreadHunt::onDamaged);
+        gameBus.addListener(DreadHunt::onDeath);
     }
 
     /**
@@ -144,6 +153,27 @@ public final class DreadHunt {
         LivingEntity current = victim.getTarget();
         if (current == null || !current.isAlive() || victim.distanceToSqr(current) > 12.0 * 12.0) {
             victim.setTarget(attacker);
+        }
+    }
+
+    /**
+     * "Dread Sovereign's Pact" (1.0.12, the owner: "The first time the player that has all the queens regailia euqiped kills a
+     * wild dread mob it completes the advancement"): a player in all four pieces of her regalia (the winged bodice counts), whose
+     * own blow, or whose summons' or Rimefrost dragon's, kills one of the wild Dread. Hidden until earned.
+     */
+    private static void onDeath(LivingDeathEvent event) {
+        LivingEntity victim = event.getEntity();
+        Entity killer = event.getSource().getEntity();
+        if (victim.level().isClientSide() || killer == null || !wild(victim)) {
+            return;
+        }
+        Entity owner = killer instanceof ServerPlayer ? killer : hunter(killer) ? master(killer) : null;
+        if (!(owner instanceof ServerPlayer player) || !RegaliaBonuses.fullSet(DreadRegalia.pieces(player))) {
+            return;
+        }
+        AdvancementHolder pact = player.server.getAdvancements().get(PACT);
+        if (pact != null && !player.getAdvancements().getOrStartProgress(pact).isDone()) {
+            player.getAdvancements().award(pact, "pact");
         }
     }
 
