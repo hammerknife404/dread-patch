@@ -510,12 +510,15 @@ def main():
     # 1.0.11: Hearthblood I lets half a heal through (Instant Health II's 8 on a golem: 4), II all of it.
     rcon.run("effect give " + target + " dreadpatch:withering_rime 10")
     rcon.run("effect give " + target + " dreadpatch:hearthblood 30 0")
+    # Well under its max, or the heal is capped at what it lacks (1.0.18's run: at 98 it took 1 of its 4).
+    rcon.run(f"data merge entity {target} {{Health:50f}}")
     before = health(target)
     rcon.run("effect give " + target + " minecraft:instant_health 1 1")
     time.sleep(0.3)
     after = health(target)
     record("Hearthblood I lets half a heal through Withering Rime (1.0.11)", 2.9 <= after - before <= 4.01, f"{before} -> {after}, expected +4")
     rcon.run("effect give " + target + " dreadpatch:hearthblood 30 1")
+    rcon.run(f"data merge entity {target} {{Health:50f}}")
     before = health(target)
     rcon.run("effect give " + target + " minecraft:instant_health 1 1")
     time.sleep(0.3)
@@ -1068,6 +1071,9 @@ def main():
     time_was = re.search(r"(\d+)", rcon.run("time query daytime"))
     rcon.run("time set 18000")
     rcon.run("weather thunder")
+    # A floor under the pool (1.0.18's run: without one its water ran down into the air below, she sank into the stream
+    # and froze nothing; earlier runs had passed on something an earlier check left under it).
+    rcon.run("fill 16 198 0 28 198 12 minecraft:stone")
     rcon.run("fill 16 199 0 28 199 12 minecraft:stone")
     rcon.run("fill 16 200 0 28 206 12 minecraft:air")
     rcon.run("fill 18 199 2 26 199 10 minecraft:water")
@@ -1088,7 +1094,7 @@ def main():
     rcon.run("weather clear")
     if time_was:
         rcon.run("time set " + time_was.group(1))
-    rcon.run("fill 16 199 0 28 206 12 minecraft:air")
+    rcon.run("fill 16 198 0 28 206 12 minecraft:air")
     clear_court()
     rcon.run("fill 16 199 0 30 199 14 minecraft:stone")
     rcon.run('summon minecraft:villager 22.5 200 7.5 {PersistenceRequired:1b,Tags:["smoke_fear_v"],active_effects:[{id:"minecraft:resistance",amplifier:4b,duration:-1}]}')
