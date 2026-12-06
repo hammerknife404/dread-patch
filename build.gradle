@@ -102,9 +102,9 @@ dependencies {
     // dummy and damage numbers show real damage and healing in a client. Never required.
     localRuntime "maven.modrinth:Adega8YN:${dummy_version}"
     localRuntime "maven.modrinth:moonlight:${moonlight_version}"
-    // Dev runs only, for now (the owner, 2026-11-25): a dev build of their Friendly Beacons, from the untracked
+    // Dev runs only, for now (the owner, 2026-11-25): a dev build of their Friendly Beacons (1.6.0 since 2026-12-05), from the untracked
     // custom_mods/, loaded only where that file is (so CI and other checkouts build without it). Never required.
-    def friendlyBeacons = file("custom_mods/friendlybeacons-1.5.0.jar")
+    def friendlyBeacons = file("custom_mods/friendlybeacons-1.6.0.jar")
     if (friendlyBeacons.exists()) {
         localRuntime files(friendlyBeacons)
     }
