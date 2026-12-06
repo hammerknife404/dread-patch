@@ -143,6 +143,7 @@ public final class DefeatStormClient {
         event.setFarPlaneDistance(Math.min(far, Mth.lerp(amount, far, Math.min(to, far))));
         event.setNearPlaneDistance(Math.min(event.getNearPlaneDistance(), Mth.lerp(amount, event.getNearPlaneDistance(), 0.0F)));
         event.setCanceled(true);
+        ShaderFog.mark(1.0F);
     }
 
     private static void onFogColor(ViewportEvent.ComputeFogColor event) {
