@@ -15,6 +15,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.util.ObfuscationReflectionHelper;
 import net.neoforged.neoforge.client.event.sound.PlaySoundSourceEvent;
 import net.neoforged.neoforge.client.event.sound.PlayStreamingSourceEvent;
+import net.neoforged.neoforge.client.event.sound.SoundEngineLoadEvent;
 import net.neoforged.neoforge.client.event.sound.SoundEvent;
 import org.lwjgl.openal.AL10;
 import org.lwjgl.openal.ALC10;
@@ -38,13 +39,20 @@ import java.util.Map;
  * Through OpenAL's EFX (OpenAL Soft, which Minecraft ships, has it); with no EFX, nothing. A source is reused,
  * so each start sets its filter, or clears it. Every {@link #RECHECK} ticks (0.69.0; until then only at its start)
  * each sound still playing is set again, so a song or a long sound follows the weather as it comes and goes.
+ * <p>Every OpenAL call of ours leaves no error behind (1.0.17, the owner: "Audio often cuts out completely. Including game
+ * menu sounds."): Minecraft reads OpenAL's one pending error after its own calls, and one of ours left there made it
+ * think its next new source had failed, so every sound after was dropped. It came after a sound engine restart (a
+ * resource reload), when our filter's id no longer named a filter (the new context can have the old one's handle);
+ * so the filter is made afresh on each {@link SoundEngineLoadEvent} and checked with {@code alIsFilter}, the source
+ * with {@code alIsSource}, and the error cleared after.
  * <p>Since 1.0.14 each part is the player's to set ({@link DreadPatchClientConfig}): the muffling off or weaker (the
  * severity scaled), music left alone, our highs left whole.
  */
 public final class SoundFilters {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static Field sourceField;
-    private static long context;
+    /** Set on the render thread by {@link #onEngineLoad}, read on the sound thread. */
+    private static volatile long context;
     private static int filter;
     private static boolean efx;
     /** How often playing sounds are set again: ticks. */
@@ -57,10 +65,18 @@ public final class SoundFilters {
     private SoundFilters() {
     }
 
-    public static void register(IEventBus gameBus) {
+    public static void register(IEventBus modBus, IEventBus gameBus) {
+        modBus.addListener(SoundEngineLoadEvent.class, SoundFilters::onEngineLoad);
         gameBus.addListener(PlaySoundSourceEvent.class, SoundFilters::onStart);
         gameBus.addListener(PlayStreamingSourceEvent.class, SoundFilters::onStart);
         gameBus.addListener(ClientTickEvent.Post.class, SoundFilters::onTick);
+    }
+
+    /** A sound engine (re)started (1.0.17): our filter is made afresh in its context, whatever its handle. */
+    private static void onEngineLoad(SoundEngineLoadEvent event) {
+        if (context != -1L) {
+            context = 0L;
+        }
     }
 
     /** How bad the Dread's weather is round the camera now: 0 none to 1 a whiteout. */
@@ -126,6 +142,9 @@ public final class SoundFilters {
                 highs *= muffle;
             }
             int source = sourceField.getInt(channel);
+            if (!AL10.alIsSource(source)) {
+                return;
+            }
             if (gain >= 0.999F && highs >= 0.999F) {
                 AL10.alSourcei(source, EXTEfx.AL_DIRECT_FILTER, EXTEfx.AL_FILTER_NULL);
                 return;
@@ -138,6 +157,10 @@ public final class SoundFilters {
             efx = false;
             sourceField = null;
             context = -1L;
+        } finally {
+            if (context != -1L && ALC10.alcGetCurrentContext() != 0L) {
+                AL10.alGetError();
+            }
         }
     }
 
@@ -152,6 +175,7 @@ public final class SoundFilters {
         }
         if (current != context) {
             context = current;
+            AL10.alGetError();
             efx = ALC10.alcIsExtensionPresent(ALC10.alcGetContextsDevice(current), "ALC_EXT_EFX");
             if (efx) {
                 filter = EXTEfx.alGenFilters();
@@ -160,6 +184,9 @@ public final class SoundFilters {
             if (sourceField == null) {
                 sourceField = ObfuscationReflectionHelper.findField(Channel.class, "source");
             }
+        } else if (efx && !EXTEfx.alIsFilter(filter)) {
+            filter = EXTEfx.alGenFilters();
+            EXTEfx.alFilteri(filter, EXTEfx.AL_FILTER_TYPE, EXTEfx.AL_FILTER_LOWPASS);
         }
         return efx;
     }

@@ -72,7 +72,7 @@ A dimension of bleak frozen waste: snowfields lying nearly flat, the wind's low 
 - **Stray undead:** now and then one or two of Minecraft's own undead (strays mostly, zombies, skeletons, zombie villagers) rise there too, by day or night, never more than 4 round any one player. The Dread fall on them as on anything living. Underground they come more often, on dark cave floors, with up to 4 more below the sky's reach, and now and then a lone ice spider with them, anywhere in the Dreadlands (`cave_undead_spawns`, `cave_undead_cap`, `cave_ice_spiders`).
 - **Dreadwood:** there a dreadwood sapling takes root only in graveyard soil (Ice and Fire's, which raises ghosts at night); on anything else it won't go down, and one already standing elsewhere never grows. Farming isn't easy.
 - **Dreadwood's block set:** stairs, slabs, fences, fence gates, doors, trapdoors, buttons and pressure plates of dreadwood planks, crafted as oak's are. The abandoned villages' wooden ones are dreadwood's.
-- **Beds** explode there, as in the Nether, and respawn anchors don't work. What they set alight burns with rimefire rather than fire.
+- **Beds** explode there, as in the Nether, and what they set alight burns with rimefire rather than fire. **Respawn anchors** work there (since 1.0.17): charge one with glowstone and set your spawn in the Dreadlands.
 - **Dread phantoms** come down out of its sky now and then, one or two at a time, whether or not you've slept: about once every 4 minutes for each player out under the sky, and about every minute and a half near a spire, never while 4 are already about.
 - **All these rates** are server settings (Config, in the mods list, or `config/dreadpatch-server.toml`).
 

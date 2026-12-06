@@ -23,11 +23,12 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * A bed (or a respawn anchor) blowing up in the Dreadlands leaves rimefire where it would leave fire (0.98.24, the owner:
+ * A bed blowing up in the Dreadlands leaves rimefire where it would leave fire (0.98.24, the owner:
  * "When beds explode it leaves rimefire instead of normal fire"). Beds don't work there ({@code bed_works} false), so
  * sleeping in one blows it up as in the Nether, and vanilla sets fire to some of what it blew open. Those blocks are
  * noted as it goes off (vanilla lights them straight after, in the same call) and, at the end of that tick, whatever fire
- * is in them is put out and rimefire lit in its place where rimefire can stand.
+ * is in them is put out and rimefire lit in its place where rimefire can stand. Respawn anchors work there since 1.0.17,
+ * so only a bed's now (an anchor's explosion has the same source, and would be caught too).
  */
 public final class DreadBeds {
     /** Each level's blocks a bad respawn point blew open this tick. */
