@@ -42,6 +42,8 @@ public final class DreadlandsClient {
     /** The Rime Chasma's haze: how far the fog reaches, and where it starts. */
     static final float HAZE_FAR = 112.0F;
     static final float HAZE_NEAR = 12.0F;
+    /** Under a shader pack ({@link ShaderFog}), how thick the haze gets past its far plane: the sky still shows. */
+    static final float HAZE_SHADER_COVER = 0.7F;
     /** The Sastrugi Wastes' gale: flakes a tick in clear weather, and how much faster they and a storm's go. */
     private static final int GALE_FLAKES = 4;
     private static final double GALE_GUST = 1.0;
@@ -142,6 +144,7 @@ public final class DreadlandsClient {
         event.setNearPlaneDistance(Math.min(near, far));
         event.setFogShape(FogShape.SPHERE);
         event.setCanceled(true);
+        ShaderFog.mark(hazed > 0.0F ? Mth.lerp(amount, HAZE_SHADER_COVER, 1.0F) : 1.0F);
     }
 
     private static void onFogColor(ViewportEvent.ComputeFogColor event) {
