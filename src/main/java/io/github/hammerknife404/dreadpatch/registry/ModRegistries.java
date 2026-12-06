@@ -7,6 +7,7 @@ import io.github.hammerknife404.dreadpatch.block.DreadWebBlock;
 import io.github.hammerknife404.dreadpatch.block.RimefireBlock;
 import io.github.hammerknife404.dreadpatch.effect.BrittleEffect;
 import io.github.hammerknife404.dreadpatch.effect.RimeboundEffect;
+import io.github.hammerknife404.dreadpatch.effect.HearthbloodEffect;
 import io.github.hammerknife404.dreadpatch.effect.RimefrostEffect;
 import io.github.hammerknife404.dreadpatch.effect.WhiteoutEffect;
 import io.github.hammerknife404.dreadpatch.effect.WitheringRimeEffect;
@@ -375,6 +376,9 @@ public final class ModRegistries {
 
     /** The slow without the withering (0.45.0): the dread phantom's bite, and the Dreadlands' storms to come. */
     public static final DeferredHolder<MobEffect, RimefrostEffect> RIMEFROST = MOB_EFFECTS.register("rimefrost", RimefrostEffect::new);
+
+    /** Healing through Withering Rime (1.0.11): half at I, all at II. Brewed from fire dragon blood. */
+    public static final DeferredHolder<MobEffect, HearthbloodEffect> HEARTHBLOOD = MOB_EFFECTS.register("hearthblood", HearthbloodEffect::new);
 
     /**
      * The ghostlier layer under the dread phantom's sounds (0.45.0): each plays alongside vanilla's phantom

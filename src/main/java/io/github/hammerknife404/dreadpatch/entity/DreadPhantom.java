@@ -132,12 +132,12 @@ public class DreadPhantom extends Phantom implements IDreadMob {
 
     @Override
     public boolean isAlliedTo(Entity entity) {
-        return entity instanceof IDreadMob || super.isAlliedTo(entity);
+        return entity instanceof IDreadMob && !DreadHunt.atOdds(this, entity) || super.isAlliedTo(entity);
     }
 
     @Override
     public boolean canAttack(LivingEntity target) {
-        return !(target instanceof IDreadMob) && PhantomRules.withinDepth(depth(target)) && super.canAttack(target);
+        return (!(target instanceof IDreadMob) || DreadHunt.atOdds(this, target)) && PhantomRules.withinDepth(depth(target)) && super.canAttack(target);
     }
 
     /** How many blocks of water are over {@code entity}'s eyes (0 out of water), counted up to one past the most it dives. */

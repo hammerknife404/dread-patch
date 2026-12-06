@@ -415,6 +415,17 @@ def main():
     check("it keeps its colour", "data get entity " + rime + " Variant", '"sapphire"')
     check("it's one of the Dread: no Withering Rime", "effect give " + rime + " dreadpatch:withering_rime 5", "Unable to apply")
     check("no Wither on it", "effect give " + rime + " minecraft:wither 5", "Unable to apply")
+    # 1.0.11: a wild one takes no one's gift: a splash of Swiftness a villager threw (its Owner) doesn't land, while a
+    # command's (no source, not a beacon's) still does. (Not Regeneration: undead, it never takes that.)
+    rcon.run("execute at " + rime + ' run summon minecraft:villager ~6 ~ ~ {NoAI:1b,PersistenceRequired:1b,UUID:[I;8,8,8,8],Tags:["smoke_giver"]}')
+    rcon.run("execute at " + rime + ' run summon minecraft:potion ~ ~4 ~ {Owner:[I;8,8,8,8],Motion:[0.0,-0.6,0.0],'
+             'Item:{id:"minecraft:splash_potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:swiftness"}}}}')
+    time.sleep(1.5)
+    record("a wild Rimefrost dragon refuses a villager's splash of Swiftness (1.0.11)", not has_effect(rime, "minecraft:speed"),
+           "Speed on the wild dragon")
+    check("but a command's lands", "effect give " + rime + " minecraft:speed 5", "Applied effect")
+    rcon.run("effect clear " + rime)
+    rcon.run("kill @e[tag=smoke_giver]")
     for tag in ("#minecraft:undead", "#minecraft:freeze_immune_entity_types", "#minecraft:can_breathe_under_water", "#iceandfire:ice_dragon"):
         check("a Rimefrost dragon in " + tag, "execute as " + rime + " if entity @s[type=" + tag + "]", "Test passed")
     rime_max = max_health(rime)
@@ -496,6 +507,20 @@ def main():
     time.sleep(0.3)
     after = health(target)
     record("nothing heals under Withering Rime", 0 < after <= before + 0.01, f"{before} -> {after} after Instant Health II")
+    # 1.0.11: Hearthblood I lets half a heal through (Instant Health II's 8 on a golem: 4), II all of it.
+    rcon.run("effect give " + target + " dreadpatch:withering_rime 10")
+    rcon.run("effect give " + target + " dreadpatch:hearthblood 30 0")
+    before = health(target)
+    rcon.run("effect give " + target + " minecraft:instant_health 1 1")
+    time.sleep(0.3)
+    after = health(target)
+    record("Hearthblood I lets half a heal through Withering Rime (1.0.11)", 2.9 <= after - before <= 4.01, f"{before} -> {after}, expected +4")
+    rcon.run("effect give " + target + " dreadpatch:hearthblood 30 1")
+    before = health(target)
+    rcon.run("effect give " + target + " minecraft:instant_health 1 1")
+    time.sleep(0.3)
+    after = health(target)
+    record("Hearthblood II lets all of it through (1.0.11)", 6.9 <= after - before <= 8.01, f"{before} -> {after}, expected +8")
     rcon.run("kill @e[tag=smoke_target]")
     # The Dread don't take it.
     rcon.run('summon iceandfire:dread_thrall 4.5 200 4.5 {NoAI:1b,Tags:["smoke_target"]}')
@@ -544,10 +569,11 @@ def main():
     healed = health("@e[tag=smoke_caster,limit=1]")
     # (A tick of its withering may have fed it 1 by now, 1.0.6.)
     record("its shooter heals 21% of what they've lost (1.0.4)", 7.2 <= healed <= 8.9, f"caster health {healed}, expected 7.36 (8.36 after a withering tick)")
-    # 1.0.6: its Withering Rime feeds a shooter not of the Dread 1 a second on any difficulty (0.25 on Easy in 1.0.3).
+    # 1.0.6: its Withering Rime feeds a shooter not of the Dread 1 a second on any difficulty (0.25 on Easy in 1.0.3); half
+    # that since 1.0.11 (siphon_heal_scale 0.5).
     time.sleep(3.0)
     fed = health("@e[tag=smoke_caster,limit=1]")
-    record("its withering feeds its shooter 1 a second (1.0.6)", fed >= healed + 2.5, f"caster health {healed} -> {fed}, expected about +3")
+    record("its withering feeds its shooter 0.5 a second (1.0.11)", fed >= healed + 1.2, f"caster health {healed} -> {fed}, expected about +1.5")
     rcon.run("kill @e[tag=smoke_target]")
     rcon.run("kill @e[tag=smoke_caster]")
     # 1.0.6: a target dummy's withering feeds too (its health never drops; until then only a hit that took health fed).
@@ -559,7 +585,7 @@ def main():
         healed = health("@e[tag=smoke_caster,limit=1]")
         time.sleep(3.0)
         fed = health("@e[tag=smoke_caster,limit=1]")
-        record("a target dummy's withering feeds its shooter (1.0.6)", fed >= healed + 2.5, f"caster health {healed} -> {fed}")
+        record("a target dummy's withering feeds its shooter (1.0.6)", fed >= healed + 1.2, f"caster health {healed} -> {fed}")
         rcon.run("kill @e[tag=smoke_target]")
         rcon.run("kill @e[tag=smoke_caster]")
 
@@ -686,7 +712,7 @@ def main():
     rcon.run("kill @e[tag=smoke_caster]")
 
     # The queen bolts a golem from 12 blocks (her bolt: 8 + 15%; only her bolt leaves Withering Rime),
-    # and its withering feeds her: on Hard, 3 for each tick that takes health. Wounded, she doesn't
+    # and its withering feeds her: on Hard, 3 for each tick that takes health, halved since 1.0.11. Wounded, she doesn't
     # heal until it's withering.
     was = re.search(r"The difficulty is (\w+)", rcon.run("difficulty"))
     rcon.run("difficulty hard")
@@ -706,8 +732,8 @@ def main():
     fed_from = health(queen)
     time.sleep(3.0)
     fed_to = health(queen)
-    record("her Rime feeds her 3 a tick on Hard", fed_to >= fed_from + 6,
-           f"her health {fed_from} -> {fed_to} over 3 s of the golem withering (3 a tick)")
+    record("her Rime feeds her 1.5 a tick on Hard (1.0.11)", fed_to >= fed_from + 3,
+           f"her health {fed_from} -> {fed_to} over 3 s of the golem withering (1.5 a tick)")
     rcon.run("difficulty " + (was.group(1).lower() if was else "easy"))
     rcon.run("kill @e[type=dreadpatch:dread_queen]")
     rcon.run("kill @e[type=dreadpatch:rimefire_crown]")  # by now she's crowned the golem too
@@ -1266,6 +1292,27 @@ def main():
     time.sleep(1.5)
     n = summoned()
     record("their time up, they go", n == 0, f"{n} still standing")
+    # 1.0.11, the hidden set bonus: its caster in four pieces of dread dragonsteel and regalia, mixed (a crown and three of
+    # dragonsteel), its court falls on a wild thrall that hurts it (the same that the court left be above).
+    rcon.run("kill @e[tag=smoke_dread]")
+    for slot, item in (("head", "dreadpatch:dread_queen_crown"), ("chest", "dreadpatch:dread_dragonsteel_chestplate"),
+                       ("legs", "dreadpatch:dread_dragonsteel_leggings"), ("feet", "dreadpatch:dread_dragonsteel_boots")):
+        rcon.run(f"item replace entity @e[tag=smoke_caster,limit=1] armor.{slot} with {item}")
+    rcon.run("cast @e[tag=smoke_caster,limit=1] dreadpatch:summon_court 3")
+    rcon.run('summon iceandfire:dread_thrall 5.5 200 9.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_dread"]}')
+    time.sleep(2.0)  # past their rise
+    thrall_hp = health(thrall)
+    rcon.run("damage @e[tag=smoke_caster,limit=1] 1 minecraft:mob_attack by " + thrall)
+    hunted = False
+    for _ in range(20):
+        time.sleep(0.5)
+        if 0 <= health(thrall) < thrall_hp or "Test passed" not in rcon.run("execute if entity @e[tag=smoke_dread]"):
+            hunted = True
+            break
+    record("in the set, its court falls on a wild thrall that hurts its caster (1.0.11)", hunted,
+           f"the thrall at {health(thrall)} of {thrall_hp} 10 s after it hit the caster")
+    rcon.run('execute as @e[nbt={CommanderUUID:[I;7,7,7,7]}] run data merge entity @s {NeoForgeData:{"dreadpatch:court_expires":0L}}')
+    time.sleep(1.5)
     for tag in ("smoke_caster", "smoke_cow", "smoke_dread", "smoke_zombie"):
         rcon.run(f"kill @e[tag={tag}]")
     clear_court()

@@ -9,6 +9,7 @@ import io.github.hammerknife404.dreadpatch.effect.DreadEvents;
 import io.github.hammerknife404.dreadpatch.entity.BarrowHusk;
 import io.github.hammerknife404.dreadpatch.entity.BeastVoices;
 import io.github.hammerknife404.dreadpatch.entity.DragonCorpses;
+import io.github.hammerknife404.dreadpatch.entity.DreadHunt;
 import io.github.hammerknife404.dreadpatch.entity.DreadDoors;
 import io.github.hammerknife404.dreadpatch.entity.DreadFeeding;
 import io.github.hammerknife404.dreadpatch.entity.DreadFish;
@@ -132,6 +133,7 @@ public final class DreadPatch {
         WhiteoutDominion.register(NeoForge.EVENT_BUS);
         DreadGate.register(NeoForge.EVENT_BUS);
         SummonedCourt.register(NeoForge.EVENT_BUS);
+        DreadHunt.register(NeoForge.EVENT_BUS);
         DragonCorpses.register(NeoForge.EVENT_BUS);
         DragonArmor.register(NeoForge.EVENT_BUS);
         DreadDragonsteel.register(NeoForge.EVENT_BUS);

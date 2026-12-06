@@ -65,6 +65,12 @@ public final class DreadPatchConfig {
     private static final ModConfigSpec.BooleanValue REGALIA_EASES_WEATHER;
     private static final ModConfigSpec.IntValue SIPHON_TARGETS;
     private static final ModConfigSpec.BooleanValue SIPHON_SPLIT;
+    private static final ModConfigSpec.DoubleValue SIPHON_HEAL_SCALE;
+    private static final ModConfigSpec.IntValue BOLT_HEAL_TARGETS;
+    /** 1.0.11 (the owner: "Cap healing from withering rime sources to 5 max and reduce its heal by half"): the defaults. */
+    public static final int DEFAULT_SIPHON_TARGETS = 5;
+    public static final double DEFAULT_SIPHON_HEAL_SCALE = 0.5;
+    public static final int DEFAULT_BOLT_HEAL_TARGETS = 3;
     /** The default: the owner's "after a lengthy time like several IRL hours"; ours, 6. */
     public static final double DEFAULT_ENCOUNTER_RESET_HOURS = 6.0;
 
@@ -156,11 +162,17 @@ public final class DreadPatchConfig {
                 "if there's any near, else out on the chasma's open floor; on top of the above, never past 4 fish near. 0: never.")
                 .defineInRange("chasma_surface_fish", DreadFishRules.CHASMA_SURFACE_ONE_IN, 0, 10000);
         builder.pop();
-        builder.comment("The Dread Queen's siphon: how her Withering Rime heals her when it's on several at once.").push("siphon");
-        SIPHON_TARGETS = builder.comment("How many of those she's withering feed her at once, the nearest first. 0: every one.")
-                .defineInRange("siphon_targets", 0, 0, 64);
-        SIPHON_SPLIT = builder.comment("Whether her heal is shared among those feeding her, so all of them heal her what one would.")
+        builder.comment("The siphon: how Withering Rime heals whoever laid it (the Dread Queen, every other Dread mob, a Withering Rime-Bolt's",
+                "shooter) each time it withers someone.").push("siphon");
+        SIPHON_TARGETS = builder.comment("How many of those the Dread Queen or any other Dread mob is withering feed it at once, the nearest first.",
+                "0: every one.").defineInRange("siphon_max_targets", DEFAULT_SIPHON_TARGETS, 0, 64);
+        SIPHON_SPLIT = builder.comment("Whether the Dread Queen's heal is shared among those feeding her, so all of them heal her what one would.")
                 .define("siphon_split", false);
+        SIPHON_HEAL_SCALE = builder.comment("What each withering tick heals, as a share of its base: the queen's 1 / 2 / 3 by difficulty, another",
+                "Dread mob's 1, a bolt's shooter's 1. 0.5 is half; 0: the siphon heals no one.")
+                .defineInRange("siphon_heal_scale", DEFAULT_SIPHON_HEAL_SCALE, 0.0, 10.0);
+        BOLT_HEAL_TARGETS = builder.comment("How many of those a player's Withering Rime-Bolts are withering feed them at once, the nearest first. 0: every one.")
+                .defineInRange("bolt_heal_targets", DEFAULT_BOLT_HEAL_TARGETS, 0, 64);
         builder.pop();
         builder.comment("The Dread Queen's regalia.").push("regalia");
         CROWN_STORM_SIGHT = builder.comment("Whether her crown keeps the Dreadlands' storm fog (snow and heavy snowstorms) off its wearer: near clear sight.")
@@ -338,7 +350,15 @@ public final class DreadPatchConfig {
     }
 
     public static int siphonTargets() {
-        return SPEC.isLoaded() ? SIPHON_TARGETS.get() : 0;
+        return SPEC.isLoaded() ? SIPHON_TARGETS.get() : DEFAULT_SIPHON_TARGETS;
+    }
+
+    public static float siphonHealScale() {
+        return (float) (SPEC.isLoaded() ? SIPHON_HEAL_SCALE.get() : DEFAULT_SIPHON_HEAL_SCALE);
+    }
+
+    public static int boltHealTargets() {
+        return SPEC.isLoaded() ? BOLT_HEAL_TARGETS.get() : DEFAULT_BOLT_HEAL_TARGETS;
     }
 
     public static boolean siphonSplit() {
