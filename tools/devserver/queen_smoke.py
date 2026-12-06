@@ -118,7 +118,8 @@ def main():
     SPELL_SCROLL = "irons_spellbooks:scroll[irons_spellbooks:spell_container]"
     HER_SPELLS = {"dreadpatch:withering_rime_bolt", "dreadpatch:rimefire_crown", "dreadpatch:barrow_step", "dreadpatch:whiteout_dominion",
                   "dreadpatch:summon_court", "dreadpatch:create_rimefrost_dragon", "dreadpatch:summon_dread_phantoms",
-                  "dreadpatch:rimefire_blast", "dreadpatch:sublimate", "dreadpatch:summon_dread_fish", "dreadpatch:summon_dread_beast", "dreadpatch:lich_skull"}
+                  "dreadpatch:rimefire_blast", "dreadpatch:sublimate", "dreadpatch:summon_dread_fish", "dreadpatch:summon_dread_beast", "dreadpatch:lich_skull",
+                  "dreadpatch:shatter_spine"}
     # Her staff as an Iron's staff: three of her spells locked in at level 3, and right-click casting.
     STAFF_WITH_SPELLS = ('iceandfire:dread_queen_staff[irons_spellbooks:spell_container={maxSpells:3,spellWheel:1b,mustEquip:0b,data:['
                          '{id:"dreadpatch:withering_rime_bolt",index:0,level:3,locked:1b},{id:"dreadpatch:rimefire_crown",index:1,level:3,locked:1b},'
@@ -698,6 +699,39 @@ def main():
     scrolls = count("irons_spellbooks:scroll")
     record("the lich's table gives a Sublimate scroll now and then", 1 <= scrolls <= 20, f"{scrolls} in 60")
     rcon.run("kill @e[tag=smoke_lich_loot]")
+
+    # Shatter-Spine, the player's (1.0.19): a grenade lobbed from an armor stand facing +x bursts on a golem 6 off
+    # into 6-7 shards at level 5 (8.5 each before spell power). It hits and leaves Withering Rime, but one throw's
+    # shards strike a victim in full only 3 times: at most 34 of the golem's 100 (59.5 uncapped).
+    rcon.run('summon minecraft:iron_golem 8.5 200 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_target","smoke_spine"]}')
+    rcon.run('summon minecraft:armor_stand 2.5 200 4.5 {Tags:["smoke_caster"],Rotation:[-90f,0f]}')
+    rcon.run("cast @e[tag=smoke_caster,limit=1] dreadpatch:shatter_spine 5")
+    time.sleep(3.0)
+    spine = health("@e[tag=smoke_spine,limit=1]")
+    record("the player's Shatter-Spine bursts on a golem and cuts it", 0 < spine <= 100 - 8.5, f"golem {spine}")
+    record("its shards leave Withering Rime", has_effect("@e[tag=smoke_spine,limit=1]", "dreadpatch:withering_rime"), "no Withering Rime")
+    record("one throw does at most 34 to one victim (the cap)", spine >= 100 - 34.01, f"golem {spine}")
+    record("the thrown core is gone after its fuse", "Test passed" not in rcon.run("execute if entity @e[type=dreadpatch:shatter_spine_grenade]"), "a grenade lingers")
+    rcon.run("kill @e[tag=smoke_target]")
+    rcon.run("kill @e[tag=smoke_caster]")
+    # Its scroll is in Rimefrost hearts: a wild dragon's now and then (25%; none in 40 is 0.001%), Syndrigossa's
+    # always, a tame dragon's never (dreadpatch:untamed; Ice and Fire sets a dragon tame by its own TamedDragon, read after Owner).
+    def spine_scrolls(entity, nbt, table, rolls):
+        rcon.run("kill @e[type=item]")
+        rcon.run(f'summon {entity} 4.5 200 30.5 {{NoAI:1b,PersistenceRequired:1b,Tags:["smoke_heart"]{nbt}}}')
+        for _ in range(rolls):
+            rcon.run(f"execute as @e[tag=smoke_heart,limit=1] run loot spawn 4.5 201 30.5 loot {table}")
+        # A heart's only scroll is Shatter-Spine's (its spell_filter), so any written scroll is one.
+        n = count(SPELL_SCROLL)
+        rcon.run("kill @e[tag=smoke_heart]")
+        rcon.run("kill @e[type=item]")
+        return n
+    wild = spine_scrolls("dreadpatch:rimefrost_dragon", "", "dreadpatch:entities/rimefrost_dragon/heart", 40)
+    record("a wild Rimefrost dragon's heart gives a Shatter-Spine scroll now and then", 1 <= wild <= 25, f"{wild} in 40")
+    tame = spine_scrolls("dreadpatch:rimefrost_dragon", ",Owner:[I;5,5,5,5],TamedDragon:1b", "dreadpatch:entities/rimefrost_dragon/heart", 40)
+    record("a tame one's never", tame == 0, f"{tame} in 40")
+    hers = spine_scrolls("dreadpatch:syndrigossa", "", "dreadpatch:entities/syndrigossa/heart", 5)
+    record("Syndrigossa's heart always does", hers == 5, f"{hers} in 5")
     rcon.run("kill @e[type=item]")
 
     # Rimefire Blast (0.51.0): its cone, summoned (a mob can't hold a continuous spell through /cast: Iron's

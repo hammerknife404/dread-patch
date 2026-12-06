@@ -190,6 +190,7 @@ public final class DreadPatchClient {
         event.registerEntityRenderer(ModRegistries.SYNDRIGOSSA_EGG_ENTITY.get(), SyndrigossaEggRenderer::new);
         event.registerEntityRenderer(ModRegistries.SHATTER_SPINE.get(), ShatterSpineRenderer::core);
         event.registerEntityRenderer(ModRegistries.SHATTER_SPINE_SHARD.get(), ShatterSpineRenderer::shard);
+        event.registerEntityRenderer(ModRegistries.SHATTER_SPINE_GRENADE.get(), ShatterSpineRenderer::grenade);
         event.registerEntityRenderer(ModRegistries.WHITEOUT_DOMINION.get(), WhiteoutRenderer::new);
         event.registerEntityRenderer(ModRegistries.DREAD_GATE.get(), NoopRenderer::new);
         event.registerEntityRenderer(ModRegistries.DREAD_PHANTOM.get(), DreadPhantomRenderer::new);

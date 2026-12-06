@@ -38,6 +38,39 @@
           ]
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "dreadpatch:untamed"
+        },
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.25
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "irons_spellbooks:scroll",
+          "functions": [
+            {
+              "function": "irons_spellbooks:randomize_spell",
+              "quality": {
+                "min": 0.0,
+                "max": 0.6
+              },
+              "spell_filter": {
+                "spells": [
+                  "dreadpatch:shatter_spine"
+                ],
+                "force": true
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

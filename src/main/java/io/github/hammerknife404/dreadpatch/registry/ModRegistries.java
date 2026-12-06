@@ -23,6 +23,7 @@ import io.github.hammerknife404.dreadpatch.entity.RimefireCrown;
 import io.github.hammerknife404.dreadpatch.entity.RimefrostDragon;
 import io.github.hammerknife404.dreadpatch.entity.ScuttlerWeb;
 import io.github.hammerknife404.dreadpatch.entity.ShatterSpineCore;
+import io.github.hammerknife404.dreadpatch.entity.ShatterSpineGrenade;
 import io.github.hammerknife404.dreadpatch.entity.ShatterSpineShard;
 import io.github.hammerknife404.dreadpatch.entity.SovereignsEclipse;
 import io.github.hammerknife404.dreadpatch.entity.Syndrigossa;
@@ -37,6 +38,7 @@ import io.github.hammerknife404.dreadpatch.spell.LichSkullSpell;
 import io.github.hammerknife404.dreadpatch.spell.RimefireBlastSpell;
 import io.github.hammerknife404.dreadpatch.spell.RimefireCrownSpell;
 import io.github.hammerknife404.dreadpatch.spell.RimefrostSchool;
+import io.github.hammerknife404.dreadpatch.spell.ShatterSpineSpell;
 import io.github.hammerknife404.dreadpatch.spell.SublimateSpell;
 import io.github.hammerknife404.dreadpatch.spell.SummonCourtSpell;
 import io.github.hammerknife404.dreadpatch.spell.SummonDreadBeastSpell;
@@ -322,6 +324,13 @@ public final class ModRegistries {
                     .sized(0.4F, 0.4F)
                     .clientTrackingRange(8)
                     .build(DreadPatch.id("shatter_spine_shard").toString()));
+    /** The player's Shatter-Spine (1.0.19): the core lobbed as a grenade. */
+    public static final DeferredHolder<EntityType<?>, EntityType<ShatterSpineGrenade>> SHATTER_SPINE_GRENADE = ENTITY_TYPES.register("shatter_spine_grenade",
+            () -> EntityType.Builder.<ShatterSpineGrenade>of(ShatterSpineGrenade::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F)
+                    .clientTrackingRange(8)
+                    .updateInterval(10)
+                    .build(DreadPatch.id("shatter_spine_grenade").toString()));
 
     /** Syndrigossa's breath, big enough to see: a cyan flame and a soot cloud (vanilla sprites, our particle). */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> RIME_FLAME = PARTICLE_TYPES.register("rime_flame", () -> new SimpleParticleType(false));
@@ -449,6 +458,7 @@ public final class ModRegistries {
 
     public static final DeferredHolder<AbstractSpell, LichSkullSpell> LICH_SKULL_SPELL = SPELLS.register("lich_skull", LichSkullSpell::new);
     public static final DeferredHolder<AbstractSpell, SummonDreadBeastSpell> SUMMON_DREAD_BEAST_SPELL = SPELLS.register("summon_dread_beast", SummonDreadBeastSpell::new);
+    public static final DeferredHolder<AbstractSpell, ShatterSpineSpell> SHATTER_SPINE_SPELL = SPELLS.register("shatter_spine", ShatterSpineSpell::new);
 
     private ModRegistries() {
     }

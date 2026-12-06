@@ -11,6 +11,7 @@ import io.github.hammerknife404.dreadpatch.item.DreadArmorItem;
 import io.github.hammerknife404.dreadpatch.item.DreadDragonsteel;
 import io.github.hammerknife404.dreadpatch.item.WingedBodiceItem;
 import io.github.hammerknife404.dreadpatch.loot.RimefrostScalesFunction;
+import io.github.hammerknife404.dreadpatch.loot.UntamedCondition;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvent;
@@ -23,6 +24,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
+import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -45,6 +47,7 @@ public final class DreadGear {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(DreadPatch.MODID);
     private static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS = DeferredRegister.create(Registries.ARMOR_MATERIAL, DreadPatch.MODID);
     private static final DeferredRegister<LootItemFunctionType<?>> LOOT_FUNCTIONS = DeferredRegister.create(Registries.LOOT_FUNCTION_TYPE, DreadPatch.MODID);
+    private static final DeferredRegister<LootItemConditionType> LOOT_CONDITIONS = DeferredRegister.create(Registries.LOOT_CONDITION_TYPE, DreadPatch.MODID);
 
     public static final DeferredItem<Item> RIMEFROST_DRAGON_SCALE = ITEMS.registerSimpleItem("rimefrost_dragon_scale", new Item.Properties().rarity(Rarity.UNCOMMON));
     public static final DeferredItem<Item> RIMEFROST_DRAGON_BLOOD = ITEMS.registerSimpleItem("rimefrost_dragon_blood", new Item.Properties().rarity(Rarity.UNCOMMON));
@@ -107,6 +110,9 @@ public final class DreadGear {
     /** Scales for a dragon's age, as Ice and Fire's {@code dragon_loot} sizes its coloured ones. */
     public static final DeferredHolder<LootItemFunctionType<?>, LootItemFunctionType<RimefrostScalesFunction>> RIMEFROST_SCALES_FUNCTION =
             LOOT_FUNCTIONS.register("rimefrost_scales", () -> new LootItemFunctionType<>(RimefrostScalesFunction.CODEC));
+    /** Passes unless what's looted is tame (1.0.19). */
+    public static final DeferredHolder<LootItemConditionType, LootItemConditionType> UNTAMED_CONDITION =
+            LOOT_CONDITIONS.register("untamed", () -> new LootItemConditionType(UntamedCondition.CODEC));
 
     private DreadGear() {
     }
@@ -115,6 +121,7 @@ public final class DreadGear {
         ITEMS.register(modBus);
         ARMOR_MATERIALS.register(modBus);
         LOOT_FUNCTIONS.register(modBus);
+        LOOT_CONDITIONS.register(modBus);
     }
 
     /** Everything, in the order the creative tab shows it. */

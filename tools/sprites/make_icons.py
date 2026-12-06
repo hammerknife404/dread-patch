@@ -1000,6 +1000,32 @@ def sublimate():
     return im
 
 
+def shatter_spine():
+    """Shatter-Spine thrown (1.0.19): a dotted arc of cyan dread fire rising from the lower left to a burst at
+    the upper right, a dark bone-and-ice core flying apart into pale ice shards every way."""
+    im = dread_background(16, 113)
+    # The arc it was lobbed along.
+    for x, y in [(1, 14), (2, 12), (3, 11), (4, 9), (5, 8)]:
+        im.putpixel((x, y), rgba(FIRE_DEEP if x < 3 else DREAD_CYAN))
+    cx, cy = 10, 6
+    # Shards flung every way: eight spikes, pale at their tips.
+    for i in range(8):
+        a = math.radians(i * 45 + 22.5)
+        length = 4.6 if i % 2 == 0 else 3.6
+        for step in range(2, int(length) + 1):
+            x = round(cx + math.cos(a) * step)
+            y = round(cy + math.sin(a) * step)
+            if 0 <= x < 16 and 0 <= y < 16:
+                im.putpixel((x, y), rgba(ICE_LIGHT if step >= length - 1 else ICE if step > 2 else ICE_DIM))
+    # The core breaking: bone round a cyan heart.
+    for x, y in [(cx - 1, cy), (cx + 1, cy), (cx, cy - 1), (cx, cy + 1)]:
+        im.putpixel((x, y), rgba(BONE_DIM))
+    im.putpixel((cx, cy), rgba(FIRE_CORE))
+    for x, y in [(cx - 1, cy - 1), (cx + 1, cy + 1)]:
+        im.putpixel((x, y), rgba(DREAD_CYAN))
+    return im
+
+
 def main():
     out = {
         "gui/spell_icons/withering_rime_bolt.png": withering_rime_bolt(),
@@ -1020,6 +1046,7 @@ def main():
         "mob_effect/hearthblood.png": hearthblood_effect(),
         "gui/spell_icons/rimefire_blast.png": rimefire_blast(),
         "gui/spell_icons/sublimate.png": sublimate(),
+        "gui/spell_icons/shatter_spine.png": shatter_spine(),
         "item/syndrigossa_egg.png": syndrigossa_egg(),
         "item/dread_queen_crown.png": queen_crown(),
         "item/dread_queen_bodice.png": queen_bodice(),
