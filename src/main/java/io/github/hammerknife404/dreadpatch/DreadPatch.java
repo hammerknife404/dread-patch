@@ -87,6 +87,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
@@ -112,6 +113,8 @@ public final class DreadPatch {
         DreadDragonArmor.register(modBus);
         Dreadwood.register(modBus);
         DreadTerrain.register(modBus);
+        // 1.0.15: settings moved between sections keep their values (read later, as a world loads).
+        DreadPatchConfig.migrate(FMLPaths.CONFIGDIR.get().resolve(DreadPatch.MODID + "-server.toml"));
         container.registerConfig(ModConfig.Type.SERVER, DreadPatchConfig.SPEC);
         modBus.addListener(DreadPatch::onEntityAttributes);
         modBus.addListener(DreadPatch::onEntityAttributeModification);
