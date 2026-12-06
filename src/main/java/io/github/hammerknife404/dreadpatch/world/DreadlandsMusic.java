@@ -43,7 +43,7 @@ public final class DreadlandsMusic {
 
     private static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
         // The handler only ever runs on a client (play to client), so a dedicated server never loads the client class.
-        event.registrar("1").playToClient(FirstArrival.TYPE, FirstArrival.CODEC, (payload, context) -> DreadlandsMusicClient.startNow());
+        event.registrar("1").playToClient(FirstArrival.TYPE, FirstArrival.CODEC, (payload, context) -> DreadlandsMusicClient.firstArrival());
     }
 
     private static void onAdvancement(AdvancementEvent.AdvancementEarnEvent event) {

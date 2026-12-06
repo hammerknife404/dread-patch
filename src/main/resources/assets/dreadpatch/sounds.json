@@ -97,8 +97,33 @@
   },
   "music.dreadlands": {
     "sounds": [
-      {"name": "dreadpatch:music/entombed_in_rimefrost", "stream": true},
-      {"name": "dreadpatch:music/beneath_the_rimefrost", "stream": true, "volume": 0.7}
+      {
+        "name": "dreadpatch:music/entombed_in_rimefrost",
+        "stream": true,
+        "weight": 2
+      },
+      {
+        "name": "dreadpatch:music/beneath_the_rimefrost",
+        "stream": true,
+        "volume": 0.7,
+        "weight": 2
+      },
+      {
+        "name": "minecraft:music/game/nether/dead_voxel",
+        "stream": true
+      },
+      {
+        "name": "minecraft:music/game/nether/concrete_halls",
+        "stream": true
+      },
+      {
+        "name": "minecraft:music/game/end/the_end",
+        "stream": true
+      },
+      {
+        "name": "minecraft:music/game/end/alpha",
+        "stream": true
+      }
     ]
   },
   "music_disc.entombed_in_rimefrost": {
