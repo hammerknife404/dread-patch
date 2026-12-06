@@ -13,7 +13,7 @@
   "monster_spawn_block_light_limit": 0,
   "piglin_safe": false,
   "bed_works": false,
-  "respawn_anchor_works": false,
+  "respawn_anchor_works": true,
   "has_raids": false,
   "min_y": -64,
   "height": 384,
