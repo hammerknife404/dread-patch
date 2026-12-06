@@ -1735,6 +1735,55 @@ def main():
     # Named a Rime Wyrm (0.80.0); /kill says whom it killed.
     check("an alpha is a Rime Wyrm", "kill @e[tag=smoke_alpha]", "Rime Wyrm")
     rcon.run("kill @e[tag=smoke_alpha_prey]")
+    # The Dread Fish's spells (1.0.18, the owner's; asked, Sublimate at level 1). Each against a sturdy zombie that hit it.
+    def fish_fight(tag, fish_nbt):
+        rcon.run(f'summon dreadpatch:dread_fish 43.5 197.5 43.5 {{Tags:["{tag}"],{fish_nbt}}}')
+        rcon.run(f'summon minecraft:zombie 45.5 198 43.5 {{NoAI:1b,PersistenceRequired:1b,CanPickUpLoot:0b,Tags:["{tag}_prey"],'
+                 'attributes:[{id:"minecraft:generic.max_health",base:500d}],Health:500f}')
+        rcon.run(f"effect give @e[tag={tag}_prey,limit=1] minecraft:fire_resistance 60 0 true")
+        rcon.run(f"damage @e[tag={tag},limit=1] 1 minecraft:mob_attack by @e[tag={tag}_prey,limit=1]")
+
+    def fish_done(tag):
+        rcon.run(f"kill @e[tag={tag}]")
+        rcon.run(f"kill @e[tag={tag}_prey]")
+        rcon.run("kill @e[type=dreadpatch:lich_skull]")
+
+    # A Rime Wyrm's bite: half its bites lay Withering Rime II.
+    fish_fight("smoke_wyrm_bite", 'Lantern:0b,attributes:[{id:"minecraft:generic.scale",base:1.6d}]')
+    withered = False
+    for _ in range(100):  # 25 s: a bite every 2.5 s, half of them
+        time.sleep(0.25)
+        if "Test passed" in rcon.run('execute if entity @e[tag=smoke_wyrm_bite_prey,nbt={active_effects:[{id:"dreadpatch:withering_rime",amplifier:1b}]}]'):
+            withered = True
+            break
+    record("a Rime Wyrm's bite withers at II", withered, rcon.run("data get entity @e[tag=smoke_wyrm_bite_prey,limit=1] active_effects").strip()[:200])
+    fish_done("smoke_wyrm_bite")
+    # A lantern Rime Wyrm looses a Lich Skull from its lantern (its first 8 s into a fight).
+    fish_fight("smoke_wyrm_skull", 'Lantern:1b,attributes:[{id:"minecraft:generic.scale",base:1.6d}]')
+    skulled = False
+    for _ in range(80):  # 20 s
+        time.sleep(0.25)
+        if "Test passed" in rcon.run("execute if entity @e[type=dreadpatch:lich_skull,x=43.5,y=198,z=43.5,distance=..12]"):
+            skulled = True
+            break
+    record("a lantern Rime Wyrm looses a Lich Skull", skulled, "no skull within 12 in 20 s")
+    fish_done("smoke_wyrm_skull")
+    # A fish without a lantern breathes Sublimate (its first 4 s into a fight): Rimefrost on its prey, which only its
+    # spell gives (a lantern's pulse does too, but it has none); a Dread Fish beside the prey is never struck.
+    fish_fight("smoke_fish_breath", "Lantern:0b")
+    rcon.run('summon dreadpatch:dread_fish 45.5 198 44.5 {NoAI:1b,PersistenceRequired:1b,Lantern:0b,Tags:["smoke_fish_bystander"]}')
+    bystander = health("@e[tag=smoke_fish_bystander,limit=1]")
+    breathed = False
+    for _ in range(80):  # 20 s
+        time.sleep(0.25)
+        if "Test passed" in rcon.run('execute if entity @e[tag=smoke_fish_breath_prey,nbt={active_effects:[{id:"dreadpatch:rimefrost"}]}]'):
+            breathed = True
+            break
+    record("a fish without a lantern breathes Sublimate", breathed, rcon.run("data get entity @e[tag=smoke_fish_breath_prey,limit=1] active_effects").strip()[:200])
+    record("and spares the Dread Fish beside its prey", health("@e[tag=smoke_fish_bystander,limit=1]") == bystander,
+           f"{bystander} -> {health('@e[tag=smoke_fish_bystander,limit=1]')}")
+    rcon.run("kill @e[tag=smoke_fish_bystander]")
+    fish_done("smoke_fish_breath")
     for _ in range(10):
         rcon.run("loot spawn 44.5 201 44.5 loot dreadpatch:entities/dread_fish")
     time.sleep(0.2)
