@@ -30,6 +30,11 @@ public final class SoundRules {
         return music ? Math.max(distance, MUSIC_AT) : distance;
     }
 
+    /** The weather's {@code severity} as a player's setting has it muffle: {@code strength} 0 (none) to 1 (in full), 1.0.14. */
+    public static float scaled(float severity, double strength) {
+        return severity * (float) Math.clamp(strength, 0.0, 1.0);
+    }
+
     /** What's left of a sound {@code distance} off at {@code severity} (0-1): falling faster the further, 1 with none. */
     public static float muffle(float severity, double distance) {
         double d = distance / HALF_AT;

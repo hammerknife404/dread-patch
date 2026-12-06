@@ -49,7 +49,8 @@ import java.util.Random;
  * ({@link #darkWater}); each only in water two deep at light 6 or less ({@link #fishWater}), never past
  * {@link DreadFishRules#CAP} fish near. The risen cap doesn't count them. And (0.84.1) in the Rime Chasma a further
  * one-in-{@code chasma_surface_fish}: dark water near if there's any, else out on the chasma's floor ({@link #chasmaFloor}),
- * from where it makes for water (its own {@code SeekWaterGoal}).
+ * from where it makes for water (its own {@code SeekWaterGoal}). And (1.0.12) in the deeps, a further one-in-{@code deep_dread_fish}
+ * with the player within {@link DreadFishRules#DEEP_REACH} over their water, under its own cap ({@code deep_dread_fish_cap}).
  */
 public final class RisenSpawns {
     private RisenSpawns() {
@@ -79,7 +80,10 @@ public final class RisenSpawns {
             boolean dark = dreadlands && DreadlandsSpawning.comesUp(DreadPatchConfig.darkWaterFishOneIn(), roll);
             boolean surface = dreadlands && level.getBiome(player.blockPosition()).is(Dreadlands.RIME_CHASMA)
                     && DreadlandsSpawning.comesUp(DreadPatchConfig.chasmaSurfaceFishOneIn(), roll);
-            if (!phantom && !water && !pocket && !dark && !surface) {
+            // The deeps, the lakes over the bedrock (1.0.12): more fish, under a cap of their own.
+            boolean deep = dreadlands && player.getBlockY() <= TerrainRules.DEEP_WATER_TOP + DreadFishRules.DEEP_REACH
+                    && DreadlandsSpawning.comesUp(DreadPatchConfig.deepFishOneIn(), roll);
+            if (!phantom && !water && !pocket && !dark && !surface && !deep) {
                 continue;
             }
             AABB near = player.getBoundingBox().inflate(DreadlandsSpawning.CAP_RANGE);
@@ -98,11 +102,15 @@ public final class RisenSpawns {
                 continue;
             }
             // The Dreadlands' water holds Dread Fish (0.71.0), not the risen: in dark underground water, the chasma's pockets, any dark water.
-            if (level.getEntitiesOfClass(DreadFish.class, near).size() >= DreadFishRules.CAP) {
+            int fishNear = level.getEntitiesOfClass(DreadFish.class, near).size();
+            BlockPos spot = null;
+            if (deep && fishNear < DreadPatchConfig.deepFishCap()) {
+                spot = deepWater(level, player, random);
+            }
+            if (spot == null && fishNear >= DreadFishRules.CAP) {
                 continue;
             }
-            BlockPos spot = null;
-            if (water) {
+            if (spot == null && water) {
                 spot = cave(level, player, random, true);
                 spot = spot != null && fishWater(level, spot) ? spot : null;
             }
@@ -145,6 +153,30 @@ public final class RisenSpawns {
             int top = Math.min(player.getBlockY() + DreadFishRules.SEARCH_DEPTH, level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z));
             int bottom = Math.max(level.getMinBuildHeight() + 1, player.getBlockY() - DreadFishRules.SEARCH_DEPTH);
             for (int y = top; y >= bottom; y--) {
+                BlockPos pos = new BlockPos(x, y, z);
+                if (fishWater(level, pos)) {
+                    return pos;
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Dark water in the deeps near the player (1.0.12): columns 8-32 off, searched from the deeps' top down to just over the
+     * world's floor ({@link #fishWater}); null if none's found.
+     */
+    @Nullable
+    static BlockPos deepWater(ServerLevel level, ServerPlayer player, RandomSource random) {
+        for (int attempt = 0; attempt < 24; attempt++) {
+            double angle = random.nextDouble() * Math.PI * 2.0;
+            double distance = DreadFishRules.SEARCH_MIN + random.nextDouble() * (DreadFishRules.SEARCH_MAX - DreadFishRules.SEARCH_MIN);
+            int x = Mth.floor(player.getX() + Math.cos(angle) * distance);
+            int z = Mth.floor(player.getZ() + Math.sin(angle) * distance);
+            if (!level.hasChunk(x >> 4, z >> 4)) {
+                continue;
+            }
+            for (int y = TerrainRules.DEEP_WATER_TOP - 1; y > level.getMinBuildHeight() + 1; y--) {
                 BlockPos pos = new BlockPos(x, y, z);
                 if (fishWater(level, pos)) {
                     return pos;

@@ -6,16 +6,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class RimefrostRaisingTest {
     @Test
-    void itRisesWithHalfTheCastersMissingHealthRoundedDown() {
-        assertEquals(100.0F, RimefrostRaising.risingHealth(300, 100, 1000), "the queen at 100 of 300");
-        assertEquals(7.0F, RimefrostRaising.risingHealth(20, 5, 1000), "a player at 5 of 20: 7.5, rounded down");
-        assertEquals(37.0F, RimefrostRaising.risingHealth(300, 225, 1000), "the queen at three quarters");
+    void itRisesWithAThirdOfItsCorpsesMaxHealthRoundedDown() {
+        assertEquals(269.0F, RimefrostRaising.risingHealth(808, 808), "the pack's stage-5 ice dragon at 100 days: 269.33");
+        assertEquals(100.0F, RimefrostRaising.risingHealth(300, 300), "a corpse of 300");
+        assertEquals(33.0F, RimefrostRaising.risingHealth(100, 100), "33.3, rounded down");
     }
 
     @Test
     void neverBelowOneNorAboveItsOwnMax() {
-        assertEquals(1.0F, RimefrostRaising.risingHealth(20, 20, 1000), "a caster unhurt");
-        assertEquals(1.0F, RimefrostRaising.risingHealth(20, 19, 1000), "half a heart missing");
-        assertEquals(60.0F, RimefrostRaising.risingHealth(300, 0, 60), "a hatchling-sized corpse caps it");
+        assertEquals(1.0F, RimefrostRaising.risingHealth(2, 2), "a third of 2 rounds to 0");
+        assertEquals(50.0F, RimefrostRaising.risingHealth(300, 50), "its own max caps it");
     }
 }

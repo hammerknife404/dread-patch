@@ -415,6 +415,17 @@ def main():
     check("it keeps its colour", "data get entity " + rime + " Variant", '"sapphire"')
     check("it's one of the Dread: no Withering Rime", "effect give " + rime + " dreadpatch:withering_rime 5", "Unable to apply")
     check("no Wither on it", "effect give " + rime + " minecraft:wither 5", "Unable to apply")
+    # 1.0.11: a wild one takes no one's gift: a splash of Swiftness a villager threw (its Owner) doesn't land, while a
+    # command's (no source, not a beacon's) still does. (Not Regeneration: undead, it never takes that.)
+    rcon.run("execute at " + rime + ' run summon minecraft:villager ~6 ~ ~ {NoAI:1b,PersistenceRequired:1b,UUID:[I;8,8,8,8],Tags:["smoke_giver"]}')
+    rcon.run("execute at " + rime + ' run summon minecraft:potion ~ ~4 ~ {Owner:[I;8,8,8,8],Motion:[0.0,-0.6,0.0],'
+             'Item:{id:"minecraft:splash_potion",count:1,components:{"minecraft:potion_contents":{potion:"minecraft:swiftness"}}}}')
+    time.sleep(1.5)
+    record("a wild Rimefrost dragon refuses a villager's splash of Swiftness (1.0.11)", not has_effect(rime, "minecraft:speed"),
+           "Speed on the wild dragon")
+    check("but a command's lands", "effect give " + rime + " minecraft:speed 5", "Applied effect")
+    rcon.run("effect clear " + rime)
+    rcon.run("kill @e[tag=smoke_giver]")
     for tag in ("#minecraft:undead", "#minecraft:freeze_immune_entity_types", "#minecraft:can_breathe_under_water", "#iceandfire:ice_dragon"):
         check("a Rimefrost dragon in " + tag, "execute as " + rime + " if entity @s[type=" + tag + "]", "Test passed")
     rime_max = max_health(rime)
@@ -496,6 +507,23 @@ def main():
     time.sleep(0.3)
     after = health(target)
     record("nothing heals under Withering Rime", 0 < after <= before + 0.01, f"{before} -> {after} after Instant Health II")
+    # 1.0.11: Hearthblood I lets half a heal through (Instant Health II's 8 on a golem: 4), II all of it.
+    rcon.run("effect give " + target + " dreadpatch:withering_rime 10")
+    rcon.run("effect give " + target + " dreadpatch:hearthblood 30 0")
+    # Well under its max, or the heal is capped at what it lacks (1.0.18's run: at 98 it took 1 of its 4).
+    rcon.run(f"data merge entity {target} {{Health:50f}}")
+    before = health(target)
+    rcon.run("effect give " + target + " minecraft:instant_health 1 1")
+    time.sleep(0.3)
+    after = health(target)
+    record("Hearthblood I lets half a heal through Withering Rime (1.0.11)", 2.9 <= after - before <= 4.01, f"{before} -> {after}, expected +4")
+    rcon.run("effect give " + target + " dreadpatch:hearthblood 30 1")
+    rcon.run(f"data merge entity {target} {{Health:50f}}")
+    before = health(target)
+    rcon.run("effect give " + target + " minecraft:instant_health 1 1")
+    time.sleep(0.3)
+    after = health(target)
+    record("Hearthblood II lets all of it through (1.0.11)", 6.9 <= after - before <= 8.01, f"{before} -> {after}, expected +8")
     rcon.run("kill @e[tag=smoke_target]")
     # The Dread don't take it.
     rcon.run('summon iceandfire:dread_thrall 4.5 200 4.5 {NoAI:1b,Tags:["smoke_target"]}')
@@ -544,10 +572,11 @@ def main():
     healed = health("@e[tag=smoke_caster,limit=1]")
     # (A tick of its withering may have fed it 1 by now, 1.0.6.)
     record("its shooter heals 21% of what they've lost (1.0.4)", 7.2 <= healed <= 8.9, f"caster health {healed}, expected 7.36 (8.36 after a withering tick)")
-    # 1.0.6: its Withering Rime feeds a shooter not of the Dread 1 a second on any difficulty (0.25 on Easy in 1.0.3).
+    # 1.0.6: its Withering Rime feeds a shooter not of the Dread 1 a second on any difficulty (0.25 on Easy in 1.0.3); half
+    # that since 1.0.11 (bolt_siphon_scale 0.5 since 1.0.13).
     time.sleep(3.0)
     fed = health("@e[tag=smoke_caster,limit=1]")
-    record("its withering feeds its shooter 1 a second (1.0.6)", fed >= healed + 2.5, f"caster health {healed} -> {fed}, expected about +3")
+    record("its withering feeds its shooter 0.5 a second (1.0.11)", fed >= healed + 1.2, f"caster health {healed} -> {fed}, expected about +1.5")
     rcon.run("kill @e[tag=smoke_target]")
     rcon.run("kill @e[tag=smoke_caster]")
     # 1.0.6: a target dummy's withering feeds too (its health never drops; until then only a hit that took health fed).
@@ -559,7 +588,7 @@ def main():
         healed = health("@e[tag=smoke_caster,limit=1]")
         time.sleep(3.0)
         fed = health("@e[tag=smoke_caster,limit=1]")
-        record("a target dummy's withering feeds its shooter (1.0.6)", fed >= healed + 2.5, f"caster health {healed} -> {fed}")
+        record("a target dummy's withering feeds its shooter (1.0.6)", fed >= healed + 1.2, f"caster health {healed} -> {fed}")
         rcon.run("kill @e[tag=smoke_target]")
         rcon.run("kill @e[tag=smoke_caster]")
 
@@ -686,7 +715,7 @@ def main():
     rcon.run("kill @e[tag=smoke_caster]")
 
     # The queen bolts a golem from 12 blocks (her bolt: 8 + 15%; only her bolt leaves Withering Rime),
-    # and its withering feeds her: on Hard, 3 for each tick that takes health. Wounded, she doesn't
+    # and its withering feeds her: on Hard, 3 for each tick that takes health, halved since 1.0.11. Wounded, she doesn't
     # heal until it's withering.
     was = re.search(r"The difficulty is (\w+)", rcon.run("difficulty"))
     rcon.run("difficulty hard")
@@ -706,8 +735,8 @@ def main():
     fed_from = health(queen)
     time.sleep(3.0)
     fed_to = health(queen)
-    record("her Rime feeds her 3 a tick on Hard", fed_to >= fed_from + 6,
-           f"her health {fed_from} -> {fed_to} over 3 s of the golem withering (3 a tick)")
+    record("her Rime feeds her 1.5 a tick on Hard (1.0.11)", fed_to >= fed_from + 3,
+           f"her health {fed_from} -> {fed_to} over 3 s of the golem withering (1.5 a tick)")
     rcon.run("difficulty " + (was.group(1).lower() if was else "easy"))
     rcon.run("kill @e[type=dreadpatch:dread_queen]")
     rcon.run("kill @e[type=dreadpatch:rimefire_crown]")  # by now she's crowned the golem too
@@ -1042,6 +1071,9 @@ def main():
     time_was = re.search(r"(\d+)", rcon.run("time query daytime"))
     rcon.run("time set 18000")
     rcon.run("weather thunder")
+    # A floor under the pool (1.0.18's run: without one its water ran down into the air below, she sank into the stream
+    # and froze nothing; earlier runs had passed on something an earlier check left under it).
+    rcon.run("fill 16 198 0 28 198 12 minecraft:stone")
     rcon.run("fill 16 199 0 28 199 12 minecraft:stone")
     rcon.run("fill 16 200 0 28 206 12 minecraft:air")
     rcon.run("fill 18 199 2 26 199 10 minecraft:water")
@@ -1062,7 +1094,7 @@ def main():
     rcon.run("weather clear")
     if time_was:
         rcon.run("time set " + time_was.group(1))
-    rcon.run("fill 16 199 0 28 206 12 minecraft:air")
+    rcon.run("fill 16 198 0 28 206 12 minecraft:air")
     clear_court()
     rcon.run("fill 16 199 0 30 199 14 minecraft:stone")
     rcon.run('summon minecraft:villager 22.5 200 7.5 {PersistenceRequired:1b,Tags:["smoke_fear_v"],active_effects:[{id:"minecraft:resistance",amplifier:4b,duration:-1}]}')
@@ -1266,6 +1298,27 @@ def main():
     time.sleep(1.5)
     n = summoned()
     record("their time up, they go", n == 0, f"{n} still standing")
+    # 1.0.11, the hidden set bonus: its caster in four pieces of dread dragonsteel and regalia, mixed (a crown and three of
+    # dragonsteel), its court falls on a wild thrall that hurts it (the same that the court left be above).
+    rcon.run("kill @e[tag=smoke_dread]")
+    for slot, item in (("head", "dreadpatch:dread_queen_crown"), ("chest", "dreadpatch:dread_dragonsteel_chestplate"),
+                       ("legs", "dreadpatch:dread_dragonsteel_leggings"), ("feet", "dreadpatch:dread_dragonsteel_boots")):
+        rcon.run(f"item replace entity @e[tag=smoke_caster,limit=1] armor.{slot} with {item}")
+    rcon.run("cast @e[tag=smoke_caster,limit=1] dreadpatch:summon_court 3")
+    rcon.run('summon iceandfire:dread_thrall 5.5 200 9.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_dread"]}')
+    time.sleep(2.0)  # past their rise
+    thrall_hp = health(thrall)
+    rcon.run("damage @e[tag=smoke_caster,limit=1] 1 minecraft:mob_attack by " + thrall)
+    hunted = False
+    for _ in range(20):
+        time.sleep(0.5)
+        if 0 <= health(thrall) < thrall_hp or "Test passed" not in rcon.run("execute if entity @e[tag=smoke_dread]"):
+            hunted = True
+            break
+    record("in the set, its court falls on a wild thrall that hurts its caster (1.0.11)", hunted,
+           f"the thrall at {health(thrall)} of {thrall_hp} 10 s after it hit the caster")
+    rcon.run('execute as @e[nbt={CommanderUUID:[I;7,7,7,7]}] run data merge entity @s {NeoForgeData:{"dreadpatch:court_expires":0L}}')
+    time.sleep(1.5)
     for tag in ("smoke_caster", "smoke_cow", "smoke_dread", "smoke_zombie"):
         rcon.run(f"kill @e[tag={tag}]")
     clear_court()
@@ -1688,6 +1741,55 @@ def main():
     # Named a Rime Wyrm (0.80.0); /kill says whom it killed.
     check("an alpha is a Rime Wyrm", "kill @e[tag=smoke_alpha]", "Rime Wyrm")
     rcon.run("kill @e[tag=smoke_alpha_prey]")
+    # The Dread Fish's spells (1.0.18, the owner's; asked, Sublimate at level 1). Each against a sturdy zombie that hit it.
+    def fish_fight(tag, fish_nbt):
+        rcon.run(f'summon dreadpatch:dread_fish 43.5 197.5 43.5 {{Tags:["{tag}"],{fish_nbt}}}')
+        rcon.run(f'summon minecraft:zombie 45.5 198 43.5 {{NoAI:1b,PersistenceRequired:1b,CanPickUpLoot:0b,Tags:["{tag}_prey"],'
+                 'attributes:[{id:"minecraft:generic.max_health",base:500d}],Health:500f}')
+        rcon.run(f"effect give @e[tag={tag}_prey,limit=1] minecraft:fire_resistance 60 0 true")
+        rcon.run(f"damage @e[tag={tag},limit=1] 1 minecraft:mob_attack by @e[tag={tag}_prey,limit=1]")
+
+    def fish_done(tag):
+        rcon.run(f"kill @e[tag={tag}]")
+        rcon.run(f"kill @e[tag={tag}_prey]")
+        rcon.run("kill @e[type=dreadpatch:lich_skull]")
+
+    # A Rime Wyrm's bite: half its bites lay Withering Rime II.
+    fish_fight("smoke_wyrm_bite", 'Lantern:0b,attributes:[{id:"minecraft:generic.scale",base:1.6d}]')
+    withered = False
+    for _ in range(100):  # 25 s: a bite every 2.5 s, half of them
+        time.sleep(0.25)
+        if "Test passed" in rcon.run('execute if entity @e[tag=smoke_wyrm_bite_prey,nbt={active_effects:[{id:"dreadpatch:withering_rime",amplifier:1b}]}]'):
+            withered = True
+            break
+    record("a Rime Wyrm's bite withers at II", withered, rcon.run("data get entity @e[tag=smoke_wyrm_bite_prey,limit=1] active_effects").strip()[:200])
+    fish_done("smoke_wyrm_bite")
+    # A lantern Rime Wyrm looses a Lich Skull from its lantern (its first 8 s into a fight).
+    fish_fight("smoke_wyrm_skull", 'Lantern:1b,attributes:[{id:"minecraft:generic.scale",base:1.6d}]')
+    skulled = False
+    for _ in range(80):  # 20 s
+        time.sleep(0.25)
+        if "Test passed" in rcon.run("execute if entity @e[type=dreadpatch:lich_skull,x=43.5,y=198,z=43.5,distance=..12]"):
+            skulled = True
+            break
+    record("a lantern Rime Wyrm looses a Lich Skull", skulled, "no skull within 12 in 20 s")
+    fish_done("smoke_wyrm_skull")
+    # A fish without a lantern breathes Sublimate (its first 4 s into a fight): Rimefrost on its prey, which only its
+    # spell gives (a lantern's pulse does too, but it has none); a Dread Fish beside the prey is never struck.
+    fish_fight("smoke_fish_breath", "Lantern:0b")
+    rcon.run('summon dreadpatch:dread_fish 45.5 198 44.5 {NoAI:1b,PersistenceRequired:1b,Lantern:0b,Tags:["smoke_fish_bystander"]}')
+    bystander = health("@e[tag=smoke_fish_bystander,limit=1]")
+    breathed = False
+    for _ in range(80):  # 20 s
+        time.sleep(0.25)
+        if "Test passed" in rcon.run('execute if entity @e[tag=smoke_fish_breath_prey,nbt={active_effects:[{id:"dreadpatch:rimefrost"}]}]'):
+            breathed = True
+            break
+    record("a fish without a lantern breathes Sublimate", breathed, rcon.run("data get entity @e[tag=smoke_fish_breath_prey,limit=1] active_effects").strip()[:200])
+    record("and spares the Dread Fish beside its prey", health("@e[tag=smoke_fish_bystander,limit=1]") == bystander,
+           f"{bystander} -> {health('@e[tag=smoke_fish_bystander,limit=1]')}")
+    rcon.run("kill @e[tag=smoke_fish_bystander]")
+    fish_done("smoke_fish_breath")
     for _ in range(10):
         rcon.run("loot spawn 44.5 201 44.5 loot dreadpatch:entities/dread_fish")
     time.sleep(0.2)
@@ -1919,7 +2021,8 @@ def main():
 
     # Create Rimefrost Dragon (0.38.0), cast by a villager (NoAI, Resistance V, at 6 of 20 health) at
     # an Ice and Fire ice dragon's corpse in its sights: the corpse rises as a Rimefrost dragon of the
-    # same age and colour, with half the caster's missing health (7), raised by it; cast at another,
+    # same age and colour, with a third of its corpse's max health (1.0.12; half the caster's missing health until then),
+    # raised by it; cast at another,
     # the first is sent back (one at a time). (A player's cooldown, recast window and mana need a client.)
     def ice_corpse(x, colour, tag):
         rcon.run(f'summon iceandfire:ice_dragon {x} 200 7.5 {{NoAI:1b,AgeTicks:1300000,Variant:"{colour}",Tags:["{tag}"]}}')
@@ -1941,7 +2044,8 @@ def main():
     check("a Rimefrost dragon rises in its place", "execute positioned 11.5 200 7.5 if entity @e[type=dreadpatch:rimefrost_dragon,distance=..3]", "Test passed")
     check("in its colour", "data get entity " + raised + " Variant", '"silver"')
     record("at its age", 1300000 <= age_ticks(raised) < 1300000 + 400, f"AgeTicks {age_ticks(raised)}")
-    record("with half its caster's missing health, rounded down", hp_risen == 7.0, f"health {hp_risen} (the caster at 6 of 20)")
+    third = math.floor(max_health(raised) / 3.0)
+    record("with a third of its corpse's max health, rounded down (1.0.12)", hp_risen == third, f"health {hp_risen}, expected {third}")
     check("raised by its caster", "data get entity " + raised + " RaisedBy", "[I; 5, 5, 5, 5]")
     # The first raised dragon out of the way before the second corpse lies down (0.83.0: full grown, it stood over where
     # the second one is summoned, and could shove it or stand across the spell's ray, which stops at the first thing it
@@ -1961,7 +2065,7 @@ def main():
 
     # And the queen casts it herself (for nothing), once she's lost a quarter of her health: here at
     # 100 of 300, against a golem under Resistance V, an ice dragon's corpse 8 blocks off. Her first
-    # raising is 10 s in; hers answers to her, and rises with half what she's lost.
+    # raising is 10 s in; hers answers to her, and rises with a third of its corpse's max health (1.0.12).
     ice_corpse(12.5, "white", "smoke_ice_corpse_3")
     # The golem without its AI (she targets it all the same): once (0.52.0's run) she was gone by the time
     # of the check, and a golem with its AI fights her. The summon is checked too, to tell the two apart.
@@ -1984,9 +2088,9 @@ def main():
     if risen:
         hp = health("@e[type=dreadpatch:rimefrost_dragon,limit=1]")
         hp_max = max_health("@e[type=dreadpatch:rimefrost_dragon,limit=1]")
-        # At most half her 300 (her health moves meanwhile: the golem hits her, her rime heals her, and
-        # its own breath feeds it a little), and not whole.
-        record("it rises with half what she's lost, not whole", 1.0 <= hp <= 160.0 and hp < hp_max, f"health {hp} of {hp_max}")
+        # A third of its max (its corpse's, the same age), and a little over if its breath has fed it meanwhile.
+        third = math.floor(hp_max / 3.0)
+        record("hers rises with a third of its corpse's max health (1.0.12)", third <= hp <= third + 10, f"health {hp} of {hp_max}, expected {third}")
     rcon.run("kill @e[type=dreadpatch:dread_queen]")
     rcon.run("kill @e[type=dreadpatch:rimefrost_dragon]")
     rcon.run("kill @e[type=iceandfire:ice_dragon]")

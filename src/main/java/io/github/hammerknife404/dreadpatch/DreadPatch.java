@@ -9,6 +9,7 @@ import io.github.hammerknife404.dreadpatch.effect.DreadEvents;
 import io.github.hammerknife404.dreadpatch.entity.BarrowHusk;
 import io.github.hammerknife404.dreadpatch.entity.BeastVoices;
 import io.github.hammerknife404.dreadpatch.entity.DragonCorpses;
+import io.github.hammerknife404.dreadpatch.entity.DreadHunt;
 import io.github.hammerknife404.dreadpatch.entity.DreadDoors;
 import io.github.hammerknife404.dreadpatch.entity.DreadFeeding;
 import io.github.hammerknife404.dreadpatch.entity.DreadFish;
@@ -54,6 +55,7 @@ import io.github.hammerknife404.dreadpatch.registry.Dreadwood;
 import io.github.hammerknife404.dreadpatch.registry.Hoard;
 import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
 import io.github.hammerknife404.dreadpatch.world.BossMusic;
+import io.github.hammerknife404.dreadpatch.world.BossNotch;
 import io.github.hammerknife404.dreadpatch.world.DreadBeds;
 import io.github.hammerknife404.dreadpatch.world.DreadCold;
 import io.github.hammerknife404.dreadpatch.world.DreadFlames;
@@ -85,6 +87,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
@@ -110,6 +113,8 @@ public final class DreadPatch {
         DreadDragonArmor.register(modBus);
         Dreadwood.register(modBus);
         DreadTerrain.register(modBus);
+        // 1.0.15: settings moved between sections keep their values (read later, as a world loads).
+        DreadPatchConfig.migrate(FMLPaths.CONFIGDIR.get().resolve(DreadPatch.MODID + "-server.toml"));
         container.registerConfig(ModConfig.Type.SERVER, DreadPatchConfig.SPEC);
         modBus.addListener(DreadPatch::onEntityAttributes);
         modBus.addListener(DreadPatch::onEntityAttributeModification);
@@ -132,6 +137,7 @@ public final class DreadPatch {
         WhiteoutDominion.register(NeoForge.EVENT_BUS);
         DreadGate.register(NeoForge.EVENT_BUS);
         SummonedCourt.register(NeoForge.EVENT_BUS);
+        DreadHunt.register(NeoForge.EVENT_BUS);
         DragonCorpses.register(NeoForge.EVENT_BUS);
         DragonArmor.register(NeoForge.EVENT_BUS);
         DreadDragonsteel.register(NeoForge.EVENT_BUS);
@@ -159,6 +165,7 @@ public final class DreadPatch {
         DevKit.register(NeoForge.EVENT_BUS);
         DreadlandsMusic.register(modBus, NeoForge.EVENT_BUS);
         BossMusic.register(modBus, NeoForge.EVENT_BUS);
+        BossNotch.register(modBus);
         DreadlandsUndead.register(NeoForge.EVENT_BUS);
         DreadwoodSaplings.register(NeoForge.EVENT_BUS);
         Escalation.register(modBus, NeoForge.EVENT_BUS);

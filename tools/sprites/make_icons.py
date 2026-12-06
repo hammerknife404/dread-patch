@@ -578,6 +578,39 @@ def rimefrost_effect():
     return im
 
 
+def hearthblood_effect():
+    """A heart of fire dragon's blood, ember red to a gold core, a flame licking off its top and rime flaking off its
+    sides: warmth that lets healing through Withering Rime (1.0.11)."""
+    im = Image.new("RGBA", (18, 18), (0, 0, 0, 0))
+    deep = (0x7A, 0x14, 0x10)
+    red = (0xC8, 0x2A, 0x18)
+    ember = (0xF0, 0x64, 0x22)
+    gold = (0xFF, 0xC4, 0x4A)
+    core = (0xFF, 0xF0, 0xB0)
+    # Heart: two lobes and a point, rows 5-15.
+    rows = {5: [(4, 7), (10, 13)], 6: [(3, 8), (9, 14)], 7: [(3, 14)], 8: [(3, 14)], 9: [(3, 14)],
+            10: [(4, 13)], 11: [(5, 12)], 12: [(6, 11)], 13: [(7, 10)], 14: [(8, 9)]}
+    for y, spans in rows.items():
+        for x0, x1 in spans:
+            for x in range(x0, x1 + 1):
+                d = math.hypot(x - 7.0, y - 8.5)
+                c = core if d < 1.3 else gold if d < 2.6 else ember if d < 4.2 else red
+                if x >= 12 or y >= 13:
+                    c = deep if c == red else c
+                im.putpixel((x, y), rgba(c))
+    # The lit edge of the left lobe.
+    for x, y in ((5, 5), (4, 6), (4, 7)):
+        im.putpixel((x, y), rgba(ember))
+    # A flame off the top, between the lobes.
+    for x, y, c in ((8, 6, gold), (8, 5, gold), (8, 4, ember), (9, 3, ember), (8, 3, gold), (9, 2, red), (7, 4, ember)):
+        im.putpixel((x, y), rgba(c))
+    # Rime flaking away at its sides.
+    for x, y in ((1, 9), (2, 11), (15, 8), (16, 10), (15, 12)):
+        im.putpixel((x, y), rgba(ICE_LIGHT))
+    outline(im)
+    return im
+
+
 def periodic_noise(width, height, cells_x, cells_y, rnd):
     """Smooth value noise that wraps in both directions, so an animation scrolled through it loops."""
     grid = [[rnd.random() for _ in range(cells_x)] for _ in range(cells_y)]
@@ -984,6 +1017,7 @@ def main():
         "gui/spell_icons/summon_dread_beast.png": summon_dread_beast(),
         "gui/spell_icons/lich_skull.png": lich_skull(),
         "mob_effect/rimefrost.png": rimefrost_effect(),
+        "mob_effect/hearthblood.png": hearthblood_effect(),
         "gui/spell_icons/rimefire_blast.png": rimefire_blast(),
         "gui/spell_icons/sublimate.png": sublimate(),
         "item/syndrigossa_egg.png": syndrigossa_egg(),

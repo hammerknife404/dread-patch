@@ -6,6 +6,7 @@ import io.github.hammerknife404.dreadpatch.DreadPatchConfig;
 import io.github.hammerknife404.dreadpatch.entity.DreadPatrols;
 import io.github.hammerknife404.dreadpatch.magic.DreadlandsSpawning;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -80,6 +81,12 @@ public final class DreadlandsSpawns {
             if (dread && DreadlandsSpawning.comesUp(DreadPatchConfig.iceSpiderOneIn(), roll) && Dreadlands.nearVillage(level, player.blockPosition())) {
                 raiseIceSpiders(level, player, roll, random);
             }
+            if (dread && DreadlandsSpawning.comesUp(DreadPatchConfig.caveUndeadOneIn(), roll)) {
+                raiseCaveUndead(level, player, roll, random);
+            }
+            if (dread && DreadlandsSpawning.comesUp(DreadPatchConfig.caveIceSpiderOneIn(), roll)) {
+                raiseCaveSpider(level, player, random);
+            }
             boolean nearSpire = patrols && Dreadlands.nearSpire(level, player.blockPosition());
             if (patrols && DreadlandsSpawning.comesUp(DreadPatchConfig.patrolOneIn(nearSpire), roll)
                     && !DreadPatrols.patrolNear(level, player.position(), DreadlandsSpawning.patrolSpacing(nearSpire))) {
@@ -124,6 +131,89 @@ public final class DreadlandsSpawns {
             EventHooks.finalizeMobSpawn(mob, level, level.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.NATURAL, null);
             level.addFreshEntityWithPassengers(mob);
         }
+    }
+
+    /**
+     * 1-2 of vanilla's undead on a dark cave floor near the player (1.0.12), as the strays above but underground, never past
+     * {@code cave_undead_cap} of vanilla's undead out of the sky within 64.
+     */
+    private static void raiseCaveUndead(ServerLevel level, ServerPlayer player, Random roll, RandomSource random) {
+        int standing = level.getEntitiesOfClass(Monster.class, player.getBoundingBox().inflate(DreadlandsSpawning.CAP_RANGE),
+                mob -> mob.getType().is(EntityTypeTags.UNDEAD) && !(mob instanceof IDreadMob) && !level.canSeeSky(mob.blockPosition())).size();
+        int count = Math.min(DreadPatchConfig.caveUndeadCap() - standing, 1 + roll.nextInt(2));
+        Vec3 at = count > 0 ? caveFloor(level, player, random) : null;
+        if (at == null) {
+            return;
+        }
+        for (int i = 0; i < count; i++) {
+            EntityType<? extends Monster> type = switch (DreadlandsSpawning.undead(roll.nextInt(DreadlandsSpawning.UNDEAD_WEIGHT))) {
+                case STRAY -> EntityType.STRAY;
+                case ZOMBIE -> EntityType.ZOMBIE;
+                case SKELETON -> EntityType.SKELETON;
+                case ZOMBIE_VILLAGER -> EntityType.ZOMBIE_VILLAGER;
+            };
+            Monster mob = type.create(level);
+            if (mob == null) {
+                continue;
+            }
+            mob.moveTo(at.x, at.y, at.z, random.nextFloat() * 360.0F, 0.0F);
+            if (!level.noCollision(mob)) {
+                mob.discard();
+                continue;
+            }
+            EventHooks.finalizeMobSpawn(mob, level, level.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.NATURAL, null);
+            level.addFreshEntityWithPassengers(mob);
+        }
+    }
+
+    /** A rare ice spider on a dark cave floor near the player (1.0.12), anywhere in the Dreadlands, under the ice spiders' cap. */
+    private static void raiseCaveSpider(ServerLevel level, ServerPlayer player, RandomSource random) {
+        if (!BuiltInRegistries.ENTITY_TYPE.containsKey(ICE_SPIDER)) {
+            return;
+        }
+        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(ICE_SPIDER);
+        if (level.getEntities(type, player.getBoundingBox().inflate(DreadlandsSpawning.CAP_RANGE), entity -> true).size() >= DreadPatchConfig.iceSpiderCap()) {
+            return;
+        }
+        Vec3 at = caveFloor(level, player, random);
+        if (at == null || !(type.create(level) instanceof Mob spider)) {
+            return;
+        }
+        spider.moveTo(at.x, at.y, at.z, random.nextFloat() * 360.0F, 0.0F);
+        if (!level.noCollision(spider)) {
+            spider.discard();
+            return;
+        }
+        EventHooks.finalizeMobSpawn(spider, level, level.getCurrentDifficultyAt(spider.blockPosition()), MobSpawnType.NATURAL, null);
+        level.addFreshEntityWithPassengers(spider);
+    }
+
+    /**
+     * A dark cave floor near the player (1.0.12): dark cave air as the risen take ({@code RisenSpawns.cave}: 12-32 off, within 12
+     * up or down, no sky, block light 7 or less), followed down at most 8 to a sturdy floor, with two clear blocks over it.
+     */
+    @Nullable
+    static Vec3 caveFloor(ServerLevel level, ServerPlayer player, RandomSource random) {
+        for (int attempt = 0; attempt < 4; attempt++) {
+            BlockPos air = RisenSpawns.cave(level, player, random, false);
+            if (air == null) {
+                continue;
+            }
+            for (int down = 0; down <= 8; down++) {
+                BlockPos pos = air.below(down);
+                BlockPos floor = pos.below();
+                if (!level.getBlockState(pos).isAir() || !level.getFluidState(pos).isEmpty()) {
+                    break;
+                }
+                if (level.getBlockState(floor).isFaceSturdy(level, floor, Direction.UP)) {
+                    if (level.getBlockState(pos.above()).isAir()) {
+                        return new Vec3(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+                    }
+                    break;
+                }
+            }
+        }
+        return null;
     }
 
     /** Iron's ice spider, if Iron's has it. */

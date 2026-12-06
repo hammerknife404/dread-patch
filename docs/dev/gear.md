@@ -91,6 +91,23 @@ Part of the notes for agents working here: [CLAUDE.md](../../CLAUDE.md) has the 
 - **Sources:** a thrown potion's or an arrow's effect source is its thrower or shooter, so a player's Withering Rime feeds no one (only the Dread's feed their layer), and the Dread refuse both as ever.
 - **Probed** on the dev server (2026-11-27): each splash lays its effect, long and strong as they should be; a thrall splashed takes none.
 
+## Hearthblood (`effect/HearthbloodEffect`, `registry/DreadPotions`, `magic/DreadDebuffs.healThrough`; 1.0.11)
+
+- **The owner:** "Potion/curios/food - some kind of buff to reduce or negate the negation of healing debuff frome withering rime status"; asked: a potion.
+- **The effect:** beneficial, ember red; under Withering Rime `DreadEvents.onHeal` lets `healThrough(amplifier)` of each heal through (I half, II and up all; none without it). Nothing else.
+- **Brewed:** awkward potion + Ice and Fire's fire dragon blood: I 3:00; redstone 8:00; glowstone II 1:30. Splash, lingering and arrows as vanilla makes them; in the creative tab with the rest. Icon from `make_icons.py` (`hearthblood_effect`).
+- **Probed** (2026-12-05): on a golem at 50 under Withering Rime, Instant Health II healed 0 without it, 4 at I, 8 at II.
+
+## The hidden hunt (`entity/DreadHunt`; 1.0.11)
+
+- **The owner:** "Hidden bonus set dread dreagonsteel armor and queens ragailia - dread summons of the players will now target other hostile dread mobs - including the queens"; asked: the spells' summons and the player's Rimefrost dragon, joining the player's fights. Hidden: no tooltip, not on the wiki.
+- **Who:** a caster wearing four `DreadArmorItem`s of `STEEL` or `QUEEN`, mixed (`hunts`; any living caster, so the smoke test's villager counts). **Hunters:** their bound court members (`playersOwn`: court, phantoms, fish, beasts) and tamed Rimefrost dragons. **Wild:** `RisenDread.dread` and answering to no player (not a bound court member, not owned, not a player's risen while they're online).
+- **Why its own path:** Ice and Fire's dread mobs are `isAlliedTo` every `IDreadMob`, and vanilla's `TargetingConditions` refuses allies, so neither Iron's summon goals nor their `HurtByTargetGoal` ever pick one. So `HuntGoal` (target priority 3, added in `SummonedCourt.onJoin` after it clears the goals, and on a Rimefrost dragon's join) sets the target itself: the wild one its master last hit or was hit by (5 s), the one that hit it, or one within 16 of its master going for them; it holds within 48. `SummonedCourt.stance` takes a wild one for `HOSTILE` for a hunter's court (so `mayFight` lets the hits through). Our own Dread (`DreadPhantom`, `DreadFish`, `RimefrostDragon`) drop their alliance and refusal (`isAlliedTo`, `canAttack`, `shouldTarget`) for a pair `atOdds`. A wild mob hit by a hunter with nothing near to fight (12) turns on it (`LivingDamageEvent.Post`).
+- **Not reached:** Ice and Fire's mobs' own magic or the queen's spells that test `isAlliedTo` still spare the summons; her melee and her court's revenge don't. Wild mobs don't seek a hunter's summons out (`DreadSwarm`, her court's spread skip the Dread): they answer blows.
+- **"Dread Sovereign's Pact"** (1.0.12, `regalia/sovereigns_pact`, hidden until earned, under `complete`; the owner: "The first time the player that has all the queens regailia euqiped kills a wild dread mob it completes the advancement"): `DreadHunt.onDeath`, a wild one's `LivingDeathEvent` whose killer is a player in all four regalia pieces (`DreadRegalia.pieces`, so the winged bodice counts; dragonsteel doesn't) or a hunter of such a player's (their summons or dragon), awards its `impossible` criterion.
+- **Friendly Beacons and a player's summons** (checked 2026-12-05, the owner: "double check if player summoned dread mobs DO get buffs from beacons or other player friendly or allied sources"): they don't, from a beacon set to Friendly: every summons is a monster (`Enemy`), which its `BeaconTargets.of` tests first, so they're Hostile there. Allied potions and spells land (the Dread refuse only Withering Rime, Whiteout, Rimefrost, Wither and infections), though they're undead (`#minecraft:undead`), so Instant Health hurts them and Regeneration never takes, as vanilla has it.
+- **Probed** (2026-12-05): a villager's Summon Court left a wild thrall that hit it be; in a crown and three dragonsteel pieces, its court fell on it.
+
 ## Ice and Fire's lich staff (`item/DreadLichStaff`; 0.87.0)
 
 - **The owner:** "Grant modest related spell buffs plus Level 1 Whiteout and Level 1 Dread Phantom spells/summons"; asked, Ice and Fire's own `iceandfire:lich_staff` (its `LichStaffItem`, a bare `Item` with 100 durability whose `use` looses a `DreadLichSkullEntity`).

@@ -31,4 +31,14 @@ class SoundRulesTest {
         assertEquals(2.0, SoundRules.heardAt(false, 2.0), 1e-9, "anything else is where it is");
         assertEquals(0.5F, SoundRules.muffle(SoundRules.WHITEOUT, SoundRules.heardAt(true, 0.0)), 1e-6, "half in a whiteout");
     }
+
+    @Test
+    void thePlayersStrengthScalesTheWeather() {
+        assertEquals(1.0F, SoundRules.scaled(1.0F, 1.0), 1e-6);
+        assertEquals(0.5F, SoundRules.scaled(1.0F, 0.5), 1e-6);
+        assertEquals(0.0F, SoundRules.scaled(SoundRules.THUNDER, 0.0), 1e-6);
+        assertEquals(1.0F, SoundRules.muffle(SoundRules.scaled(SoundRules.WHITEOUT, 0.0), 16.0), 1e-6, "off: nothing muffled");
+        // Half as hard: a whiteout's sound 16 off keeps a third, not a fifth.
+        assertEquals(1.0F / 3.0F, SoundRules.muffle(SoundRules.scaled(SoundRules.WHITEOUT, 0.5), 16.0), 1e-6);
+    }
 }

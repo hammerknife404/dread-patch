@@ -70,12 +70,13 @@ public final class DreadPatchClient {
         DreadlandsAmbience.register(NeoForge.EVENT_BUS);
         DreadlandsMusicClient.register(NeoForge.EVENT_BUS);
         BossMusicClient.register(NeoForge.EVENT_BUS);
+        BossNotchClient.register(NeoForge.EVENT_BUS);
         DreadKnightCrouch.register(NeoForge.EVENT_BUS);
         ScuttlerWallPose.register(NeoForge.EVENT_BUS);
         DefeatStormClient.register(NeoForge.EVENT_BUS);
         DreadWeatherAlert.register(modBus, NeoForge.EVENT_BUS);
         RisenDreadClient.register(NeoForge.EVENT_BUS);
-        SoundFilters.register(NeoForge.EVENT_BUS);
+        SoundFilters.register(modBus, NeoForge.EVENT_BUS);
         DreadlandsSky.register(modBus, NeoForge.EVENT_BUS);
         ShaderFog.register(NeoForge.EVENT_BUS);
     }

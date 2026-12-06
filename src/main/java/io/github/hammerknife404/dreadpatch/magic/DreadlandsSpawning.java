@@ -62,6 +62,15 @@ public final class DreadlandsSpawning {
      */
     public static final int ICE_SPIDER_ONE_IN = 20;
     public static final int ICE_SPIDER_CAP = 2;
+    /**
+     * Underground (1.0.12, the owner: "Allow more vanilla undead to spawn in caves, along with rare ice spiders"): on the same
+     * roll, one in {@link #CAVE_UNDEAD_ONE_IN} a player of 1-2 of the same undead on a dark cave floor near them, never past
+     * {@link #CAVE_UNDEAD_CAP} undead out of the sky within 64 (their own count, so the surface's don't crowd them out); and one
+     * in {@link #CAVE_ICE_SPIDER_ONE_IN} of an ice spider there, under the ice spiders' cap.
+     */
+    public static final int CAVE_UNDEAD_ONE_IN = 8;
+    public static final int CAVE_UNDEAD_CAP = 4;
+    public static final int CAVE_ICE_SPIDER_ONE_IN = 60;
     public static final double VILLAGE_REACH = 96.0;
     /**
      * An abandoned village's Dread Lich (0.70.0, the owner: "Ice and Fire's Liches Should sometimes spawn in dread

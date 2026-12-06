@@ -40,6 +40,28 @@ public final class DreadFishRules {
     /** A bite's chance of Withering Rime, and how long it lasts (ours). */
     public static final float WITHERING_CHANCE = 0.1F;
     public static final int WITHERING_TICKS = 60;
+    /**
+     * A Rime Wyrm's bite (1.0.18, the owner: "Rimefrost Wyrm dread fish variants invflist withering rimefrost II 50% per bit
+     * refreshing if already infected"): half its bites lay Withering Rime II, for {@link #WITHERING_TICKS} afresh on one
+     * already withering.
+     */
+    public static final float WYRM_WITHERING_CHANCE = 0.5F;
+    public static final int WYRM_WITHERING_AMPLIFIER = 1;
+    /**
+     * A lantern Rime Wyrm's Lich Skull (1.0.18, the owner: "The lantern alpha variant can fire a lich skull level 1 from its
+     * lantern once ever 8 - 24 seconds"): in a fight, its foe in sight, every 160-480 ticks, at the spell's level 1.
+     */
+    public static final int SKULL_LEVEL = 1;
+    public static final int SKULL_MIN_TICKS = 160;
+    public static final int SKULL_SPREAD_TICKS = 320;
+    /**
+     * A fish without a lantern breathes Sublimate (1.0.18, the owner: "The non-lantern dread fish in general can also use
+     * level 1 whiteout ... during pursuits or combat against any number of foes"; asked, Sublimate at level 1): its cone
+     * on its foes in reach, every 160-320 ticks (ours: the spell's own 8 s cooldown, up to twice that).
+     */
+    public static final int SUBLIMATE_LEVEL = 1;
+    public static final int SUBLIMATE_MIN_TICKS = 160;
+    public static final int SUBLIMATE_SPREAD_TICKS = 160;
 
     /** Its aura (in combat only): this far (4, 5 since 0.91.0 at the owner's word), every 3-5 s, its effect 4 s; a Frenzy 4 s once it catches anything (ours). */
     public static final double AURA_RADIUS = 5.0;
@@ -107,6 +129,14 @@ public final class DreadFishRules {
     public static final int CHASMA_SURFACE_ONE_IN = 20;
     /** Never past this many within 64 of the player. */
     public static final int CAP = 4;
+    /**
+     * The deeps (1.0.12, the owner: "Allow more dread fish to spawn in the large underground lakes that spawn near ontop of the
+     * bedrock layers"): with the player within {@link #DEEP_REACH} over the deeps' water, each player's one-in-this chance every
+     * 10 s of a Dread Fish in it (dark water down there, 8-32 off), never past {@link #DEEP_CAP} fish within 64.
+     */
+    public static final int DEEP_ONE_IN = 3;
+    public static final int DEEP_CAP = 8;
+    public static final int DEEP_REACH = 48;
     /** Where: 8-32 blocks off, within 16 up or down. */
     public static final int SEARCH_MIN = 8;
     public static final int SEARCH_MAX = 32;
@@ -215,6 +245,26 @@ public final class DreadFishRules {
 
     public static double bite(double scale) {
         return Math.round(2.0 * (BITE_MIN + (BITE_MAX - BITE_MIN) * growth(scale))) / 2.0;
+    }
+
+    /** A bite's chance of Withering Rime: a Rime Wyrm's ({@code alpha}) or any other's. */
+    public static float witheringChance(boolean alpha) {
+        return alpha ? WYRM_WITHERING_CHANCE : WITHERING_CHANCE;
+    }
+
+    /** A bite's Withering Rime's amplifier: II a Rime Wyrm's, I any other's. */
+    public static int witheringAmplifier(boolean alpha) {
+        return alpha ? WYRM_WITHERING_AMPLIFIER : 0;
+    }
+
+    /** Ticks till a lantern Rime Wyrm's next skull, from a roll in [0, 1). */
+    public static int skullTicks(double roll) {
+        return SKULL_MIN_TICKS + (int) (roll * SKULL_SPREAD_TICKS);
+    }
+
+    /** Ticks till a fish without a lantern breathes Sublimate again, from a roll in [0, 1). */
+    public static int sublimateTicks(double roll) {
+        return SUBLIMATE_MIN_TICKS + (int) (roll * SUBLIMATE_SPREAD_TICKS);
     }
 
     /** Ticks till its next pulse, from a roll in [0, 1). */

@@ -4,7 +4,11 @@ import com.iafenvoy.iceandfire.entity.DragonBaseEntity;
 import com.iafenvoy.iceandfire.entity.util.IDreadMob;
 import io.github.hammerknife404.dreadpatch.effect.RimefrostEffect;
 import io.github.hammerknife404.dreadpatch.magic.DreadFishRules;
+import io.github.hammerknife404.dreadpatch.magic.SkullRules;
+import io.github.hammerknife404.dreadpatch.magic.SublimateRules;
 import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
+import io.github.hammerknife404.dreadpatch.spell.LichSkullSpell;
+import io.github.hammerknife404.dreadpatch.spell.SublimateSpell;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -93,6 +97,10 @@ public class DreadFish extends Monster implements IDreadMob {
     private boolean idle;
     private int frenzy;
     private int lungeCooldown;
+    /** Ticks till a lantern Rime Wyrm's next Lich Skull (1.0.18). */
+    private int skullCooldown = DreadFishRules.SKULL_MIN_TICKS;
+    /** Ticks till a fish without a lantern may breathe Sublimate again (1.0.18). */
+    private int sublimateCooldown = DreadFishRules.SUBLIMATE_MIN_TICKS / 2;
     /** On a client: the tick it last pulsed. */
     private int flaredAt = -1000;
     /** Whether it has its lantern (0.76.0): most don't. Saved as {@code Lantern}; an fish from before had one. */
@@ -309,12 +317,12 @@ public class DreadFish extends Monster implements IDreadMob {
     /** Of the Dread: never at odds with them. */
     @Override
     public boolean isAlliedTo(Entity entity) {
-        return entity instanceof IDreadMob || super.isAlliedTo(entity);
+        return entity instanceof IDreadMob && !DreadHunt.atOdds(this, entity) || super.isAlliedTo(entity);
     }
 
     @Override
     public boolean canAttack(LivingEntity target) {
-        return !RisenDread.dread(target) && super.canAttack(target);
+        return (!RisenDread.dread(target) || DreadHunt.atOdds(this, target)) && super.canAttack(target);
     }
 
     @Override
@@ -410,6 +418,12 @@ public class DreadFish extends Monster implements IDreadMob {
         if (this.lungeCooldown > 0) {
             this.lungeCooldown--;
         }
+        if (this.skullCooldown > 0) {
+            this.skullCooldown--;
+        }
+        if (this.sublimateCooldown > 0) {
+            this.sublimateCooldown--;
+        }
         LivingEntity target = this.getTarget();
         boolean fighting = target != null && target.isAlive() && prey(target);
         if (!fighting) {
@@ -433,6 +447,16 @@ public class DreadFish extends Monster implements IDreadMob {
         if (this.hasLantern() && --this.auraCooldown <= 0) {
             this.auraCooldown = DreadFishRules.auraTicks(this.random.nextDouble());
             this.pulse();
+        }
+        if (this.level() instanceof ServerLevel level) {
+            // A lantern Rime Wyrm's skull from its lantern (1.0.18); a fish without one breathes Sublimate.
+            if (this.hasLantern() && this.isAlpha() && this.skullCooldown <= 0 && this.loosesSkullAt(target)) {
+                this.skullCooldown = DreadFishRules.skullTicks(this.random.nextDouble());
+                this.looseSkull(level, target);
+            }
+            if (!this.hasLantern() && this.sublimateCooldown <= 0 && this.sublimate(level, target)) {
+                this.sublimateCooldown = DreadFishRules.sublimateTicks(this.random.nextDouble());
+            }
         }
         // Only while it's hunting (0.93.0): heading for water instead, its lunges dragged it back each time, so on land near
         // water it shuttled to and fro by its prey without biting (the owner: "they curl up or spazz out still").
@@ -554,19 +578,79 @@ public class DreadFish extends Monster implements IDreadMob {
         return Math.max(DreadFishRules.flareLevel(time - this.flaredAt), flicker);
     }
 
+    private boolean loosesSkullAt(LivingEntity target) {
+        return this.distanceToSqr(target) <= SkullRules.RANGE * SkullRules.RANGE && this.getSensing().hasLineOfSight(target);
+    }
+
+    /**
+     * A lantern Rime Wyrm's Lich Skull (1.0.18): one skull of the spell at level 1, loosed from its lantern at its target,
+     * its lure flaring as it goes.
+     */
+    void looseSkull(ServerLevel level, LivingEntity target) {
+        LichSkullSpell spell = ModRegistries.LICH_SKULL_SPELL.get();
+        LichSkullSpell.loose(level, this, target, this.lantern(), spell.getSpellPower(DreadFishRules.SKULL_LEVEL, this));
+        level.broadcastEntityEvent(this, PULSE_EVENT);
+        Vec3 lure = this.lantern();
+        level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, lure.x, lure.y, lure.z, 6, 0.1, 0.1, 0.1, 0.02);
+        this.playSound(SoundEvents.ZOMBIE_INFECT, 0.75F, 0.8F * this.getVoicePitch());
+    }
+
+    /**
+     * A fish without a lantern breathing Sublimate at level 1 (1.0.18): turned to where its cone takes the most of its foes
+     * (its target among them, and whatever's after it), and cast; the Dread, other Dread Fish among them, are never struck
+     * ({@link RimefireCrown#canHarm}). Whether it breathed.
+     */
+    boolean sublimate(ServerLevel level, LivingEntity target) {
+        int spellLevel = DreadFishRules.SUBLIMATE_LEVEL;
+        double range = SublimateRules.range(spellLevel);
+        if (this.distanceToSqr(target) > range * range || !this.getSensing().hasLineOfSight(target)) {
+            return false;
+        }
+        Vec3 eye = this.getEyePosition();
+        List<LivingEntity> foes = level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(range + 1.0),
+                e -> e.isAlive() && !e.isSpectator() && RimefireCrown.canHarm(this, e) && this.hasLineOfSight(e)
+                        && (e == target || e == this.getLastHurtByMob() || e instanceof Mob mob && mob.getTarget() == this));
+        if (foes.isEmpty()) {
+            return false;
+        }
+        double[][] offsets = new double[foes.size()][];
+        for (int i = 0; i < foes.size(); i++) {
+            Vec3 at = foes.get(i).getBoundingBox().getCenter().subtract(eye);
+            offsets[i] = new double[]{at.x, at.y, at.z, foes.get(i).getBbWidth() * 0.5};
+        }
+        int[] aim = SublimateRules.bestAim(offsets, range);
+        if (aim[0] < 0 || aim[1] < 1) {
+            return false;
+        }
+        Vec3 to = foes.get(aim[0]).getBoundingBox().getCenter().subtract(eye);
+        float yaw = (float) (Mth.atan2(to.z, to.x) * (180.0 / Math.PI)) - 90.0F;
+        float pitch = (float) -(Mth.atan2(to.y, Math.sqrt(to.x * to.x + to.z * to.z)) * (180.0 / Math.PI));
+        this.setYRot(yaw);
+        this.setYHeadRot(yaw);
+        this.setYBodyRot(yaw);
+        this.setXRot(pitch);
+        SublimateSpell spell = ModRegistries.SUBLIMATE_SPELL.get();
+        spell.blast(level, this, spellLevel, spell.getDamage(spellLevel, this));
+        this.playSound(SoundEvents.PLAYER_HURT_FREEZE, 1.0F, 0.8F * this.getVoicePitch());
+        return true;
+    }
+
     /** Its own seed for its lure's flicker and idle cycle: the same on every side. */
     private int seed() {
         return this.getUUID().hashCode();
     }
 
-    /** A bite: its own damage, then a chance of Withering Rime (laid by it, so the queen's siphon passes it by). */
+    /** A bite: its own damage, then a chance of Withering Rime (laid by it, so the queen's siphon passes it by); a Rime Wyrm's, II. */
     @Override
     public boolean doHurtTarget(Entity target) {
         boolean hit = super.doHurtTarget(target);
         if (hit) {
             this.playSound(ModRegistries.DREAD_FISH_BITE.get(), 1.0F, this.getVoicePitch());
-            if (target instanceof LivingEntity living && this.random.nextFloat() < DreadFishRules.WITHERING_CHANCE) {
-                living.addEffect(new MobEffectInstance(ModRegistries.WITHERING_RIME, DreadFishRules.WITHERING_TICKS), this);
+            // A Rime Wyrm's is half its bites, at II (1.0.18); on one already withering it's laid afresh, its full time again.
+            boolean alpha = this.isAlpha();
+            if (target instanceof LivingEntity living && this.random.nextFloat() < DreadFishRules.witheringChance(alpha)) {
+                living.addEffect(new MobEffectInstance(ModRegistries.WITHERING_RIME, DreadFishRules.WITHERING_TICKS,
+                        DreadFishRules.witheringAmplifier(alpha)), this);
             }
         }
         return hit;
@@ -586,6 +670,8 @@ public class DreadFish extends Monster implements IDreadMob {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt("Frenzy", this.frenzy);
+        tag.putInt("SkullCooldown", this.skullCooldown);
+        tag.putInt("SublimateCooldown", this.sublimateCooldown);
         tag.putBoolean("Lantern", this.hasLantern());
     }
 
@@ -593,6 +679,12 @@ public class DreadFish extends Monster implements IDreadMob {
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         this.frenzy = tag.getInt("Frenzy");
+        if (tag.contains("SkullCooldown")) {
+            this.skullCooldown = tag.getInt("SkullCooldown");
+        }
+        if (tag.contains("SublimateCooldown")) {
+            this.sublimateCooldown = tag.getInt("SublimateCooldown");
+        }
         this.setLantern(!tag.contains("Lantern") || tag.getBoolean("Lantern"));
         // An alpha saved before 0.80.0 kept its old bite and hide: its build for its size again.
         this.build(this.getScale());
