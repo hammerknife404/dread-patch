@@ -5,7 +5,7 @@
 **Requires:** Minecraft 1.21.1, NeoForge 21.1.230 or newer, Ice and Fire CE 2.1 (2.1-beta.1 or newer, not 2.2; with Uranus, Jupiter and GeckoLib), and Iron's Spells 'n Spellbooks 1.21.1-3.16.3 or newer. Optional: Better Combat with Better Mob Combat Reimagined (the Dread's swings), JEI (the Rimefrost dragonforge's recipes), Lootr (the Dreadlands' chests per player).
 
 **Known issues**
-- Shader packs draw their own sky, light and fog: under them the Dreadlands' dim cyan sun and moon, its capped sunlight and its storms' fog may not look as intended.
+- Shader packs draw their own sky and light: under them the Dreadlands' dim cyan sun and moon and its capped sunlight show as the pack draws them. The storms', the Rime Chasma's and Whiteout's fog are drawn by Dread Patch under an Iris shader pack (not yet seen in game).
 - A Dread Knight may not reach an iron door that stands in the open rather than at the end of a passage.
 - Ice and Fire CE 2.2 isn't out yet and hasn't been tried, so Dread Patch won't load with it: it leans on Ice and Fire's own classes, and a new Dread Patch will follow 2.2.
 

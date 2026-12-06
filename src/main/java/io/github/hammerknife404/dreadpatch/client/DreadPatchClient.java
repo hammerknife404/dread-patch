@@ -77,6 +77,7 @@ public final class DreadPatchClient {
         RisenDreadClient.register(NeoForge.EVENT_BUS);
         SoundFilters.register(NeoForge.EVENT_BUS);
         DreadlandsSky.register(modBus, NeoForge.EVENT_BUS);
+        ShaderFog.register(NeoForge.EVENT_BUS);
     }
 
     /**

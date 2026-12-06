@@ -148,6 +148,7 @@ public final class WhiteoutClient {
         event.setNearPlaneDistance(Mth.lerp(amount, event.getNearPlaneDistance(), 0.0F));
         event.setFogShape(FogShape.SPHERE);
         event.setCanceled(true);
+        ShaderFog.mark(1.0F);
     }
 
     /** Its fog is snow-grey, as bright as the sky would be: pale by day, dark by night. */
