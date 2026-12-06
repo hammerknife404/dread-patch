@@ -94,8 +94,15 @@ public final class DreadDebuffs {
         return amplifier < 0 ? 0.0F : amplifier == 0 ? 0.5F : 1.0F;
     }
 
-    /** {@code value} to the nearest quarter, at least 0 (1.0.12: the siphon's settings go in quarters). */
-    public static float quarters(double value) {
-        return Math.max(0.0F, Math.round(value * 4.0) / 4.0F);
+    /**
+     * A siphon scale (1.0.13, the owner: "The scale is 0, .25, .5, .75, 1"): {@code value} to the nearest quarter, from 0 to 1.
+     */
+    public static float siphonScale(double value) {
+        return Math.clamp(Math.round(value * 4.0) / 4.0F, 0.0F, 1.0F);
+    }
+
+    /** What a withering tick heals whoever laid it: its base (the queen's 1 / 2 / 3 by difficulty, anyone else's 1) scaled. */
+    public static float siphonHeal(float base, double scale) {
+        return base * siphonScale(scale);
     }
 }

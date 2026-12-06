@@ -570,7 +570,7 @@ def main():
     # (A tick of its withering may have fed it 1 by now, 1.0.6.)
     record("its shooter heals 21% of what they've lost (1.0.4)", 7.2 <= healed <= 8.9, f"caster health {healed}, expected 7.36 (8.36 after a withering tick)")
     # 1.0.6: its Withering Rime feeds a shooter not of the Dread 1 a second on any difficulty (0.25 on Easy in 1.0.3); half
-    # that since 1.0.11 (siphon_heal_scale 0.5).
+    # that since 1.0.11 (bolt_siphon_scale 0.5 since 1.0.13).
     time.sleep(3.0)
     fed = health("@e[tag=smoke_caster,limit=1]")
     record("its withering feeds its shooter 0.5 a second (1.0.11)", fed >= healed + 1.2, f"caster health {healed} -> {fed}, expected about +1.5")

@@ -25,8 +25,8 @@ import java.util.WeakHashMap;
 /**
  * The Dread Queen's Withering Rime feeds her: each withering tick that takes health from someone she
  * afflicted (her bolt, her crown's shrapnel, her sword, Beater's Decree, her husk) heals her a flat
- * amount by difficulty (1 / 2 / 3 on Easy and Peaceful / Normal / Hard until 1.0.11; since 1.0.12 the config's
- * {@code queen_siphon_<difficulty>}), while she's within {@link #RANGE} blocks of them. They lose 1 a tick, as
+ * amount by difficulty ({@link #HEAL_EASY} / {@link #HEAL_NORMAL} / {@link #HEAL_HARD} on Easy and Peaceful / Normal / Hard,
+ * scaled since 1.0.11 by the config, since 1.0.13 {@code queen_siphon_scale_<difficulty>}), while she's within {@link #RANGE} blocks of them. They lose 1 a tick, as
  * under anyone's Withering Rime. The Rime is hers until someone else lays it on them again. Anyone
  * else's feeds no one. (0.13.0 leeched a share of the victim's max health, up to 10 a tick, and she
  * cut through wardens.) Bonded to a Syndrigossa, she shares it with her dragon ({@link SoulTether}). Over several
@@ -55,8 +55,17 @@ public final class RimeSiphon {
      * shooter by {@code bolt_heal_targets} (3); since 1.0.12 (the owner: "Change the Siphon scales into .25's, allowing two values
      * per difficultly basically. The tunning on this needs the fine adjusters for now") what each heals is the config's, in
      * quarters, the queen's and the rest of the Dread's apart on each difficulty ({@code queen_siphon_*}, {@code dread_siphon_*},
-     * {@code bolt_siphon}), 1.0.11's halves by default.
+     * {@code bolt_siphon}), 1.0.11's halves by default. Since 1.0.13 (the owner: "I was not clear - The scale is 0, .25, .5, .75,
+     * 1") those are scales again, of the base heals below, 0 to 1 in quarters ({@code queen_siphon_scale_*},
+     * {@code dread_siphon_scale_*}, {@code bolt_siphon_scale}), 0.5 by default.
      */
+    /** The queen's base heal a tick, per target, by difficulty. */
+    public static final float HEAL_EASY = 1.0F;
+    public static final float HEAL_NORMAL = 2.0F;
+    public static final float HEAL_HARD = 3.0F;
+    /** Any other Dread mob's base heal a tick (1.0.7), and a Withering Rime-Bolt's shooter's (1.0.6). */
+    public static final float DREAD_HEAL = 1.0F;
+    public static final float BOLT_HEAL = 1.0F;
 
 
     /** Server thread only: who laid each living thing's Withering Rime, and whether she was a queen. */
@@ -126,14 +135,19 @@ public final class RimeSiphon {
         return found != null ? found : level.getEntity(layer.id());
     }
 
-    /** What a tick of her withering heals her: the config's, by difficulty (1.0.12). */
+    /** What a tick of her withering heals her: her base by difficulty, scaled by the config's (1.0.13). */
     static float heal(Difficulty difficulty) {
-        return DreadPatchConfig.queenSiphon(difficulty.getId());
+        float base = switch (difficulty) {
+            case HARD -> HEAL_HARD;
+            case NORMAL -> HEAL_NORMAL;
+            default -> HEAL_EASY;
+        };
+        return DreadDebuffs.siphonHeal(base, DreadPatchConfig.queenSiphon(difficulty.getId()));
     }
 
-    /** What a tick of another Dread mob's withering heals it: the config's, by difficulty (1.0.12). */
+    /** What a tick of another Dread mob's withering heals it: its base, scaled by the config's on the difficulty (1.0.13). */
     static float dreadHeal(Difficulty difficulty) {
-        return DreadPatchConfig.dreadSiphon(difficulty.getId());
+        return DreadDebuffs.siphonHeal(DREAD_HEAL, DreadPatchConfig.dreadSiphon(difficulty.getId()));
     }
 
     /**
@@ -175,7 +189,7 @@ public final class RimeSiphon {
                 if (cap > 0 && nearerTargets(level, layer, dread, victim) >= cap) {
                     return;
                 }
-                float heal = layer.dread() ? dreadHeal(level.getDifficulty()) : DreadPatchConfig.boltSiphon();
+                float heal = layer.dread() ? dreadHeal(level.getDifficulty()) : DreadDebuffs.siphonHeal(BOLT_HEAL, DreadPatchConfig.boltSiphon());
                 if (heal <= 0.0F) {
                     return;
                 }

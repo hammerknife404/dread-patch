@@ -81,9 +81,11 @@ public final class DreadPatchConfig {
     /**
      * 1.0.12 (the owner: "Change the Siphon scales into .25's, allowing two values per difficultly basically. The tunning on this
      * needs the fine adjusters for now"): what each withering tick heals, set apart for the queen and the rest of the Dread on
-     * each difficulty and for a bolt's shooter, in quarters. The defaults are 1.0.11's (half the old 1 / 2 / 3, and 1).
+     * each difficulty and for a bolt's shooter, in quarters. Since 1.0.13 (the owner: "I was not clear - The scale is 0, .25, .5,
+     * .75, 1") each is a scale of its base (the queen's 1 / 2 / 3 by difficulty, the rest's 1, a bolt's shooter's 1), 0 to 1 in
+     * quarters; the defaults are 1.0.11's half.
      */
-    public static final double[] DEFAULT_QUEEN_SIPHON = {0.5, 1.0, 1.5};
+    public static final double[] DEFAULT_QUEEN_SIPHON = {0.5, 0.5, 0.5};
     public static final double[] DEFAULT_DREAD_SIPHON = {0.5, 0.5, 0.5};
     public static final double DEFAULT_BOLT_SIPHON = 0.5;
     private static final String[] DIFFICULTIES = {"easy", "normal", "hard"};
@@ -197,17 +199,19 @@ public final class DreadPatchConfig {
         SIPHON_SPLIT = builder.comment("Whether the Dread Queen's heal is shared among those feeding her, so all of them heal her what one would.")
                 .define("siphon_split", false);
         for (int i = 0; i < 3; i++) {
-            QUEEN_SIPHON[i] = builder.comment("What each withering tick of the Dread Queen's Withering Rime heals her on " + DIFFICULTIES[i]
-                            + (i == 0 ? " (and Peaceful)" : "") + ", per target. In quarters: anything else rounds to the nearest 0.25.")
-                    .defineInRange("queen_siphon_" + DIFFICULTIES[i], DEFAULT_QUEEN_SIPHON[i], 0.0, 10.0);
+            QUEEN_SIPHON[i] = builder.comment("How much of her base heal (" + (i + 1) + " a withering tick, per target) the Dread Queen's Withering"
+                            + " Rime heals her on " + DIFFICULTIES[i] + (i == 0 ? " (and Peaceful)" : "") + ": 0, 0.25, 0.5, 0.75 or 1"
+                            + " (anything else rounds to the nearest quarter).")
+                    .defineInRange("queen_siphon_scale_" + DIFFICULTIES[i], DEFAULT_QUEEN_SIPHON[i], 0.0, 1.0);
         }
         for (int i = 0; i < 3; i++) {
-            DREAD_SIPHON[i] = builder.comment("What each withering tick of any other Dread mob's Withering Rime heals it on " + DIFFICULTIES[i]
-                            + (i == 0 ? " (and Peaceful)" : "") + ", per target. In quarters.")
-                    .defineInRange("dread_siphon_" + DIFFICULTIES[i], DEFAULT_DREAD_SIPHON[i], 0.0, 10.0);
+            DREAD_SIPHON[i] = builder.comment("How much of its base heal (1 a withering tick, per target) any other Dread mob's Withering Rime"
+                            + " heals it on " + DIFFICULTIES[i] + (i == 0 ? " (and Peaceful)" : "") + ": 0, 0.25, 0.5, 0.75 or 1.")
+                    .defineInRange("dread_siphon_scale_" + DIFFICULTIES[i], DEFAULT_DREAD_SIPHON[i], 0.0, 1.0);
         }
-        BOLT_SIPHON = builder.comment("What each withering tick of a player's Withering Rime-Bolt heals them, on any difficulty, per target. In quarters.")
-                .defineInRange("bolt_siphon", DEFAULT_BOLT_SIPHON, 0.0, 10.0);
+        BOLT_SIPHON = builder.comment("How much of their base heal (1 a withering tick, per target) a player's Withering Rime-Bolt heals them,"
+                        + " on any difficulty: 0, 0.25, 0.5, 0.75 or 1.")
+                .defineInRange("bolt_siphon_scale", DEFAULT_BOLT_SIPHON, 0.0, 1.0);
         BOLT_HEAL_TARGETS = builder.comment("How many of those a player's Withering Rime-Bolts are withering feed them at once, the nearest first. 0: every one.")
                 .defineInRange("bolt_heal_targets", DEFAULT_BOLT_HEAL_TARGETS, 0, 64);
         builder.pop();
@@ -410,21 +414,21 @@ public final class DreadPatchConfig {
         return SPEC.isLoaded() ? SIPHON_TARGETS.get() : DEFAULT_SIPHON_TARGETS;
     }
 
-    /** What a withering tick heals the queen on difficulty {@code id} (0 Peaceful to 3 Hard), in quarters. */
+    /** The queen's siphon scale on difficulty {@code id} (0 Peaceful to 3 Hard): 0 to 1 in quarters (1.0.13). */
     public static float queenSiphon(int id) {
         int i = Math.max(0, id - 1);
-        return DreadDebuffs.quarters(SPEC.isLoaded() ? QUEEN_SIPHON[i].get() : DEFAULT_QUEEN_SIPHON[i]);
+        return DreadDebuffs.siphonScale(SPEC.isLoaded() ? QUEEN_SIPHON[i].get() : DEFAULT_QUEEN_SIPHON[i]);
     }
 
     /** The same for any other Dread mob. */
     public static float dreadSiphon(int id) {
         int i = Math.max(0, id - 1);
-        return DreadDebuffs.quarters(SPEC.isLoaded() ? DREAD_SIPHON[i].get() : DEFAULT_DREAD_SIPHON[i]);
+        return DreadDebuffs.siphonScale(SPEC.isLoaded() ? DREAD_SIPHON[i].get() : DEFAULT_DREAD_SIPHON[i]);
     }
 
     /** The same for a bolt's shooter not of the Dread. */
     public static float boltSiphon() {
-        return DreadDebuffs.quarters(SPEC.isLoaded() ? BOLT_SIPHON.get() : DEFAULT_BOLT_SIPHON);
+        return DreadDebuffs.siphonScale(SPEC.isLoaded() ? BOLT_SIPHON.get() : DEFAULT_BOLT_SIPHON);
     }
 
     public static int boltHealTargets() {
