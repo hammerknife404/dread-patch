@@ -84,11 +84,22 @@ class DreadDebuffsTest {
     }
 
     @Test
-    void siphonSettingsGoInQuarters() {
-        Assertions.assertEquals(0.5F, DreadDebuffs.quarters(0.5));
-        Assertions.assertEquals(0.75F, DreadDebuffs.quarters(0.8));
-        Assertions.assertEquals(1.25F, DreadDebuffs.quarters(1.2));
-        Assertions.assertEquals(0.0F, DreadDebuffs.quarters(0.1));
-        Assertions.assertEquals(0.0F, DreadDebuffs.quarters(-1.0));
+    void siphonScalesGoInQuartersFromNoneToAll() {
+        Assertions.assertEquals(0.5F, DreadDebuffs.siphonScale(0.5));
+        Assertions.assertEquals(0.75F, DreadDebuffs.siphonScale(0.8));
+        Assertions.assertEquals(0.25F, DreadDebuffs.siphonScale(0.2));
+        Assertions.assertEquals(0.0F, DreadDebuffs.siphonScale(0.1));
+        Assertions.assertEquals(1.0F, DreadDebuffs.siphonScale(1.5));
+        Assertions.assertEquals(0.0F, DreadDebuffs.siphonScale(-1.0));
+    }
+
+    @Test
+    void siphonHealIsItsBaseScaled() {
+        // The queen's base on Hard is 3: a quarter of it, three quarters, all of it.
+        Assertions.assertEquals(0.75F, DreadDebuffs.siphonHeal(3.0F, 0.25));
+        Assertions.assertEquals(2.25F, DreadDebuffs.siphonHeal(3.0F, 0.75));
+        Assertions.assertEquals(3.0F, DreadDebuffs.siphonHeal(3.0F, 1.0));
+        Assertions.assertEquals(0.5F, DreadDebuffs.siphonHeal(1.0F, 0.5));
+        Assertions.assertEquals(0.0F, DreadDebuffs.siphonHeal(2.0F, 0.0));
     }
 }

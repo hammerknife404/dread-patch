@@ -72,13 +72,13 @@ How Withering Rime heals whoever laid it (the Dread Queen, every other Dread mob
 |---|---|---|
 | `siphon_max_targets` | `5` | How many of those the Dread Queen or any other Dread mob is withering feed it at once, the nearest first. 0 for every one. |
 | `siphon_split` | `false` | The Dread Queen's heal is shared among those feeding her, so all of them heal her what one would. |
-| `queen_siphon_easy` | `0.5` | What each withering tick of the Dread Queen's Withering Rime heals her on Easy (and Peaceful), for each target. In quarters: anything else rounds to the nearest 0.25. |
-| `queen_siphon_normal` | `1.0` | The same on Normal. |
-| `queen_siphon_hard` | `1.5` | The same on Hard. |
-| `dread_siphon_easy` | `0.5` | What each withering tick of any other Dread mob's Withering Rime heals it on Easy (and Peaceful), for each target. In quarters. |
-| `dread_siphon_normal` | `0.5` | The same on Normal. |
-| `dread_siphon_hard` | `0.5` | The same on Hard. |
-| `bolt_siphon` | `0.5` | What each withering tick of your Withering Rime-Bolt heals you, on any difficulty, for each target. In quarters. |
+| `queen_siphon_scale_easy` | `0.5` | How much of her base heal the Dread Queen's Withering Rime heals her on Easy (and Peaceful): her base is 1 a withering tick for each target. 0, 0.25, 0.5, 0.75 or 1 (anything else rounds to the nearest quarter); 0 for none. |
+| `queen_siphon_scale_normal` | `0.5` | The same on Normal, of a base of 2. |
+| `queen_siphon_scale_hard` | `0.5` | The same on Hard, of a base of 3. |
+| `dread_siphon_scale_easy` | `0.5` | How much of its base heal (1 a withering tick, for each target) any other Dread mob's Withering Rime heals it on Easy (and Peaceful). 0, 0.25, 0.5, 0.75 or 1. |
+| `dread_siphon_scale_normal` | `0.5` | The same on Normal. |
+| `dread_siphon_scale_hard` | `0.5` | The same on Hard. |
+| `bolt_siphon_scale` | `0.5` | How much of your base heal (1 a withering tick, for each target) your Withering Rime-Bolt heals you, on any difficulty. 0, 0.25, 0.5, 0.75 or 1. |
 | `bolt_heal_targets` | `3` | How many of those a player's Withering Rime-Bolts are withering feed them at once, the nearest first. 0 for every one. |
 
 ## `[regalia]`
