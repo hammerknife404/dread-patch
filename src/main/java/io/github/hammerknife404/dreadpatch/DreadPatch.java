@@ -15,6 +15,7 @@ import io.github.hammerknife404.dreadpatch.entity.DreadFeeding;
 import io.github.hammerknife404.dreadpatch.entity.DreadFish;
 import io.github.hammerknife404.dreadpatch.entity.DreadGate;
 import io.github.hammerknife404.dreadpatch.entity.DreadKnights;
+import io.github.hammerknife404.dreadpatch.entity.Ducking;
 import io.github.hammerknife404.dreadpatch.entity.DreadLeaps;
 import io.github.hammerknife404.dreadpatch.entity.DreadLichCasting;
 import io.github.hammerknife404.dreadpatch.entity.DreadPatrols;
@@ -134,6 +135,7 @@ public final class DreadPatch {
         io.github.hammerknife404.dreadpatch.entity.DreadGear.register(NeoForge.EVENT_BUS);
         ScuttlerWebs.register(NeoForge.EVENT_BUS);
         DreadKnights.register(NeoForge.EVENT_BUS);
+        Ducking.register(NeoForge.EVENT_BUS);
         WhiteoutDominion.register(NeoForge.EVENT_BUS);
         DreadGate.register(NeoForge.EVENT_BUS);
         SummonedCourt.register(NeoForge.EVENT_BUS);

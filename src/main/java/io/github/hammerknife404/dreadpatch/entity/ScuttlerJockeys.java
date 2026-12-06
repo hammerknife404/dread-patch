@@ -97,7 +97,7 @@ public final class ScuttlerJockeys {
     private static void onSize(EntityEvent.Size event) {
         if (event.getEntity() instanceof Mob mob && rider(mob)) {
             event.setNewSize(event.getNewSize().withAttachments(EntityAttachments.builder()
-                    .attach(EntityAttachment.VEHICLE, 0.0F, -JockeyRules.RIDING_OFFSET * mob.getScale(), 0.0F)));
+                    .attach(EntityAttachment.VEHICLE, 0.0F, -JockeyRules.RIDING_OFFSET * mob.getScale() + Ducking.seatDrop(mob, event.getPose()), 0.0F)));
         }
     }
 

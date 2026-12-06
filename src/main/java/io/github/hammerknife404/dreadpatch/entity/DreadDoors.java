@@ -69,7 +69,7 @@ public final class DreadDoors {
             Mob mob = (Mob) event.getEntity();
             if (mob instanceof IDreadMob && mob.getNavigation().getClass() == GroundPathNavigation.class) {
                 // Ours, to plan through fence gates (1.0.8); a knight's and the queen's are ours already, one that climbs its own.
-                Ducking.install(mob, false);
+                Ducking.install(mob, Ducking.ducks(mob));
             }
             mob.goalSelector.addGoal(1, new BreakDoorGoal(mob, DreadPatchConfig::dreadBreakDoors));
             mob.goalSelector.addGoal(1, new GateGoal(mob));

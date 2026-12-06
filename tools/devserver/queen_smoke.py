@@ -3939,6 +3939,81 @@ def main():
     rcon.run("kill 0000004b-0000-004b-0000-004b00000003")
     rcon.run("kill 0000004b-0000-004b-0000-004b00000009")
     rcon.run("fill 100 219 -6 125 224 4 minecraft:air")
+    # 1.0.20: thralls and ghouls duck as a player does (1.5), down a tunnel 1.5 high (top slabs over a 1-block gap),
+    # 1 wide and 11 long, to a zombie at its end that provokes them; a Dread Horse ducks into 2 blocks, and ridden
+    # by a knight the two duck into 3 (standing, 3.8).
+    def uuid(n):
+        return f"0000004c-0000-004c-0000-004c{n:08x}"
+
+    def pos_of(n):
+        m = re.search(r"\[([-0-9.]+)d, ([-0-9.]+)d, ([-0-9.]+)d\]", rcon.run(f"data get entity {uuid(n)} Pos"))
+        return tuple(float(v) for v in m.groups()) if m else None
+
+    for kind, n in (("iceandfire:dread_thrall", 1), ("iceandfire:dread_ghoul", 2)):
+        rcon.run("fill 100 218 -6 125 224 4 minecraft:stone")
+        rcon.run("fill 101 219 -5 106 222 3 minecraft:air")
+        rcon.run("fill 107 219 -1 117 219 -1 minecraft:air")
+        rcon.run("fill 107 220 -1 117 220 -1 minecraft:smooth_stone_slab[type=top]")
+        time.sleep(0.5)
+        rcon.run('summon minecraft:zombie 117.5 219 -0.5 {UUID:[I;76,76,76,9],NoAI:1b,PersistenceRequired:1b,Silent:1b,'
+                 'active_effects:[{id:"minecraft:resistance",amplifier:4b,duration:99999}]}')
+        rcon.run(f'summon {kind} 102.5 219 -0.5 {{UUID:[I;76,76,76,{n}],PersistenceRequired:1b,Silent:1b}}')
+        time.sleep(0.5)
+        rcon.run(f"damage {uuid(n)} 1 minecraft:mob_attack by {uuid(9)}")
+        walked = None
+        for tick in range(60):
+            time.sleep(0.5)
+            at = pos_of(n)
+            if tick == 8 and at and at[0] < 107.0:
+                # A ghoul now and then loses its zombie in the room (probed): provoked again.
+                rcon.run(f"damage {uuid(n)} 1 minecraft:mob_attack by {uuid(9)}")
+            if at and at[0] >= 113.0:
+                walked = at
+                break
+        record(f"a {kind.split(':')[1].replace('_', ' ')} walks crouched down a 1.5-high tunnel (1.0.20)", walked is not None,
+               f"at {pos_of(n)} after 30 s (tunnel 107-117)")
+        rcon.run(f"kill {uuid(n)}")
+        rcon.run(f"kill {uuid(9)}")
+    rcon.run("fill 100 219 -6 125 224 4 minecraft:air")
+
+    # A Dread Horse (grown 2.4 tall) in a sealed 2-high tunnel crouches under 2; in the open it stands.
+    rcon.run("fill 100 218 -6 125 224 4 minecraft:stone")
+    rcon.run("fill 101 219 -3 110 220 1 minecraft:air")
+    rcon.run("fill 112 219 -3 122 221 1 minecraft:air")
+    time.sleep(0.5)
+    rcon.run('summon iceandfire:dread_horse 105.5 219 -0.5 {UUID:[I;76,76,76,3],NoAI:1b,PersistenceRequired:1b,Silent:1b}')
+    rcon.run('summon iceandfire:dread_horse 100.5 226 10.5 {UUID:[I;76,76,76,4],NoAI:1b,PersistenceRequired:1b,Silent:1b}')
+    time.sleep(2.0)
+    low = rcon.run(f"execute positioned 101 220.85 -3 if entity @e[nbt={{UUID:[I;76,76,76,3]}},dx=9,dy=0,dz=4]")
+    record("a Dread Horse ducks into a 2-high tunnel (1.0.20)", "Test failed" in low, low.strip())
+    tall = rcon.run(f"execute positioned 99 228.3 9 if entity @e[nbt={{UUID:[I;76,76,76,4]}},dx=4,dy=0,dz=4]")
+    record("and stands in the open", "Test passed" in tall, tall.strip())
+    rcon.run(f"kill {uuid(3)}")
+    rcon.run(f"kill {uuid(4)}")
+    # The largest dread scuttler (size 1.65, 2.15 tall) ducks into the same tunnel, under 1.55.
+    rcon.run('summon iceandfire:dread_scuttler 105.5 219 -0.5 {UUID:[I;76,76,76,10],NoAI:1b,PersistenceRequired:1b,Silent:1b,Scale:1.65f}')
+    time.sleep(2.0)
+    low = rcon.run("execute positioned 101 220.55 -3 if entity @e[nbt={UUID:[I;76,76,76,10]},dx=9,dy=0,dz=4]")
+    record("the largest dread scuttler ducks into a 2-high tunnel (1.0.20)", "Test failed" in low, low.strip())
+    rcon.run(f"kill {uuid(10)}")
+    # Ridden by a knight in a 3-high room: the two duck (the knight's box under 3, still in the saddle, sitting deeper).
+    rcon.run('summon iceandfire:dread_horse 116.5 219 -0.5 {UUID:[I;76,76,76,5],NoAI:1b,PersistenceRequired:1b,Silent:1b,'
+             'Passengers:[{id:"iceandfire:dread_knight",UUID:[I;76,76,76,6],PersistenceRequired:1b,Silent:1b,NoAI:1b}]}')
+    rcon.run('summon iceandfire:dread_horse 100.5 226 10.5 {UUID:[I;76,76,76,7],NoAI:1b,PersistenceRequired:1b,Silent:1b,'
+             'Passengers:[{id:"iceandfire:dread_knight",UUID:[I;76,76,76,8],PersistenceRequired:1b,Silent:1b,NoAI:1b}]}')
+    time.sleep(2.0)
+    horse, knight = pos_of(5), pos_of(6)
+    under = rcon.run(f"execute positioned 112 221.9 -3 if entity @e[nbt={{UUID:[I;76,76,76,6]}},dx=10,dy=0,dz=4]")
+    seat = knight[1] - horse[1] if horse and knight else None
+    open_seat = (pos_of(8)[1] - pos_of(7)[1]) if pos_of(7) and pos_of(8) else None
+    record("a knight on its Dread Horse ducks with it in a 3-high room (1.0.20)", "Test failed" in under and seat is not None and seat < 0.8,
+           f"{under.strip()}; seat {seat}")
+    record("and sits up in the open", open_seat is not None and 1.0 < open_seat < 1.3, f"seat {open_seat}")
+    ridden = rcon.run(f"execute as {uuid(6)} on vehicle if entity @s[type=iceandfire:dread_horse]")
+    record("still in the saddle", "Test passed" in ridden, ridden.strip())
+    for n in (6, 5, 8, 7):
+        rcon.run(f"kill {uuid(n)}")
+    rcon.run("fill 100 219 -6 125 224 4 minecraft:air")
     # - (0.75.1) a scuttler notices what's 24 off and is 10% faster (Ice and Fire's 12 and 0.34);
     rcon.run('summon iceandfire:dread_scuttler 120.5 219 10.5 {UUID:[I;75,75,75,5],NoAI:1b,PersistenceRequired:1b,Silent:1b}')
     check("a dread scuttler notices what's 24 blocks off", "attribute 0000004b-0000-004b-0000-004b00000005 minecraft:generic.follow_range get", "is 24.0")
