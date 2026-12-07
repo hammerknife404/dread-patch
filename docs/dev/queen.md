@@ -135,6 +135,7 @@ Part of the notes for agents working here: [CLAUDE.md](../../CLAUDE.md) has the 
 - At its target 3–12 blocks off, in sight, every 60–80 ticks. The next time is kept in its persistent data.
 - Not while it's rising.
 - It runs from `EntityTickEvent.Post`, since the class is Ice and Fire's.
+- **Dread Liches too** (1.0.21, the owner: "Dread Liches can fire a weaker withering rimebolt attack scaled like the scuttlers but on roughly double the cooldown so its lich skulls remain its primary attack. Its withering rimbebolt can heal its dread lich caster"): the same bolt (`spit`), every 120-160 ticks (its skulls every 100), 3-16 blocks off (it keeps its distance), not while rising, a lower cast sound. The bolt heals its shooter on a hit and its Withering Rime feeds them (`WitheringRimeBolt`), so a lich's heals the lich. Probed: 2-3 bolts in 15 s beside its one skull a cast, healing it from 10.
 
 **Scuttler webs** (`entity/ScuttlerWebs`, `entity/ScuttlerWeb`, `block/DreadWebBlock`, `magic/WebRules`; 0.75.0)
 - **The owner** (Feature_Dump_11-24): "Scuttler Web Shots: Implemented via temporary/self-cleaning web or snare projectiles so arenas and bases aren't permanently choked with cobwebs, tuned to avoid frustrating movement stunlock."
