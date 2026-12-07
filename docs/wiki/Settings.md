@@ -20,7 +20,7 @@ In the **Config** screen the settings are grouped as below, with the longer grou
 
 ## Withering Rime's siphon: `[siphon]`
 
-How Withering Rime heals whoever laid it (the Dread Queen, every other Dread mob, a Withering Rime-Bolt's shooter) each time it withers someone. Each heal is a scale of a base heal: 0, 0.25, 0.5, 0.75 or 1 (anything else rounds to the nearest quarter); 0 for none.
+How Withering Rime heals whoever laid it (the Dread Queen, every other Dread mob, a Withering Rime-Bolt's shooter) each time it withers someone. Each heal is a scale of a base heal: 0, 0.25, 0.5, 0.75 or 1 (anything else rounds to the nearest quarter); 0 for none. In the in-game config screen each is a slider that steps by a quarter.
 
 | Option | Default | What it does |
 |---|---|---|

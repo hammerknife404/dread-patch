@@ -66,7 +66,7 @@ public final class DreadPatchClient {
         // The server config in the mods list's Config button (0.50.0): NeoForge's own screen; every value is read
         // where it's used, so a change applies at once.
         container.registerConfig(ModConfig.Type.CLIENT, DreadPatchClientConfig.SPEC);
-        container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+        container.registerExtensionPoint(IConfigScreenFactory.class, DreadConfigScreen::create);
         DreadlandsClient.register(NeoForge.EVENT_BUS);
         DreadlandsAmbience.register(NeoForge.EVENT_BUS);
         DreadlandsMusicClient.register(NeoForge.EVENT_BUS);
