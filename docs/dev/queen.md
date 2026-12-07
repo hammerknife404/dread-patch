@@ -150,6 +150,10 @@ Part of the notes for agents working here: [CLAUDE.md](../../CLAUDE.md) has the 
 - **Not on ceilings:** a scuttler with a player on it doesn't cling (`ScuttlerCeilings`): its steering would fight the crawl.
 - **Not probed:** a player's riding needs a client (testing.md).
 
+**Christmas hats** (1.0.24; `client/SantaHats`, `magic/HatRules`, `christmas_hats` under `[holidays]`). The owner: "For holiday xmas spirit, add a toggle to let some dread mobs spawn wearing christmas themed gear variants, including red or green santa hats. Rimefrost dragons too just keep the scale under control, it can be a little comically small haha"; asked how far, "Hats only".
+- **Who:** with it on (off by default), 35 in 100 of the thralls, ghouls, knights, liches, scuttlers, beasts and Rimefrost dragons, and always the queen and Syndrigossa; red or green. Read from each one's UUID (`HatRules`, mixed), so every client agrees with nothing sent, a mob keeps its hat through saves, and turning it on gives the ones already about theirs. The value is a server one: NeoForge sends server configs to clients.
+- **Drawn** on `RenderLivingEvent.Post` at highest priority (inside our own poses: a ducking lean, a scuttler on a wall or ceiling, popped after). Not part of any model (Ice and Fire's are its own): set by the eyes, turned with the head's yaw and pitch; a scuttler's and beast's forward of its eyes by its width, tipped back; a Rimefrost dragon's on Ice and Fire's `getHeadPosition` (its breath's), 0.6 across whatever its size. Boxes in vertex colours on a 2 × 2 white `DynamicTexture` (`dreadpatch:dynamic/santa_hat`): a white brim, five tiers drooping back, a white pompom.
+
 **Scuttler bolts** (`entity/ScuttlerBolts`)
 - Every Ice and Fire `DreadScuttlerEntity` spits a weak bolt: 3 + 4% (12% of missing health since 1.0.3, the execute, `spells.md`), and 2 s of rime.
 - At its target 3–12 blocks off, in sight, every 60–80 ticks. The next time is kept in its persistent data.

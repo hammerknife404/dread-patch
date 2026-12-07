@@ -63,6 +63,7 @@ public final class DreadPatchConfig {
     private static final ModConfigSpec.BooleanValue DREAD_WEATHER_COLD;
     private static final ModConfigSpec.BooleanValue DREAD_WEATHER_ANYWHERE;
     private static final ModConfigSpec.BooleanValue BREAK_DOORS;
+    private static final ModConfigSpec.BooleanValue CHRISTMAS_HATS;
     private static final ModConfigSpec.EnumValue<Difficulty> BREAK_DOORS_FROM;
     private static final ModConfigSpec.BooleanValue BREAK_IRON_DOORS;
     private static final ModConfigSpec.IntValue DREAD_WEATHER_ONE_IN;
@@ -261,6 +262,11 @@ public final class DreadPatchConfig {
                 "to ice, packed ice, then blue ice, a third of this many minutes of game time each (sleeping doesn't skip it). 20: a day. 0: never.")
                 .defineInRange("dread_light_freeze_minutes", ColdRules.DEFAULT_MINUTES, 0.0, 100000.0);
         builder.pop();
+        builder.comment("Seasonal touches.").push("holidays");
+        CHRISTMAS_HATS = builder.comment("Christmas: about a third of the Dread (thralls, ghouls, knights, liches, scuttlers, beasts) and of the Rimefrost",
+                "dragons wear a red or green santa hat, and the Dread Queen and Syndrigossa always. Only drawn: nothing drops or changes.")
+                .define("christmas_hats", false);
+        builder.pop();
         builder.comment("Other mods.").push("compat");
         INFECTION_MODS = builder.comment("Mods whose effects the Dread (and the Rimefrost dragons, the queen and the risen) never take, by mod id:",
                         "infection and body-conversion mods, which convert what they infect. Their effects simply don't land.")
@@ -366,6 +372,11 @@ public final class DreadPatchConfig {
     }
 
     /** Whether the Dread break wooden doors at {@code difficulty} (0.96.0). */
+    /** Whether the Dread wear Christmas hats (1.0.24): a server value, which NeoForge sends its clients. */
+    public static boolean christmasHats() {
+        return SPEC.isLoaded() && CHRISTMAS_HATS.get();
+    }
+
     public static boolean dreadBreakDoors(Difficulty difficulty) {
         boolean on = !SPEC.isLoaded() || BREAK_DOORS.get();
         Difficulty from = SPEC.isLoaded() ? BREAK_DOORS_FROM.get() : Difficulty.HARD;
