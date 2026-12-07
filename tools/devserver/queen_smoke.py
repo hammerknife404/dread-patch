@@ -4136,6 +4136,91 @@ def main():
     rcon.run("kill @e[type=iceandfire:dread_beast,x=100,y=215,z=-8,dx=26,dy=10,dz=14]")
     valid = bool(sizes) and all(s == 0.75 or 1.2 <= s <= 1.35 for s in sizes)
     record("Summon Dread Beast's beasts are small or now and then large (1.0.23)", valid and any(s >= 1.2 for s in sizes), f"sizes {sizes}")
+
+    # 1.0.25 (the owner: "Scuttlers should treat vertical or when upside down 1 block tall or less obstacles to be
+    # walked over with spider climbing"): a scuttler on a ceiling steps down onto a lower ceiling ahead (a block) and up onto a higher one, still
+    # clinging, rather than letting go; the room's ceiling at 224, a block lower (223) from x 110 on.
+    def spos(n):
+        m = re.search(r"\[([-0-9.]+)d, ([-0-9.]+)d, ([-0-9.]+)d\]", rcon.run(f"data get entity 0000004f-0000-004f-0000-004f{n:08x} Pos"))
+        return tuple(float(v) for v in m.groups()) if m else None
+
+    rcon.run("fill 100 218 -6 125 225 4 minecraft:stone")
+    rcon.run("fill 101 219 -5 124 223 3 minecraft:air")
+    rcon.run("fill 110 223 -5 124 223 3 minecraft:stone")
+    for n, x, y, prey in ((1, 103.5, 222.65, 113.5), (3, 115.5, 221.65, 104.5)):
+        rcon.run(f'summon iceandfire:dread_scuttler {x} {y} -0.5 {{UUID:[I;79,79,79,{n}],PersistenceRequired:1b,Silent:1b,Scale:1.0f}}')
+        time.sleep(1.5)
+        rcon.run(f'summon minecraft:zombie {prey} 219 -0.5 {{UUID:[I;79,79,79,{n + 1}],NoAI:1b,PersistenceRequired:1b,Silent:1b,'
+                 'active_effects:[{id:"minecraft:resistance",amplifier:4b,duration:99999}]}')
+        stepped = None
+        track = []
+        for _ in range(40):
+            time.sleep(0.5)
+            at = spos(n)
+            track.append(at)
+            if not at:
+                break
+            if n == 1 and at[0] > 110.0 and 221.3 < at[1] < 222.0 or n == 3 and at[0] < 109.2 and at[1] > 222.3:
+                stepped = at
+                break
+            if at[1] < 220.5:
+                break
+        label = ("a scuttler on a ceiling steps down onto a lower one ahead (1.0.25)" if n == 1
+                 else "and up onto a higher one, still clinging (1.0.25)")
+        record(label, stepped is not None, f"track {track[:14]}")
+        rcon.run(f"kill 0000004f-0000-004f-0000-004f{n:08x}")
+        rcon.run(f"kill 0000004f-0000-004f-0000-004f{n + 1:08x}")
+    rcon.run("fill 100 219 -6 125 225 4 minecraft:air")
+    rcon.run("fill 100 218 -6 125 218 4 minecraft:stone")
+
+    # A wall with a ledge jutting a block over it at 223, and something to hunt on top: a scuttler climbs out round the
+    # ledge, rather than clinging under it. Twice at most: now and then one wanders off rather than going for it.
+    rcon.run("fill 112 219 -5 115 226 3 minecraft:stone")
+    rcon.run("fill 111 223 -5 111 223 3 minecraft:stone")
+    rcon.run('summon minecraft:zombie 113.5 227 -0.5 {UUID:[I;79,79,79,6],NoAI:1b,PersistenceRequired:1b,Silent:1b,active_effects:[{id:"minecraft:resistance",amplifier:4b,duration:99999}]}')
+    over = None
+    for _ in range(2):
+        rcon.run('summon iceandfire:dread_scuttler 106.5 219 -0.5 {UUID:[I;79,79,79,5],PersistenceRequired:1b,Silent:1b,Scale:1.0f}')
+        track = []
+        for _ in range(40):
+            time.sleep(0.5)
+            at = spos(5)
+            track.append(at and tuple(round(v, 2) for v in at))
+            if at and at[1] > 224.0:
+                over = at
+                break
+        rcon.run("kill 0000004f-0000-004f-0000-004f00000005")
+        if over:
+            break
+    record("a scuttler climbing a wall crawls out round a ledge a block deep (1.0.25)", over is not None, f"track {track}")
+    rcon.run("kill 0000004f-0000-004f-0000-004f00000006")
+    rcon.run("fill 100 219 -6 125 230 4 minecraft:air")
+    rcon.run("fill 100 218 -6 125 218 4 minecraft:stone")
+
+    # Powder snow in patches (1.0.25): the patch feature turns a snow floor's top two blocks to powder snow.
+    rcon.run("fill 100 216 -6 112 218 4 minecraft:snow_block")
+    out = rcon.run("place feature dreadpatch:powder_snow_patch 106 219 -1")
+    swapped = re.search(r"Successfully filled (\d+)", rcon.run("fill 100 216 -6 112 218 4 minecraft:snow_block replace minecraft:powder_snow"))
+    record("the powder snow patch lays powder snow in a snow floor (1.0.25)", swapped is not None and int(swapped.group(1)) >= 10,
+           f"{out.strip()}; {swapped.group(0) if swapped else 'none'}")
+    rcon.run("fill 100 216 -6 112 218 4 minecraft:stone")
+    check("storms drift powder snow in, one in 20 a second by default (1.0.25)", "dreadpatch config storm_powder_snow", "20")
+
+    # Shatter-Spine's shrapnel (1.0.25): a core bursting on the floor throws its shards up and out.
+    rcon.run('summon dreadpatch:shatter_spine_grenade 106.5 219.6 -0.5 {Motion:[0.0d,-0.5d,0.0d]}')
+    time.sleep(0.15)
+    rising = falling = 0
+    for line in rcon.run("execute as @e[type=dreadpatch:shatter_spine_shard] run data get entity @s Motion[1]").splitlines():
+        m = re.search(r"data: (-?[0-9.E-]+)d", line)
+        if m:
+            if float(m.group(1)) > 0.0:
+                rising += 1
+            else:
+                falling += 1
+    record("Shatter-Spine's shards fly up and out from a burst on the ground (1.0.25)", rising >= 3 and falling <= 1,
+           f"{rising} rising, {falling} falling")
+    time.sleep(2.0)
+    rcon.run("kill @e[type=dreadpatch:shatter_spine_shard]")
     # - (0.75.1) a scuttler notices what's 24 off and is 10% faster (Ice and Fire's 12 and 0.34);
     rcon.run('summon iceandfire:dread_scuttler 120.5 219 10.5 {UUID:[I;75,75,75,5],NoAI:1b,PersistenceRequired:1b,Silent:1b}')
     check("a dread scuttler notices what's 24 blocks off", "attribute 0000004b-0000-004b-0000-004b00000005 minecraft:generic.follow_range get", "is 24.0")

@@ -5,6 +5,7 @@ import io.github.hammerknife404.dreadpatch.magic.ShatterSpineRules;
 import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import io.redspace.ironsspellbooks.particle.BlastwaveParticleOptions;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -27,8 +28,8 @@ import org.joml.Vector3f;
 /**
  * The player's Shatter-Spine (1.0.19, {@code ShatterSpineSpell}): the dragons' core as a mid-range icy grenade,
  * lobbed under gravity ({@link ShatterSpineRules}). It bursts on touching anything, a block or anyone the
- * thrower may harm, or after {@link ShatterSpineRules#FUSE_TICKS}, into {@link ShatterSpineShard}s flung every
- * way, which share one {@link ShatterSpineShard.Volley} (the per-victim cap). Drawn as the dragons' core
+ * thrower may harm, or after {@link ShatterSpineRules#FUSE_TICKS}, into {@link ShatterSpineShard}s thrown up and
+ * out to rain down round it (down and out off a ceiling; {@link ShatterSpineRules#shard}), which share one {@link ShatterSpineShard.Volley} (the per-victim cap). Drawn as the dragons' core
  * ({@code ShatterSpineRenderer}). Never saved.
  */
 public class ShatterSpineGrenade extends ThrowableProjectile {
@@ -72,7 +73,7 @@ public class ShatterSpineGrenade extends ThrowableProjectile {
                 this.level().addParticle(ParticleTypes.SNOWFLAKE, this.getX(), this.getY(0.5), this.getZ(), 0.0, 0.0, 0.0);
             }
         } else if (!this.isRemoved() && this.tickCount >= ShatterSpineRules.FUSE_TICKS) {
-            this.burst(this.position().add(0.0, this.getBbHeight() * 0.5, 0.0));
+            this.burst(this.position().add(0.0, this.getBbHeight() * 0.5, 0.0), false);
         }
     }
 
@@ -87,35 +88,35 @@ public class ShatterSpineGrenade extends ThrowableProjectile {
         super.onHit(hit);
         if (!this.level().isClientSide && !this.isRemoved()) {
             Vec3 at = hit.getLocation();
+            boolean ceiling = false;
             if (hit instanceof BlockHitResult block) {
                 // Back off the face it struck, so no shard starts inside the block.
                 Vec3 normal = Vec3.atLowerCornerOf(block.getDirection().getNormal());
                 at = at.add(normal.scale(0.3));
+                ceiling = block.getDirection() == Direction.DOWN;
             }
-            this.burst(at);
+            this.burst(at, ceiling);
         }
     }
 
-    /** Bursts at {@code at} into shards flung every way, and is gone. */
-    void burst(Vec3 at) {
+    /** Bursts at {@code at} into shards thrown up and out (down and out off a {@code ceiling}), and is gone. */
+    void burst(Vec3 at, boolean ceiling) {
         if (this.level() instanceof ServerLevel level && !this.isRemoved()) {
             Entity owner = this.getOwner();
             ShatterSpineShard.Volley volley = new ShatterSpineShard.Volley();
             int min = ShatterSpineRules.shardsMin(this.spellLevel);
             int shards = min + this.random.nextInt(ShatterSpineRules.shardsMax(this.spellLevel) - min + 1);
             for (int i = 0; i < shards; i++) {
-                // A direction uniformly over the sphere.
-                double y = this.random.nextDouble() * 2.0 - 1.0;
-                double angle = this.random.nextDouble() * Math.PI * 2.0;
-                double r = Math.sqrt(1.0 - y * y);
-                double speed = ShatterSpineRules.SHARD_SPEED_MIN + this.random.nextDouble() * (ShatterSpineRules.SHARD_SPEED_MAX - ShatterSpineRules.SHARD_SPEED_MIN);
+                // Shrapnel: up and out, to rain down round the burst. Spread evenly round, each a little turned at random.
+                double around = (i + this.random.nextDouble() * 0.6) / shards;
+                double[] flight = ShatterSpineRules.shard(around, this.random.nextDouble(), this.random.nextDouble(), ceiling);
                 ShatterSpineShard shard = new ShatterSpineShard(ModRegistries.SHATTER_SPINE_SHARD.get(), level);
                 shard.setOwner(owner);
                 if (this.spell != null) {
                     shard.thrownBy(this.spell, this.shardDamage, volley);
                 }
                 shard.setPos(at.x, at.y - shard.getBbHeight() * 0.5, at.z);
-                shard.setDeltaMovement(Math.cos(angle) * r * speed, y * speed, Math.sin(angle) * r * speed);
+                shard.setDeltaMovement(flight[0], flight[1], flight[2]);
                 level.addFreshEntity(shard);
             }
             level.sendParticles(new BlastwaveParticleOptions(new Vector3f(0.25F, 0.75F, 1.0F), 3.0F), at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);

@@ -108,6 +108,7 @@ How a court raised by the Summon Court spell behaves. It always fights hostile m
 | Option | Default | What it does |
 |---|---|---|
 | `whiteout_storms` | `6` | About one storm in this many is a Whiteout Dominion. Never two in a row (so 2 or less is every other storm), never starting while a Dread Queen is about, breaking into a thunderstorm when her fight starts. |
+| `storm_powder_snow` | `20` | While it snows, each player's one-in-this chance every second of a patch of powder snow drifting in on open snow 8-40 blocks off, a block deep; twice as often in thunder, and never within 8 blocks of other powder snow. 0 for never. |
 | `flame_fade_min_seconds` / `flame_fade_max_seconds` | `30` / `45` | How long a placed lantern or torch waits for each step toward the Dread's. |
 
 ## The overworld: `[overworld]`

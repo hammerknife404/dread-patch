@@ -254,6 +254,7 @@
   "dreadpatch.configuration.deep_dread_fish_cap": "Most in the deeps near a player",
   "dreadpatch.configuration.weather_and_flames": "Whiteouts and flames",
   "dreadpatch.configuration.whiteout_storms": "Whiteout storms (one in)",
+  "dreadpatch.configuration.storm_powder_snow": "Storm powder snow (one in)",
   "dreadpatch.configuration.flame_fade_min_seconds": "Flames fade after (least seconds)",
   "dreadpatch.configuration.flame_fade_max_seconds": "Flames fade after (most seconds)",
   "dreadpatch.configuration.overworld": "The overworld",
