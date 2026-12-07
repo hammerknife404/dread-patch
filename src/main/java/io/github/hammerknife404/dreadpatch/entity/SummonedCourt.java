@@ -8,6 +8,7 @@ import com.iafenvoy.iceandfire.registry.IafSounds;
 import io.github.hammerknife404.dreadpatch.DreadPatchConfig;
 import io.github.hammerknife404.dreadpatch.magic.CourtRules;
 import io.github.hammerknife404.dreadpatch.magic.PhantomRules;
+import io.github.hammerknife404.dreadpatch.magic.RideRules;
 import io.github.hammerknife404.dreadpatch.magic.SummonRules;
 import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
 import io.redspace.ironsspellbooks.capabilities.magic.MagicManager;
@@ -243,7 +244,9 @@ public final class SummonedCourt {
             if (beast == null) {
                 continue;
             }
-            beast.setSize(SummonRules.BEAST_SPELL_SIZE);
+            // Small, to fit a 1 by 1 hole; now and then large enough to ride (1.0.23, RideRules).
+            float size = RideRules.summonedBeastSize(SummonRules.BEAST_SPELL_SIZE, caster.getRandom().nextDouble(), caster.getRandom().nextDouble());
+            beast.setSize(size);
             beast.refreshDimensions();
             Vec3 spot = DreadCourt.findSpot(level, caster.position(), caster.getRandom(), beast);
             if (spot == null) {
@@ -252,7 +255,7 @@ public final class SummonedCourt {
             beast.moveTo(spot.x, spot.y, spot.z, caster.getYRot(), 0.0F);
             EventHooks.finalizeMobSpawn(beast, level, level.getCurrentDifficultyAt(beast.blockPosition()), MobSpawnType.MOB_SUMMONED, null);
             // Ice and Fire's spawn sizes it at random: ours, after.
-            beast.setSize(SummonRules.BEAST_SPELL_SIZE);
+            beast.setSize(size);
             beast.refreshDimensions();
             beast.setCommanderId(caster.getUUID());
             beast.getPersistentData().putLong(EXPIRES_KEY, expires);
