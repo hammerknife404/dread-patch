@@ -35,4 +35,16 @@ class HatRulesTest {
         assertEquals(HatRules.wears(42L, 99L, false), HatRules.wears(42L, 99L, false));
         assertEquals(HatRules.red(42L, 99L), HatRules.red(42L, 99L));
     }
+
+    @Test
+    void ghoulsCockTheirsBothWays() {
+        int left = 0;
+        for (long i = 0; i < 2000; i++) {
+            if (HatRules.left(i * 7919L, i)) {
+                left++;
+            }
+        }
+        assertEquals(1000, left, 150);
+        assertEquals(HatRules.left(42L, 99L), HatRules.left(42L, 99L));
+    }
 }

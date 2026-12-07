@@ -420,6 +420,15 @@ def main():
         (DATA / f"worldgen/placed_feature/{name}.json").write_text(json.dumps({"feature": f"dreadpatch:{name}", "placement": [
             {"type": "minecraft:rarity_filter", "chance": chance}, {"type": "minecraft:in_square"},
             {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, {"type": "minecraft:biome"}]}, indent=2) + "\n")
+    # Powder snow in patches (1.0.25, the owner: "Powdered snow should spawn in patches or form during dreadlands storms"):
+    # one chunk in 4, a disc of the top snow blocks 2-4 across, two deep (step 9, before the snow layer, which won't lie on it).
+    (DATA / "worldgen/configured_feature/powder_snow_patch.json").write_text(json.dumps({"type": "minecraft:disk", "config": {
+        "state_provider": {"fallback": {"type": "minecraft:simple_state_provider", "state": {"Name": "minecraft:powder_snow"}}, "rules": []},
+        "target": {"type": "minecraft:matching_blocks", "blocks": "minecraft:snow_block"},
+        "radius": {"type": "minecraft:uniform", "min_inclusive": 2, "max_inclusive": 4}, "half_height": 2}}, indent=2) + "\n")
+    (DATA / "worldgen/placed_feature/powder_snow_patch.json").write_text(json.dumps({"feature": "dreadpatch:powder_snow_patch", "placement": [
+        {"type": "minecraft:rarity_filter", "chance": 4}, {"type": "minecraft:in_square"},
+        {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, {"type": "minecraft:biome"}]}, indent=2) + "\n")
     plains = json.loads((DATA / "worldgen/biome/dreadlands.json").read_text())
     underground = ["dreadpatch:dreadstone_blobs", "dreadpatch:packed_ice_blobs", "dreadpatch:crusted_lava_pocket"]
     glacial = ["dreadpatch:glacier_dreadstone", "dreadpatch:glacier_stone"]
@@ -441,7 +450,10 @@ def main():
         if name == "glacial_plains":
             steps[4].append("dreadpatch:rimefrost_nest")
         # Step 9: vegetal decoration; the plains only.
-        steps[9] = [f for f in steps[9] if f != "dreadpatch:grave_patch"] + (["dreadpatch:grave_patch"] if name == "dreadlands" else [])
+        steps[9] = [f for f in steps[9] if f not in ("dreadpatch:grave_patch", "dreadpatch:powder_snow_patch")] + (["dreadpatch:grave_patch"] if name == "dreadlands" else [])
+        # Powder snow patches: not in the chasma, whose clear ice the snow stays off.
+        if name != "rime_chasma":
+            steps[9].append("dreadpatch:powder_snow_patch")
         if name == "rime_chasma":
             # Step 2, local modifications: water sealed in its ice; step 9: slabs heaved up at its cracks' lips. No
             # snow laid at step 10, which would bury its clear ice (blue ice takes snow; packed ice doesn't).

@@ -12,6 +12,7 @@ import io.github.hammerknife404.dreadpatch.magic.DreadWeatherRules;
 import io.github.hammerknife404.dreadpatch.magic.DreadlandsSpawning;
 import io.github.hammerknife404.dreadpatch.magic.EscalationRules;
 import io.github.hammerknife404.dreadpatch.magic.RisenRules;
+import io.github.hammerknife404.dreadpatch.magic.StormRules;
 import io.github.hammerknife404.dreadpatch.magic.WeatherRules;
 import net.minecraft.world.Difficulty;
 import net.neoforged.neoforge.common.ModConfigSpec;
@@ -70,6 +71,7 @@ public final class DreadPatchConfig {
     private static final ModConfigSpec.IntValue PHANTOMS;
     private static final ModConfigSpec.IntValue PHANTOMS_NEAR_SPIRES;
     private static final ModConfigSpec.IntValue WHITEOUT_STORMS;
+    private static final ModConfigSpec.IntValue STORM_POWDER_SNOW;
     private static final ModConfigSpec.IntValue FLAME_FADE_MIN;
     private static final ModConfigSpec.IntValue FLAME_FADE_MAX;
     private static final ModConfigSpec.DoubleValue DREAD_LIGHT_FREEZE;
@@ -213,6 +215,10 @@ public final class DreadPatchConfig {
                     "and a point of freezing damage every 3 s under the open sky. Never two in a row (so 2 or less: every other storm),",
                     "never starting while a Dread Queen is about there, and it breaks into a thunderstorm when her fight starts. 0: never.")
                     .defineInRange("whiteout_storms", WeatherRules.WHITEOUT_ONE_IN, 0, 10000);
+            STORM_POWDER_SNOW = builder.comment("While it snows in the Dreadlands, each player's one-in-this chance every second of a patch of powder snow",
+                    "drifting in on open snow 8-40 blocks off, a block deep (twice as often in thunder); never within 8 blocks of",
+                    "other powder snow. 0: never.")
+                    .defineInRange("storm_powder_snow", StormRules.DRIFT_ONE_IN, 0, 10000);
             FLAME_FADE_MIN = builder.comment("A lantern or torch placed in the Dreadlands steps toward the Dread's (soul, then dread) after this many seconds at least...")
                     .defineInRange("flame_fade_min_seconds", 30, 1, 3600);
             FLAME_FADE_MAX = builder.comment("...and at most (if less than the least, the least).").defineInRange("flame_fade_max_seconds", 45, 1, 3600);
@@ -426,6 +432,11 @@ public final class DreadPatchConfig {
     /** About one Dreadlands storm in how many is a whiteout (0.54.0). */
     public static int whiteoutOneIn() {
         return SPEC.isLoaded() ? WHITEOUT_STORMS.get() : WeatherRules.WHITEOUT_ONE_IN;
+    }
+
+    /** Each player's one-in chance a second of a drift of powder snow in a Dreadlands storm (1.0.25). */
+    public static int stormPowderSnowOneIn() {
+        return SPEC.isLoaded() ? STORM_POWDER_SNOW.get() : StormRules.DRIFT_ONE_IN;
     }
 
     /** Ticks a fading lantern or torch waits at least, and at most, for its next step (0.58.0). */
