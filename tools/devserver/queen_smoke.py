@@ -4024,6 +4024,82 @@ def main():
     for n in (6, 5, 8, 7):
         rcon.run(f"kill {uuid(n)}")
     rcon.run("fill 100 219 -6 125 224 4 minecraft:air")
+    # Its box its size (1.0.22): Ice and Fire never refreshed it, so every scuttler's was a size-1 one's 1.3 tall.
+    rcon.run('summon iceandfire:dread_scuttler 110.5 219 -0.5 {UUID:[I;77,77,77,10],NoAI:1b,PersistenceRequired:1b,Silent:1b,Scale:1.65f}')
+    time.sleep(0.5)
+    tall = rcon.run("execute positioned 105 221.0 -5 if entity @e[nbt={UUID:[I;77,77,77,10]},dx=10,dy=0,dz=10]")
+    record("the largest dread scuttler's box is its size, 2.15 tall (1.0.22)", "Test passed" in tall, tall.strip())
+    rcon.run("kill 0000004d-0000-004d-0000-004d0000000a")
+    # 1.0.22: a scuttler on a ceiling crawls along it toward what it hunts below and drops on it; a thrall riding one
+    # hangs beneath it; knights mount the largest scuttlers only. A room 5 high (ceiling at 224) over the platform.
+    def cpos(n):
+        m = re.search(r"\[([-0-9.]+)d, ([-0-9.]+)d, ([-0-9.]+)d\]", rcon.run(f"data get entity 0000004d-0000-004d-0000-004d{n:08x} Pos"))
+        return tuple(float(v) for v in m.groups()) if m else None
+
+    rcon.run("fill 100 218 -6 125 225 4 minecraft:stone")
+    rcon.run("fill 101 219 -5 124 223 3 minecraft:air")
+    rcon.run('summon iceandfire:dread_scuttler 103.5 222.65 -0.5 {UUID:[I;77,77,77,1],PersistenceRequired:1b,Silent:1b,Scale:1.0f}')
+    # Hunting nothing, it waits up there in ambush.
+    time.sleep(2.0)
+    waiting = cpos(1)
+    record("a scuttler that reaches a ceiling waits there (1.0.22)", bool(waiting) and waiting[1] > 222.3, f"at {waiting}")
+    # Then something below to hunt: Ice and Fire's scuttlers go for anything not of the Dread.
+    rcon.run('summon minecraft:zombie 115.5 219 -0.5 {UUID:[I;77,77,77,9],NoAI:1b,PersistenceRequired:1b,Silent:1b,'
+             'active_effects:[{id:"minecraft:resistance",amplifier:4b,duration:99999}]}')
+    crawled = dropped = None
+    track = []
+    for _ in range(40):
+        time.sleep(0.5)
+        at = cpos(1)
+        track.append(at)
+        if at and at[1] > 222.3 and at[0] > 106.0:
+            crawled = crawled or at
+        if crawled and at and at[1] < 220.5 and abs(at[0] - 115.5) < 3.0:
+            dropped = at
+            break
+    record("a scuttler crawls along a ceiling toward what it hunts (1.0.22)", crawled is not None, f"track {track[:8]}")
+    record("and drops onto it", dropped is not None, f"track {track[-6:]}")
+    rcon.run("kill 0000004d-0000-004d-0000-004d00000001")
+    rcon.run("kill 0000004d-0000-004d-0000-004d00000009")
+
+    # The largest, with a thrall riding, waiting on the ceiling: the thrall hangs beneath it, unhurt.
+    rcon.run('summon iceandfire:dread_scuttler 103.5 221.8 -0.5 {UUID:[I;77,77,77,2],PersistenceRequired:1b,Silent:1b,Scale:1.65f,'
+             'Passengers:[{id:"iceandfire:dread_thrall",UUID:[I;77,77,77,3],PersistenceRequired:1b,Silent:1b}]}')
+    time.sleep(1.0)
+    hung = None
+    for _ in range(12):
+        time.sleep(0.5)
+        s, t = cpos(2), cpos(3)
+        if s and t and s[1] > 221.4 and t[1] < s[1] - 0.5:
+            hung = (s, t)
+            break
+    time.sleep(3.0)
+    health = rcon.run("data get entity 0000004d-0000-004d-0000-004d00000003 Health")
+    record("a thrall riding one on a ceiling hangs beneath it (1.0.22)", hung is not None, f"scuttler {cpos(2)}, thrall {cpos(3)}")
+    m = re.search(r"data: ([0-9.]+)f", health)
+    riding = "has the following" in rcon.run("data get entity 0000004d-0000-004d-0000-004d00000002 Passengers")
+    record("still riding, unhurt (no suffocating in the ceiling)", riding and bool(m) and float(m.group(1)) >= 19.0, f"riding {riding}, {health.strip()}")
+    rcon.run("kill 0000004d-0000-004d-0000-004d00000003")
+    rcon.run("kill 0000004d-0000-004d-0000-004d00000002")
+    rcon.run("kill 0000004d-0000-004d-0000-004d00000009")
+    rcon.run("fill 100 219 -6 125 225 4 minecraft:air")
+    rcon.run("fill 100 218 -6 125 218 4 minecraft:stone")
+
+    # Knights: one beside the largest scuttler mounts it; one beside a size-1.2 one doesn't.
+    for n, scale, z in ((4, 1.65, -4.5), (6, 1.2, 2.5)):
+        rcon.run(f"summon iceandfire:dread_scuttler 105.5 219 {z} {{UUID:[I;77,77,77,{n}],PersistenceRequired:1b,Silent:1b,Scale:{scale}f}}")
+        rcon.run(f"summon iceandfire:dread_knight 110.5 219 {z} {{UUID:[I;77,77,77,{n + 1}],PersistenceRequired:1b,Silent:1b}}")
+    big = small = False
+    for _ in range(30):
+        time.sleep(0.5)
+        big = big or "has the following" in rcon.run("data get entity 0000004d-0000-004d-0000-004d00000004 Passengers")
+        small = small or "has the following" in rcon.run("data get entity 0000004d-0000-004d-0000-004d00000006 Passengers")
+        if big:
+            break
+    record("a dread knight mounts the largest scuttler (1.0.22)", big, "not mounted in 15 s")
+    record("but not a smaller one", not small, "it mounted a size-1.2 one")
+    for n in (4, 5, 6, 7):
+        rcon.run(f"kill 0000004d-0000-004d-0000-004d{n:08x}")
     # - (0.75.1) a scuttler notices what's 24 off and is 10% faster (Ice and Fire's 12 and 0.34);
     rcon.run('summon iceandfire:dread_scuttler 120.5 219 10.5 {UUID:[I;75,75,75,5],NoAI:1b,PersistenceRequired:1b,Silent:1b}')
     check("a dread scuttler notices what's 24 blocks off", "attribute 0000004b-0000-004b-0000-004b00000005 minecraft:generic.follow_range get", "is 24.0")

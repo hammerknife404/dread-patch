@@ -214,6 +214,11 @@ public final class Ducking {
         if (pose != Pose.STANDING && pose != Pose.CROUCHING) {
             return;
         }
+        // A scuttler up a wall or on a ceiling (1.0.22, ScuttlerCeilings) keeps its pose: shrinking there let go of it. (Not
+        // merely off the ground: one grown into a low ceiling is, and has to duck out of it.)
+        if (mob instanceof DreadScuttlerEntity && !mob.isPassenger() && (mob.isNoGravity() || mob.onClimbable() && !mob.onGround())) {
+            return;
+        }
         boolean low;
         if (mob.isPassenger()) {
             low = mob.getVehicle() != null && carriesDucking(mob.getVehicle()) && mob.getVehicle().getPose() == Pose.CROUCHING;

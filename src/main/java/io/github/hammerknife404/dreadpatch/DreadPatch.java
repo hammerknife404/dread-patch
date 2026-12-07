@@ -29,6 +29,7 @@ import io.github.hammerknife404.dreadpatch.entity.QueenRegalia;
 import io.github.hammerknife404.dreadpatch.entity.Rimewalk;
 import io.github.hammerknife404.dreadpatch.entity.RisenDread;
 import io.github.hammerknife404.dreadpatch.entity.ScuttlerBolts;
+import io.github.hammerknife404.dreadpatch.entity.ScuttlerCeilings;
 import io.github.hammerknife404.dreadpatch.entity.ScuttlerClimbing;
 import io.github.hammerknife404.dreadpatch.entity.ScuttlerJockeys;
 import io.github.hammerknife404.dreadpatch.entity.ScuttlerWebs;
@@ -130,6 +131,7 @@ public final class DreadPatch {
         ScuttlerBolts.register(NeoForge.EVENT_BUS);
         ScuttlerClimbing.register(NeoForge.EVENT_BUS);
         ScuttlerJockeys.register(NeoForge.EVENT_BUS);
+        ScuttlerCeilings.register(NeoForge.EVENT_BUS);
         DreadLichCasting.register(NeoForge.EVENT_BUS);
         DreadSizes.register(NeoForge.EVENT_BUS);
         io.github.hammerknife404.dreadpatch.entity.DreadGear.register(NeoForge.EVENT_BUS);

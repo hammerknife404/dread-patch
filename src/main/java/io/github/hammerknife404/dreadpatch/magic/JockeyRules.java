@@ -8,6 +8,11 @@ package io.github.hammerknife404.dreadpatch.magic;
 public final class JockeyRules {
     /** The smallest scuttler that carries a rider: a little over half of them (sizes are even over 0.5-1.65). */
     public static final float MIN_SIZE = 1.0F;
+    /**
+     * The smallest that carries a dread knight (1.0.22, the owner: "Max sized scuttlers can carry dread knights"): the
+     * largest tenth of them, sizes 1.5 to 1.65 (2.25 x 1.95 to 2.5 x 2.15), under a knight 2.7 tall.
+     */
+    public static final float KNIGHT_MIN_SIZE = 1.5F;
     /** How far a rider looks for one, and how near it mounts. */
     public static final double LOOK = 10.0;
     public static final double MOUNT = 2.0;
@@ -28,6 +33,11 @@ public final class JockeyRules {
     /** Whether a scuttler of {@code size} carries a rider. */
     public static boolean carries(float size) {
         return size >= MIN_SIZE;
+    }
+
+    /** Whether a scuttler of {@code size} carries a knight. */
+    public static boolean carriesKnight(float size) {
+        return size >= KNIGHT_MIN_SIZE;
     }
 
     /** Whether a scuttler of {@code size} that came naturally carries a thrall, given a roll in 0..1. */
