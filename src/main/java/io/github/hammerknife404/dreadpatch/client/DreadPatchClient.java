@@ -74,6 +74,7 @@ public final class DreadPatchClient {
         BossNotchClient.register(NeoForge.EVENT_BUS);
         DreadKnightCrouch.register(NeoForge.EVENT_BUS);
         ScuttlerWallPose.register(NeoForge.EVENT_BUS);
+        SantaHats.register(NeoForge.EVENT_BUS);
         DefeatStormClient.register(NeoForge.EVENT_BUS);
         DreadWeatherAlert.register(modBus, NeoForge.EVENT_BUS);
         RisenDreadClient.register(NeoForge.EVENT_BUS);

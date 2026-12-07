@@ -3090,6 +3090,9 @@ def main():
     out = rcon.run("dreadpatch config flame_fade_max_seconds banana")
     record("and refuses a bad value", "can't be" in out, out.strip())
     rcon.run("dreadpatch config flame_fade_max_seconds 45")
+    # 1.0.24: Christmas hats, off by default (only drawn: the look is a client check).
+    out = rcon.run("dreadpatch config christmas_hats")
+    record("Christmas hats are off by default (1.0.24)", "christmas_hats = false" in out, out.strip())
     rcon.run("dreadpatch weather whiteout 60")
     out = rcon.run("dreadpatch weather")
     record("/dreadpatch weather whiteout makes one", "a whiteout" in out, out.strip())

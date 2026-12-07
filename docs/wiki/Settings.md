@@ -153,6 +153,12 @@ Bats, parrots and water creatures risen Dread, stirring on their own, in the ove
 | `dread_break_iron_doors` | `true` | Whether Dread Knights (only they) also break iron doors (more slowly), on Hard only, where mob griefing is on. Apart from `dread_break_doors`: either can be on without the other. |
 | `dread_light_freeze_minutes` | `20.0` | Dread torches and lanterns are sources of cold: water within 2 blocks across (2 below, 1 above) turns to ice, packed ice, then blue ice, a third of this many minutes of game time each (sleeping doesn't skip it; 20 is a Minecraft day). 0 for never. |
 
+## Holidays: `[holidays]`
+
+| Option | Default | What it does |
+|---|---|---|
+| `christmas_hats` | `false` | Christmas: about a third of the Dread (thralls, ghouls, knights, liches, scuttlers, beasts) and of the Rimefrost dragons wear a red or green santa hat, and the Dread Queen and Syndrigossa always. Only drawn: nothing drops or changes. |
+
 ## Other mods: `[compat]`
 
 | Option | Default | What it does |

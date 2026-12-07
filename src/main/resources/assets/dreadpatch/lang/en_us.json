@@ -273,6 +273,8 @@
   "dreadpatch.configuration.dread_break_doors_from": "Break doors from difficulty",
   "dreadpatch.configuration.dread_break_iron_doors": "Dread Knights break iron doors (Hard)",
   "dreadpatch.configuration.dread_light_freeze_minutes": "Dread lights freeze water (minutes, 0: never)",
+  "dreadpatch.configuration.holidays": "Holidays",
+  "dreadpatch.configuration.christmas_hats": "Christmas hats",
   "dreadpatch.configuration.compat": "Other mods",
   "dreadpatch.configuration.infection_mods": "Infection mods the Dread are immune to",
   "dreadpatch.configuration.regalia": "Her regalia's look",
