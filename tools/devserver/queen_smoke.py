@@ -2016,6 +2016,9 @@ def main():
              'attributes:[{id:"minecraft:generic.max_health",base:400d}],Health:400f}')
     time.sleep(0.5)
     rcon.run("damage @e[tag=smoke_skull_lich,limit=1] 1 minecraft:mob_attack by @e[tag=smoke_skull_h,limit=1]")
+    # Wounded, so its bolts (1.0.21) have something to heal: they heal their shooter on a hit.
+    rcon.run("data merge entity @e[tag=smoke_skull_lich,limit=1] {Health:10f}")
+    bolts = 0
     # Counted as they appear at the lich, each new one tagged (a skull lives 5 s, as long as its casts are apart, and
     # anything else casting Lich Skull in the world, a queen since 1.0.7, made a count of all of them read 2).
     ours = theirs = 0
@@ -2026,7 +2029,14 @@ def main():
         ours = max(ours, int(m.group(1)) if m else 1 if "Added tag" in out else 0)
         out = rcon.run("execute at @e[tag=smoke_skull_lich,limit=1] if entity @e[type=iceandfire:dread_lich_skull,distance=..16]")
         theirs = max(theirs, int(out.rsplit(" ", 1)[1]) if "count:" in out else 0)
+        out = rcon.run("execute at @e[tag=smoke_skull_lich,limit=1] run tag @e[type=dreadpatch:withering_rime_bolt,distance=..4,tag=!smoke_bolt_seen] add smoke_bolt_seen")
+        m = re.search(r"to (\d+) entities", out)
+        bolts += int(m.group(1)) if m else 1 if "Added tag" in out else 0
     record("a Dread Lich casts Lich Skull, one skull a cast (1.0.7)", ours == 1 and theirs == 0, f"at most {ours} new at once, Ice and Fire's {theirs}")
+    # 1.0.21: and a Withering Rime-Bolt, every 6-8 s (its skulls every 5): 2 or 3 in 15 s, the first at once.
+    record("a Dread Lich looses a Withering Rime-Bolt now and then (1.0.21)", 2 <= bolts <= 3, f"{bolts} in 15 s")
+    healed = re.search(r"([0-9.]+)f", rcon.run("data get entity @e[tag=smoke_skull_lich,limit=1] Health"))
+    record("its bolts heal it", bool(healed) and float(healed.group(1)) > 10.0, f"health {healed.group(1) if healed else None} from 10")
     rcon.run("kill @e[tag=smoke_skull_lich]")
     rcon.run("kill @e[tag=smoke_skull_h]")
     rcon.run("kill @e[type=!minecraft:player,x=30,y=195,z=30,dx=25,dy=20,dz=25]")
