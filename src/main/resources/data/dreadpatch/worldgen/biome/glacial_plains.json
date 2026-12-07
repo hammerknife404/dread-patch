@@ -54,7 +54,9 @@
     ],
     [],
     [],
-    [],
+    [
+      "dreadpatch:powder_snow_patch"
+    ],
     [
       "minecraft:freeze_top_layer"
     ]

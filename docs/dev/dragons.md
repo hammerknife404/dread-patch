@@ -68,7 +68,7 @@ Part of the notes for agents working here: [CLAUDE.md](../../CLAUDE.md) has the 
 - **Harvest** (`mobInteract`):
   - it refuses a glass bottle, and flags the harvest;
   - during the harvest, `spawnAtLocation` drops nothing for a `DragonEggItem`;
-  - the heart's drop rolls `.../heart` instead: shards and witherbones, and her theme's disc at 25% (0.72.0, [dreadlands.md](dreadlands.md)).
+  - the heart's drop rolls `.../heart` instead: shards and witherbones, and her theme's disc at 25% (0.72.0, [dreadlands.md](dreadlands.md)), and (1.0.19) a Shatter-Spine scroll: always from her, one in four from a plain Rimefrost dragon, never from a tame one.
 - **Her egg:**
   - `dreadpatch:syndrigossa_egg`, a plain item for now;
   - a pool in `.../heart` under `entity_properties` `nbt {Ancient:1b}`, so one from every ancient corpse, of either gender;
@@ -104,6 +104,7 @@ Part of the notes for agents working here: [CLAUDE.md](../../CLAUDE.md) has the 
   - It bursts near its aim (9 blocks over the target) into 5–7 shards.
   - Each shard hits everyone within 1.5 blocks of its landing, measured to the nearest point of their box (a shard on a golem's head is 2.7 blocks from its feet).
 - **Drawing:** `client/ShatterSpineRenderer`, with block-atlas `IceSpike`s.
+- **The player's own** (1.0.19): a spell throwing the same core as a grenade, its shards capped per victim ([spells.md](spells.md), Shatter-Spine). Its scroll is in both heart tables, wild only (`dreadpatch:untamed`).
 
 **Her Dread Fish and dread beasts** (`entity/SyndrigossaSummons`, `magic/SummonRules`; 0.93.0)
 - **The owner:** "Syndragossa can also summon 1-2 dread fish and 1-2 dread beasts. Each has a roughly 30 second cooldown and despawns after about 25 seconds, to hopefully avoid over crowding. She should prefer spreading their usage throughout a fight."

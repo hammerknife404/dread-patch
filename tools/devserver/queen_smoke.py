@@ -118,7 +118,8 @@ def main():
     SPELL_SCROLL = "irons_spellbooks:scroll[irons_spellbooks:spell_container]"
     HER_SPELLS = {"dreadpatch:withering_rime_bolt", "dreadpatch:rimefire_crown", "dreadpatch:barrow_step", "dreadpatch:whiteout_dominion",
                   "dreadpatch:summon_court", "dreadpatch:create_rimefrost_dragon", "dreadpatch:summon_dread_phantoms",
-                  "dreadpatch:rimefire_blast", "dreadpatch:sublimate", "dreadpatch:summon_dread_fish", "dreadpatch:summon_dread_beast", "dreadpatch:lich_skull"}
+                  "dreadpatch:rimefire_blast", "dreadpatch:sublimate", "dreadpatch:summon_dread_fish", "dreadpatch:summon_dread_beast", "dreadpatch:lich_skull",
+                  "dreadpatch:shatter_spine"}
     # Her staff as an Iron's staff: three of her spells locked in at level 3, and right-click casting.
     STAFF_WITH_SPELLS = ('iceandfire:dread_queen_staff[irons_spellbooks:spell_container={maxSpells:3,spellWheel:1b,mustEquip:0b,data:['
                          '{id:"dreadpatch:withering_rime_bolt",index:0,level:3,locked:1b},{id:"dreadpatch:rimefire_crown",index:1,level:3,locked:1b},'
@@ -698,6 +699,40 @@ def main():
     scrolls = count("irons_spellbooks:scroll")
     record("the lich's table gives a Sublimate scroll now and then", 1 <= scrolls <= 20, f"{scrolls} in 60")
     rcon.run("kill @e[tag=smoke_lich_loot]")
+
+    # Shatter-Spine, the player's (1.0.19): a grenade lobbed from an armor stand facing +x bursts on a golem 6 off
+    # into 6-7 shards at level 5 (8.5 each before spell power). It hits and leaves Withering Rime, but one throw's
+    # shards strike a victim in full only 3 times: at most 34 of the golem's 100 (59.5 uncapped).
+    rcon.run('summon minecraft:iron_golem 8.5 200 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_target","smoke_spine"]}')
+    rcon.run('summon minecraft:armor_stand 2.5 200 4.5 {Tags:["smoke_caster"],Rotation:[-90f,0f]}')
+    rcon.run("cast @e[tag=smoke_caster,limit=1] dreadpatch:shatter_spine 5")
+    time.sleep(3.0)
+    spine = health("@e[tag=smoke_spine,limit=1]")
+    record("the player's Shatter-Spine bursts on a golem and cuts it", 0 < spine <= 100 - 8.5, f"golem {spine}")
+    record("its shards leave Withering Rime", has_effect("@e[tag=smoke_spine,limit=1]", "dreadpatch:withering_rime"), "no Withering Rime")
+    # Its shards' cap is 34; Withering Rime's own ticks come on top (since 1.0.25's shrapnel, most of a burst lands round it).
+    record("one throw does at most 34 to one victim (the cap)", spine >= 100 - 34.01 - 3.0, f"golem {spine}")
+    record("the thrown core is gone after its fuse", "Test passed" not in rcon.run("execute if entity @e[type=dreadpatch:shatter_spine_grenade]"), "a grenade lingers")
+    rcon.run("kill @e[tag=smoke_target]")
+    rcon.run("kill @e[tag=smoke_caster]")
+    # Its scroll is in Rimefrost hearts: a wild dragon's now and then (25%; none in 40 is 0.001%), Syndrigossa's
+    # always, a tame dragon's never (dreadpatch:untamed; Ice and Fire sets a dragon tame by its own TamedDragon, read after Owner).
+    def spine_scrolls(entity, nbt, table, rolls):
+        rcon.run("kill @e[type=item]")
+        rcon.run(f'summon {entity} 4.5 200 30.5 {{NoAI:1b,PersistenceRequired:1b,Tags:["smoke_heart"]{nbt}}}')
+        for _ in range(rolls):
+            rcon.run(f"execute as @e[tag=smoke_heart,limit=1] run loot spawn 4.5 201 30.5 loot {table}")
+        # A heart's only scroll is Shatter-Spine's (its spell_filter), so any written scroll is one.
+        n = count(SPELL_SCROLL)
+        rcon.run("kill @e[tag=smoke_heart]")
+        rcon.run("kill @e[type=item]")
+        return n
+    wild = spine_scrolls("dreadpatch:rimefrost_dragon", "", "dreadpatch:entities/rimefrost_dragon/heart", 40)
+    record("a wild Rimefrost dragon's heart gives a Shatter-Spine scroll now and then", 1 <= wild <= 25, f"{wild} in 40")
+    tame = spine_scrolls("dreadpatch:rimefrost_dragon", ",Owner:[I;5,5,5,5],TamedDragon:1b", "dreadpatch:entities/rimefrost_dragon/heart", 40)
+    record("a tame one's never", tame == 0, f"{tame} in 40")
+    hers = spine_scrolls("dreadpatch:syndrigossa", "", "dreadpatch:entities/syndrigossa/heart", 5)
+    record("Syndrigossa's heart always does", hers == 5, f"{hers} in 5")
     rcon.run("kill @e[type=item]")
 
     # Rimefire Blast (0.51.0): its cone, summoned (a mob can't hold a continuous spell through /cast: Iron's
@@ -1982,6 +2017,9 @@ def main():
              'attributes:[{id:"minecraft:generic.max_health",base:400d}],Health:400f}')
     time.sleep(0.5)
     rcon.run("damage @e[tag=smoke_skull_lich,limit=1] 1 minecraft:mob_attack by @e[tag=smoke_skull_h,limit=1]")
+    # Wounded, so its bolts (1.0.21) have something to heal: they heal their shooter on a hit.
+    rcon.run("data merge entity @e[tag=smoke_skull_lich,limit=1] {Health:10f}")
+    bolts = 0
     # Counted as they appear at the lich, each new one tagged (a skull lives 5 s, as long as its casts are apart, and
     # anything else casting Lich Skull in the world, a queen since 1.0.7, made a count of all of them read 2).
     ours = theirs = 0
@@ -1992,7 +2030,14 @@ def main():
         ours = max(ours, int(m.group(1)) if m else 1 if "Added tag" in out else 0)
         out = rcon.run("execute at @e[tag=smoke_skull_lich,limit=1] if entity @e[type=iceandfire:dread_lich_skull,distance=..16]")
         theirs = max(theirs, int(out.rsplit(" ", 1)[1]) if "count:" in out else 0)
+        out = rcon.run("execute at @e[tag=smoke_skull_lich,limit=1] run tag @e[type=dreadpatch:withering_rime_bolt,distance=..4,tag=!smoke_bolt_seen] add smoke_bolt_seen")
+        m = re.search(r"to (\d+) entities", out)
+        bolts += int(m.group(1)) if m else 1 if "Added tag" in out else 0
     record("a Dread Lich casts Lich Skull, one skull a cast (1.0.7)", ours == 1 and theirs == 0, f"at most {ours} new at once, Ice and Fire's {theirs}")
+    # 1.0.21: and a Withering Rime-Bolt, every 6-8 s (its skulls every 5): 2 or 3 in 15 s, the first at once.
+    record("a Dread Lich looses a Withering Rime-Bolt now and then (1.0.21)", 2 <= bolts <= 3, f"{bolts} in 15 s")
+    healed = re.search(r"([0-9.]+)f", rcon.run("data get entity @e[tag=smoke_skull_lich,limit=1] Health"))
+    record("its bolts heal it", bool(healed) and float(healed.group(1)) > 10.0, f"health {healed.group(1) if healed else None} from 10")
     rcon.run("kill @e[tag=smoke_skull_lich]")
     rcon.run("kill @e[tag=smoke_skull_h]")
     rcon.run("kill @e[type=!minecraft:player,x=30,y=195,z=30,dx=25,dy=20,dz=25]")
@@ -3046,6 +3091,9 @@ def main():
     out = rcon.run("dreadpatch config flame_fade_max_seconds banana")
     record("and refuses a bad value", "can't be" in out, out.strip())
     rcon.run("dreadpatch config flame_fade_max_seconds 45")
+    # 1.0.24: Christmas hats, off by default (only drawn: the look is a client check).
+    out = rcon.run("dreadpatch config christmas_hats")
+    record("Christmas hats are off by default (1.0.24)", "christmas_hats = false" in out, out.strip())
     rcon.run("dreadpatch weather whiteout 60")
     out = rcon.run("dreadpatch weather")
     record("/dreadpatch weather whiteout makes one", "a whiteout" in out, out.strip())
@@ -3905,6 +3953,276 @@ def main():
     rcon.run("kill 0000004b-0000-004b-0000-004b00000003")
     rcon.run("kill 0000004b-0000-004b-0000-004b00000009")
     rcon.run("fill 100 219 -6 125 224 4 minecraft:air")
+    # 1.0.20: thralls and ghouls duck as a player does (1.5), down a tunnel 1.5 high (top slabs over a 1-block gap),
+    # 1 wide and 11 long, to a zombie at its end that provokes them; a Dread Horse ducks into 2 blocks, and ridden
+    # by a knight the two duck into 3 (standing, 3.8).
+    def uuid(n):
+        return f"0000004c-0000-004c-0000-004c{n:08x}"
+
+    def pos_of(n):
+        m = re.search(r"\[([-0-9.]+)d, ([-0-9.]+)d, ([-0-9.]+)d\]", rcon.run(f"data get entity {uuid(n)} Pos"))
+        return tuple(float(v) for v in m.groups()) if m else None
+
+    for kind, n in (("iceandfire:dread_thrall", 1), ("iceandfire:dread_ghoul", 2)):
+        rcon.run("fill 100 218 -6 125 224 4 minecraft:stone")
+        rcon.run("fill 101 219 -5 106 222 3 minecraft:air")
+        rcon.run("fill 107 219 -1 117 219 -1 minecraft:air")
+        rcon.run("fill 107 220 -1 117 220 -1 minecraft:smooth_stone_slab[type=top]")
+        time.sleep(0.5)
+        rcon.run('summon minecraft:zombie 117.5 219 -0.5 {UUID:[I;76,76,76,9],NoAI:1b,PersistenceRequired:1b,Silent:1b,'
+                 'active_effects:[{id:"minecraft:resistance",amplifier:4b,duration:99999}]}')
+        rcon.run(f'summon {kind} 102.5 219 -0.5 {{UUID:[I;76,76,76,{n}],PersistenceRequired:1b,Silent:1b}}')
+        time.sleep(0.5)
+        rcon.run(f"damage {uuid(n)} 1 minecraft:mob_attack by {uuid(9)}")
+        walked = None
+        for tick in range(60):
+            time.sleep(0.5)
+            at = pos_of(n)
+            if tick == 8 and at and at[0] < 107.0:
+                # A ghoul now and then loses its zombie in the room (probed): provoked again.
+                rcon.run(f"damage {uuid(n)} 1 minecraft:mob_attack by {uuid(9)}")
+            if at and at[0] >= 113.0:
+                walked = at
+                break
+        record(f"a {kind.split(':')[1].replace('_', ' ')} walks crouched down a 1.5-high tunnel (1.0.20)", walked is not None,
+               f"at {pos_of(n)} after 30 s (tunnel 107-117)")
+        rcon.run(f"kill {uuid(n)}")
+        rcon.run(f"kill {uuid(9)}")
+    rcon.run("fill 100 219 -6 125 224 4 minecraft:air")
+
+    # A Dread Horse (grown 2.4 tall) in a sealed 2-high tunnel crouches under 2; in the open it stands.
+    rcon.run("fill 100 218 -6 125 224 4 minecraft:stone")
+    rcon.run("fill 101 219 -3 110 220 1 minecraft:air")
+    rcon.run("fill 112 219 -3 122 221 1 minecraft:air")
+    time.sleep(0.5)
+    rcon.run('summon iceandfire:dread_horse 105.5 219 -0.5 {UUID:[I;76,76,76,3],NoAI:1b,PersistenceRequired:1b,Silent:1b}')
+    rcon.run('summon iceandfire:dread_horse 100.5 226 10.5 {UUID:[I;76,76,76,4],NoAI:1b,PersistenceRequired:1b,Silent:1b}')
+    time.sleep(2.0)
+    low = rcon.run(f"execute positioned 101 220.85 -3 if entity @e[nbt={{UUID:[I;76,76,76,3]}},dx=9,dy=0,dz=4]")
+    record("a Dread Horse ducks into a 2-high tunnel (1.0.20)", "Test failed" in low, low.strip())
+    tall = rcon.run(f"execute positioned 99 228.3 9 if entity @e[nbt={{UUID:[I;76,76,76,4]}},dx=4,dy=0,dz=4]")
+    record("and stands in the open", "Test passed" in tall, tall.strip())
+    rcon.run(f"kill {uuid(3)}")
+    rcon.run(f"kill {uuid(4)}")
+    # The largest dread scuttler (size 1.65, 2.15 tall) ducks into the same tunnel, under 1.55.
+    rcon.run('summon iceandfire:dread_scuttler 105.5 219 -0.5 {UUID:[I;76,76,76,10],NoAI:1b,PersistenceRequired:1b,Silent:1b,Scale:1.65f}')
+    time.sleep(2.0)
+    low = rcon.run("execute positioned 101 220.55 -3 if entity @e[nbt={UUID:[I;76,76,76,10]},dx=9,dy=0,dz=4]")
+    record("the largest dread scuttler ducks into a 2-high tunnel (1.0.20)", "Test failed" in low, low.strip())
+    rcon.run(f"kill {uuid(10)}")
+    # Ridden by a knight in a 3-high room: the two duck (the knight's box under 3, still in the saddle, sitting deeper).
+    rcon.run('summon iceandfire:dread_horse 116.5 219 -0.5 {UUID:[I;76,76,76,5],NoAI:1b,PersistenceRequired:1b,Silent:1b,'
+             'Passengers:[{id:"iceandfire:dread_knight",UUID:[I;76,76,76,6],PersistenceRequired:1b,Silent:1b,NoAI:1b}]}')
+    rcon.run('summon iceandfire:dread_horse 100.5 226 10.5 {UUID:[I;76,76,76,7],NoAI:1b,PersistenceRequired:1b,Silent:1b,'
+             'Passengers:[{id:"iceandfire:dread_knight",UUID:[I;76,76,76,8],PersistenceRequired:1b,Silent:1b,NoAI:1b}]}')
+    time.sleep(2.0)
+    horse, knight = pos_of(5), pos_of(6)
+    under = rcon.run(f"execute positioned 112 221.9 -3 if entity @e[nbt={{UUID:[I;76,76,76,6]}},dx=10,dy=0,dz=4]")
+    seat = knight[1] - horse[1] if horse and knight else None
+    open_seat = (pos_of(8)[1] - pos_of(7)[1]) if pos_of(7) and pos_of(8) else None
+    record("a knight on its Dread Horse ducks with it in a 3-high room (1.0.20)", "Test failed" in under and seat is not None and seat < 0.8,
+           f"{under.strip()}; seat {seat}")
+    record("and sits up in the open", open_seat is not None and 1.0 < open_seat < 1.3, f"seat {open_seat}")
+    ridden = rcon.run(f"execute as {uuid(6)} on vehicle if entity @s[type=iceandfire:dread_horse]")
+    record("still in the saddle", "Test passed" in ridden, ridden.strip())
+    for n in (6, 5, 8, 7):
+        rcon.run(f"kill {uuid(n)}")
+    rcon.run("fill 100 219 -6 125 224 4 minecraft:air")
+    # Its box its size (1.0.22): Ice and Fire never refreshed it, so every scuttler's was a size-1 one's 1.3 tall.
+    rcon.run('summon iceandfire:dread_scuttler 110.5 219 -0.5 {UUID:[I;77,77,77,10],NoAI:1b,PersistenceRequired:1b,Silent:1b,Scale:1.65f}')
+    time.sleep(0.5)
+    tall = rcon.run("execute positioned 105 221.0 -5 if entity @e[nbt={UUID:[I;77,77,77,10]},dx=10,dy=0,dz=10]")
+    record("the largest dread scuttler's box is its size, 2.15 tall (1.0.22)", "Test passed" in tall, tall.strip())
+    rcon.run("kill 0000004d-0000-004d-0000-004d0000000a")
+    # 1.0.22: a scuttler on a ceiling crawls along it toward what it hunts below and drops on it; a thrall riding one
+    # hangs beneath it; knights mount the largest scuttlers only. A room 5 high (ceiling at 224) over the platform.
+    def cpos(n):
+        m = re.search(r"\[([-0-9.]+)d, ([-0-9.]+)d, ([-0-9.]+)d\]", rcon.run(f"data get entity 0000004d-0000-004d-0000-004d{n:08x} Pos"))
+        return tuple(float(v) for v in m.groups()) if m else None
+
+    rcon.run("fill 100 218 -6 125 225 4 minecraft:stone")
+    rcon.run("fill 101 219 -5 124 223 3 minecraft:air")
+    rcon.run('summon iceandfire:dread_scuttler 103.5 222.65 -0.5 {UUID:[I;77,77,77,1],PersistenceRequired:1b,Silent:1b,Scale:1.0f}')
+    # Hunting nothing, it waits up there in ambush.
+    time.sleep(2.0)
+    waiting = cpos(1)
+    record("a scuttler that reaches a ceiling waits there (1.0.22)", bool(waiting) and waiting[1] > 222.3, f"at {waiting}")
+    # Then something below to hunt: Ice and Fire's scuttlers go for anything not of the Dread.
+    # 10 off: at 12 (its watch's edge) it went unseen now and then (1.0.26's run).
+    rcon.run('summon minecraft:zombie 113.5 219 -0.5 {UUID:[I;77,77,77,9],NoAI:1b,PersistenceRequired:1b,Silent:1b,'
+             'active_effects:[{id:"minecraft:resistance",amplifier:4b,duration:99999}]}')
+    crawled = dropped = None
+    track = []
+    for _ in range(40):
+        time.sleep(0.5)
+        at = cpos(1)
+        track.append(at)
+        if at and at[1] > 222.3 and at[0] > 106.0:
+            crawled = crawled or at
+        if crawled and at and at[1] < 220.5 and abs(at[0] - 113.5) < 3.0:
+            dropped = at
+            break
+    record("a scuttler crawls along a ceiling toward what it hunts (1.0.22)", crawled is not None, f"track {track[:8]}")
+    record("and drops onto it", dropped is not None, f"track {track[-6:]}")
+    rcon.run("kill 0000004d-0000-004d-0000-004d00000001")
+    rcon.run("kill 0000004d-0000-004d-0000-004d00000009")
+
+    # The largest, with a thrall riding, waiting on the ceiling: the thrall hangs beneath it, unhurt.
+    rcon.run('summon iceandfire:dread_scuttler 103.5 221.8 -0.5 {UUID:[I;77,77,77,2],PersistenceRequired:1b,Silent:1b,Scale:1.65f,'
+             'Passengers:[{id:"iceandfire:dread_thrall",UUID:[I;77,77,77,3],PersistenceRequired:1b,Silent:1b}]}')
+    time.sleep(1.0)
+    hung = None
+    for _ in range(12):
+        time.sleep(0.5)
+        s, t = cpos(2), cpos(3)
+        if s and t and s[1] > 221.4 and t[1] < s[1] - 0.5:
+            hung = (s, t)
+            break
+    time.sleep(3.0)
+    health = rcon.run("data get entity 0000004d-0000-004d-0000-004d00000003 Health")
+    record("a thrall riding one on a ceiling hangs beneath it (1.0.22)", hung is not None, f"scuttler {cpos(2)}, thrall {cpos(3)}")
+    m = re.search(r"data: ([0-9.]+)f", health)
+    riding = "has the following" in rcon.run("data get entity 0000004d-0000-004d-0000-004d00000002 Passengers")
+    record("still riding, unhurt (no suffocating in the ceiling)", riding and bool(m) and float(m.group(1)) >= 19.0, f"riding {riding}, {health.strip()}")
+    rcon.run("kill 0000004d-0000-004d-0000-004d00000003")
+    rcon.run("kill 0000004d-0000-004d-0000-004d00000002")
+    rcon.run("kill 0000004d-0000-004d-0000-004d00000009")
+    rcon.run("fill 100 219 -6 125 225 4 minecraft:air")
+    rcon.run("fill 100 218 -6 125 218 4 minecraft:stone")
+
+    # Knights: one beside the largest scuttler mounts it; one beside a size-1.2 one doesn't.
+    for n, scale, z in ((4, 1.65, -4.5), (6, 1.2, 2.5)):
+        rcon.run(f"summon iceandfire:dread_scuttler 105.5 219 {z} {{UUID:[I;77,77,77,{n}],PersistenceRequired:1b,Silent:1b,Scale:{scale}f}}")
+        rcon.run(f"summon iceandfire:dread_knight 110.5 219 {z} {{UUID:[I;77,77,77,{n + 1}],PersistenceRequired:1b,Silent:1b}}")
+    big = small = False
+    for _ in range(30):
+        time.sleep(0.5)
+        big = big or "has the following" in rcon.run("data get entity 0000004d-0000-004d-0000-004d00000004 Passengers")
+        small = small or "has the following" in rcon.run("data get entity 0000004d-0000-004d-0000-004d00000006 Passengers")
+        if big:
+            break
+    record("a dread knight mounts the largest scuttler (1.0.22)", big, "not mounted in 15 s")
+    record("but not a smaller one", not small, "it mounted a size-1.2 one")
+    for n in (4, 5, 6, 7):
+        rcon.run(f"kill 0000004d-0000-004d-0000-004d{n:08x}")
+    # 1.0.23: thralls ride large dread beasts (1.2 and over) as they do scuttlers; not small ones. Summon Dread Beast's
+    # beasts are small (0.75) or, one in 4, large enough to ride (1.2-1.35).
+    def ruuid(n):
+        return f"0000004e-0000-004e-0000-004e{n:08x}"
+
+    rcon.run("fill 100 219 -6 125 224 4 minecraft:air")
+    for n, size, z in ((1, 1.3, -4.5), (3, 0.9, 2.5)):
+        rcon.run(f"summon iceandfire:dread_beast 105.5 219 {z} {{UUID:[I;78,78,78,{n}],PersistenceRequired:1b,Silent:1b,DreadScale:{size}f}}")
+        rcon.run(f"summon iceandfire:dread_thrall 110.5 219 {z} {{UUID:[I;78,78,78,{n + 1}],PersistenceRequired:1b,Silent:1b}}")
+    big = small = False
+    for _ in range(30):
+        time.sleep(0.5)
+        big = big or "has the following" in rcon.run(f"data get entity {ruuid(1)} Passengers")
+        small = small or "has the following" in rcon.run(f"data get entity {ruuid(3)} Passengers")
+        if big:
+            break
+    record("a dread thrall rides a large dread beast (1.0.23)", big, "not mounted in 15 s")
+    record("but not a small one", not small, "it mounted a size-0.9 one")
+    for n in (1, 2, 3, 4):
+        rcon.run(f"kill {ruuid(n)}")
+    sizes = []
+    rcon.run('summon minecraft:armor_stand 112.5 219 -0.5 {UUID:[I;78,78,78,9],Invulnerable:1b}')
+    for _ in range(4):
+        rcon.run(f"cast {ruuid(9)} dreadpatch:summon_dread_beast 5")
+        time.sleep(0.5)
+        for line in rcon.run("execute as @e[type=iceandfire:dread_beast,x=100,y=215,z=-8,dx=26,dy=10,dz=14] run data get entity @s DreadScale").splitlines():
+            m = re.search(r"data: ([0-9.]+)f", line)
+            if m:
+                sizes.append(round(float(m.group(1)), 3))
+    rcon.run(f"kill {ruuid(9)}")
+    rcon.run("kill @e[type=iceandfire:dread_beast,x=100,y=215,z=-8,dx=26,dy=10,dz=14]")
+    valid = bool(sizes) and all(s == 0.75 or 1.2 <= s <= 1.35 for s in sizes)
+    record("Summon Dread Beast's beasts are small or now and then large (1.0.23)", valid and any(s >= 1.2 for s in sizes), f"sizes {sizes}")
+
+    # 1.0.25 (the owner: "Scuttlers should treat vertical or when upside down 1 block tall or less obstacles to be
+    # walked over with spider climbing"): a scuttler on a ceiling steps down onto a lower ceiling ahead (a block) and up onto a higher one, still
+    # clinging, rather than letting go; the room's ceiling at 224, a block lower (223) from x 110 on.
+    def spos(n):
+        m = re.search(r"\[([-0-9.]+)d, ([-0-9.]+)d, ([-0-9.]+)d\]", rcon.run(f"data get entity 0000004f-0000-004f-0000-004f{n:08x} Pos"))
+        return tuple(float(v) for v in m.groups()) if m else None
+
+    rcon.run("fill 100 218 -6 125 225 4 minecraft:stone")
+    rcon.run("fill 101 219 -5 124 223 3 minecraft:air")
+    rcon.run("fill 110 223 -5 124 223 3 minecraft:stone")
+    for n, x, y, prey in ((1, 103.5, 222.65, 113.5), (3, 115.5, 221.65, 104.5)):
+        rcon.run(f'summon iceandfire:dread_scuttler {x} {y} -0.5 {{UUID:[I;79,79,79,{n}],PersistenceRequired:1b,Silent:1b,Scale:1.0f}}')
+        time.sleep(1.5)
+        rcon.run(f'summon minecraft:zombie {prey} 219 -0.5 {{UUID:[I;79,79,79,{n + 1}],NoAI:1b,PersistenceRequired:1b,Silent:1b,'
+                 'active_effects:[{id:"minecraft:resistance",amplifier:4b,duration:99999}]}')
+        stepped = None
+        track = []
+        for _ in range(40):
+            time.sleep(0.5)
+            at = spos(n)
+            track.append(at)
+            if not at:
+                break
+            if n == 1 and at[0] > 110.0 and 221.3 < at[1] < 222.0 or n == 3 and at[0] < 109.2 and at[1] > 222.3:
+                stepped = at
+                break
+            if at[1] < 220.5:
+                break
+        label = ("a scuttler on a ceiling steps down onto a lower one ahead (1.0.25)" if n == 1
+                 else "and up onto a higher one, still clinging (1.0.25)")
+        record(label, stepped is not None, f"track {track[:14]}")
+        rcon.run(f"kill 0000004f-0000-004f-0000-004f{n:08x}")
+        rcon.run(f"kill 0000004f-0000-004f-0000-004f{n + 1:08x}")
+    rcon.run("fill 100 219 -6 125 225 4 minecraft:air")
+    rcon.run("fill 100 218 -6 125 218 4 minecraft:stone")
+
+    # A wall with a ledge jutting a block over it at 223, and something to hunt on top: a scuttler climbs out round the
+    # ledge, rather than clinging under it. Twice at most: now and then one wanders off rather than going for it.
+    rcon.run("fill 112 219 -5 115 226 3 minecraft:stone")
+    rcon.run("fill 111 223 -5 111 223 3 minecraft:stone")
+    rcon.run('summon minecraft:zombie 113.5 227 -0.5 {UUID:[I;79,79,79,6],NoAI:1b,PersistenceRequired:1b,Silent:1b,active_effects:[{id:"minecraft:resistance",amplifier:4b,duration:99999}]}')
+    over = None
+    for _ in range(2):
+        rcon.run('summon iceandfire:dread_scuttler 106.5 219 -0.5 {UUID:[I;79,79,79,5],PersistenceRequired:1b,Silent:1b,Scale:1.0f}')
+        track = []
+        for _ in range(40):
+            time.sleep(0.5)
+            at = spos(5)
+            track.append(at and tuple(round(v, 2) for v in at))
+            if at and at[1] > 224.0:
+                over = at
+                break
+        rcon.run("kill 0000004f-0000-004f-0000-004f00000005")
+        if over:
+            break
+    record("a scuttler climbing a wall crawls out round a ledge a block deep (1.0.25)", over is not None, f"track {track}")
+    rcon.run("kill 0000004f-0000-004f-0000-004f00000006")
+    rcon.run("fill 100 219 -6 125 230 4 minecraft:air")
+    rcon.run("fill 100 218 -6 125 218 4 minecraft:stone")
+
+    # Powder snow in patches (1.0.25): the patch feature turns a snow floor's top two blocks to powder snow.
+    rcon.run("fill 100 216 -6 112 218 4 minecraft:snow_block")
+    out = rcon.run("place feature dreadpatch:powder_snow_patch 106 219 -1")
+    swapped = re.search(r"Successfully filled (\d+)", rcon.run("fill 100 216 -6 112 218 4 minecraft:snow_block replace minecraft:powder_snow"))
+    record("the powder snow patch lays powder snow in a snow floor (1.0.25)", swapped is not None and int(swapped.group(1)) >= 10,
+           f"{out.strip()}; {swapped.group(0) if swapped else 'none'}")
+    rcon.run("fill 100 216 -6 112 218 4 minecraft:stone")
+    check("storms drift powder snow in, one in 20 a second by default (1.0.25)", "dreadpatch config storm_powder_snow", "20")
+
+    # Shatter-Spine's shrapnel (1.0.25): a core bursting on the floor throws its shards up and out.
+    rcon.run('summon dreadpatch:shatter_spine_grenade 106.5 219.6 -0.5 {Motion:[0.0d,-0.5d,0.0d]}')
+    time.sleep(0.15)
+    rising = falling = 0
+    for line in rcon.run("execute as @e[type=dreadpatch:shatter_spine_shard] run data get entity @s Motion[1]").splitlines():
+        m = re.search(r"data: (-?[0-9.E-]+)d", line)
+        if m:
+            if float(m.group(1)) > 0.0:
+                rising += 1
+            else:
+                falling += 1
+    record("Shatter-Spine's shards fly up and out from a burst on the ground (1.0.25)", rising >= 3 and falling <= 1,
+           f"{rising} rising, {falling} falling")
+    time.sleep(2.0)
+    rcon.run("kill @e[type=dreadpatch:shatter_spine_shard]")
     # - (0.75.1) a scuttler notices what's 24 off and is 10% faster (Ice and Fire's 12 and 0.34);
     rcon.run('summon iceandfire:dread_scuttler 120.5 219 10.5 {UUID:[I;75,75,75,5],NoAI:1b,PersistenceRequired:1b,Silent:1b}')
     check("a dread scuttler notices what's 24 blocks off", "attribute 0000004b-0000-004b-0000-004b00000005 minecraft:generic.follow_range get", "is 24.0")

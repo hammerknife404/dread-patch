@@ -20,7 +20,7 @@ In the **Config** screen the settings are grouped as below, with the longer grou
 
 ## Withering Rime's siphon: `[siphon]`
 
-How Withering Rime heals whoever laid it (the Dread Queen, every other Dread mob, a Withering Rime-Bolt's shooter) each time it withers someone. Each heal is a scale of a base heal: 0, 0.25, 0.5, 0.75 or 1 (anything else rounds to the nearest quarter); 0 for none.
+How Withering Rime heals whoever laid it (the Dread Queen, every other Dread mob, a Withering Rime-Bolt's shooter) each time it withers someone. Each heal is a scale of a base heal: 0, 0.25, 0.5, 0.75 or 1 (anything else rounds to the nearest quarter); 0 for none. In the in-game config screen each is a slider that steps by a quarter.
 
 | Option | Default | What it does |
 |---|---|---|
@@ -108,6 +108,7 @@ How a court raised by the Summon Court spell behaves. It always fights hostile m
 | Option | Default | What it does |
 |---|---|---|
 | `whiteout_storms` | `6` | About one storm in this many is a Whiteout Dominion. Never two in a row (so 2 or less is every other storm), never starting while a Dread Queen is about, breaking into a thunderstorm when her fight starts. |
+| `storm_powder_snow` | `20` | While it snows, each player's one-in-this chance every second of a patch of powder snow drifting in on open snow 8-40 blocks off, a block deep; twice as often in thunder, and never within 8 blocks of other powder snow. 0 for never. |
 | `flame_fade_min_seconds` / `flame_fade_max_seconds` | `30` / `45` | How long a placed lantern or torch waits for each step toward the Dread's. |
 
 ## The overworld: `[overworld]`
@@ -152,6 +153,12 @@ Bats, parrots and water creatures risen Dread, stirring on their own, in the ove
 | `dread_break_doors_from` | `HARD` | The least difficulty they break doors at: `HARD` as zombies, `NORMAL` or `EASY` for more. |
 | `dread_break_iron_doors` | `true` | Whether Dread Knights (only they) also break iron doors (more slowly), on Hard only, where mob griefing is on. Apart from `dread_break_doors`: either can be on without the other. |
 | `dread_light_freeze_minutes` | `20.0` | Dread torches and lanterns are sources of cold: water within 2 blocks across (2 below, 1 above) turns to ice, packed ice, then blue ice, a third of this many minutes of game time each (sleeping doesn't skip it; 20 is a Minecraft day). 0 for never. |
+
+## Holidays: `[holidays]`
+
+| Option | Default | What it does |
+|---|---|---|
+| `christmas_hats` | `false` | Christmas: about a third of the Dread (thralls, ghouls, knights, liches, scuttlers, beasts) and of the Rimefrost dragons wear a red or green santa hat, and the Dread Queen and Syndrigossa always. Only drawn: nothing drops or changes. |
 
 ## Other mods: `[compat]`
 

@@ -55,6 +55,7 @@ public final class DreadPatchClient {
         modBus.addListener(EntityRenderersEvent.AddLayers.class, SaddleLayer::onAddLayers);
         modBus.addListener(EntityRenderersEvent.AddLayers.class, ThrallArmorLayer::onAddLayers);
         modBus.addListener(EntityRenderersEvent.AddLayers.class, DreadSwingArms::onAddLayers);
+        modBus.addListener(EntityRenderersEvent.AddLayers.class, ScuttlerDuckModel::onAddLayers);
         modBus.addListener(EntityRenderersEvent.AddLayers.class, DreadBanners::onAddLayers);
         NeoForge.EVENT_BUS.addListener(DreadPatchClient::onTooltip);
         NeoForge.EVENT_BUS.addListener(RenderLivingEvent.Pre.class, SaddleLayer::onRenderLiving);
@@ -65,7 +66,7 @@ public final class DreadPatchClient {
         // The server config in the mods list's Config button (0.50.0): NeoForge's own screen; every value is read
         // where it's used, so a change applies at once.
         container.registerConfig(ModConfig.Type.CLIENT, DreadPatchClientConfig.SPEC);
-        container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+        container.registerExtensionPoint(IConfigScreenFactory.class, DreadConfigScreen::create);
         DreadlandsClient.register(NeoForge.EVENT_BUS);
         DreadlandsAmbience.register(NeoForge.EVENT_BUS);
         DreadlandsMusicClient.register(NeoForge.EVENT_BUS);
@@ -73,6 +74,7 @@ public final class DreadPatchClient {
         BossNotchClient.register(NeoForge.EVENT_BUS);
         DreadKnightCrouch.register(NeoForge.EVENT_BUS);
         ScuttlerWallPose.register(NeoForge.EVENT_BUS);
+        SantaHats.register(NeoForge.EVENT_BUS);
         DefeatStormClient.register(NeoForge.EVENT_BUS);
         DreadWeatherAlert.register(modBus, NeoForge.EVENT_BUS);
         RisenDreadClient.register(NeoForge.EVENT_BUS);
@@ -190,6 +192,7 @@ public final class DreadPatchClient {
         event.registerEntityRenderer(ModRegistries.SYNDRIGOSSA_EGG_ENTITY.get(), SyndrigossaEggRenderer::new);
         event.registerEntityRenderer(ModRegistries.SHATTER_SPINE.get(), ShatterSpineRenderer::core);
         event.registerEntityRenderer(ModRegistries.SHATTER_SPINE_SHARD.get(), ShatterSpineRenderer::shard);
+        event.registerEntityRenderer(ModRegistries.SHATTER_SPINE_GRENADE.get(), ShatterSpineRenderer::grenade);
         event.registerEntityRenderer(ModRegistries.WHITEOUT_DOMINION.get(), WhiteoutRenderer::new);
         event.registerEntityRenderer(ModRegistries.DREAD_GATE.get(), NoopRenderer::new);
         event.registerEntityRenderer(ModRegistries.DREAD_PHANTOM.get(), DreadPhantomRenderer::new);

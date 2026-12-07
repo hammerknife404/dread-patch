@@ -26,19 +26,46 @@ public final class StormRules {
     public static final double PATCH_RADIUS = 2.5;
     public static final double PATCH_FILL = 0.7;
 
+    /**
+     * Powder snow drifting into patches as it snows (1.0.25, the owner: "Powdered snow should spawn in patches or form during
+     * dreadlands storms"): every second, each player's one-in-{@code storm_powder_snow} chance (halved in thunder) of a
+     * patch {@link #DRIFT_NEAR}-{@link #DRIFT_FAR} blocks off, on open snow, a block deep, none within {@link #DRIFT_SPACING}
+     * of other powder snow (so it never fills the land).
+     */
+    public static final int DRIFT_ONE_IN = 20;
+    public static final int DRIFT_NEAR = 8;
+    public static final int DRIFT_FAR = 40;
+    public static final int DRIFT_SPACING = 8;
+    public static final double DRIFT_RADIUS = 2.0;
+    public static final double DRIFT_FILL = 0.75;
+
     private StormRules() {
+    }
+
+    /** A drift's one-in chance a second for each player: {@code oneIn} (0 never), halved in thunder. */
+    public static int driftOneIn(int oneIn, boolean thunder) {
+        return oneIn <= 0 ? 0 : thunder ? Math.max(1, oneIn / 2) : oneIn;
     }
 
     /** The offsets round a strike its rimefire takes: the strike's own block always, most of the rest of the disc. */
     public static List<int[]> patch(Random random) {
+        return disc(random, PATCH_RADIUS, PATCH_FILL);
+    }
+
+    /** The offsets of a drift of powder snow: its middle always, most of the rest of the disc. */
+    public static List<int[]> drift(Random random) {
+        return disc(random, DRIFT_RADIUS, DRIFT_FILL);
+    }
+
+    private static List<int[]> disc(Random random, double radius, double fill) {
         List<int[]> cells = new ArrayList<>();
-        int reach = (int) Math.ceil(PATCH_RADIUS);
+        int reach = (int) Math.ceil(radius);
         for (int dx = -reach; dx <= reach; dx++) {
             for (int dz = -reach; dz <= reach; dz++) {
-                if (dx * dx + dz * dz > PATCH_RADIUS * PATCH_RADIUS) {
+                if (dx * dx + dz * dz > radius * radius) {
                     continue;
                 }
-                if (dx == 0 && dz == 0 || random.nextDouble() < PATCH_FILL) {
+                if (dx == 0 && dz == 0 || random.nextDouble() < fill) {
                     cells.add(new int[]{dx, dz});
                 }
             }

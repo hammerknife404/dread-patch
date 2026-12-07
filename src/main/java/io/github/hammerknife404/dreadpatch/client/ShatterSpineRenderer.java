@@ -19,7 +19,7 @@ import org.joml.Quaternionf;
 /**
  * Shatter-Spine, drawn so it can be seen in flight (until 0.18.0 it was only its particle trail): the
  * core a slowly turning burr of {@link #CORE_SPIKES} dark ice spikes, a shard one pale spike pointing
- * the way it falls. Both full-bright, from the crown's {@link IceSpike}s and vanilla's packed ice.
+ * the way it falls; the player's thrown one (1.0.19) the core at half size. All full-bright, from the crown's {@link IceSpike}s and vanilla's packed ice.
  */
 final class ShatterSpineRenderer<T extends Entity> extends EntityRenderer<T> {
     static final int CORE_SPIKES = 10;
@@ -27,19 +27,25 @@ final class ShatterSpineRenderer<T extends Entity> extends EntityRenderer<T> {
     private static final float GOLDEN_ANGLE = (float) (Math.PI * (3.0 - Math.sqrt(5.0)));
 
     private final boolean core;
+    private final float scale;
 
-    private ShatterSpineRenderer(EntityRendererProvider.Context context, boolean core) {
+    private ShatterSpineRenderer(EntityRendererProvider.Context context, boolean core, float scale) {
         super(context);
         this.core = core;
+        this.scale = scale;
         this.shadowRadius = 0.0F;
     }
 
     static <T extends Entity> ShatterSpineRenderer<T> core(EntityRendererProvider.Context context) {
-        return new ShatterSpineRenderer<>(context, true);
+        return new ShatterSpineRenderer<>(context, true, 1.0F);
+    }
+
+    static <T extends Entity> ShatterSpineRenderer<T> grenade(EntityRendererProvider.Context context) {
+        return new ShatterSpineRenderer<>(context, true, 0.5F);
     }
 
     static <T extends Entity> ShatterSpineRenderer<T> shard(EntityRendererProvider.Context context) {
-        return new ShatterSpineRenderer<>(context, false);
+        return new ShatterSpineRenderer<>(context, false, 1.0F);
     }
 
     @Override
@@ -50,6 +56,7 @@ final class ShatterSpineRenderer<T extends Entity> extends EntityRenderer<T> {
         pose.translate(0.0F, entity.getBbHeight() / 2.0F, 0.0F);
         if (this.core) {
             float age = entity.tickCount + partialTick;
+            pose.scale(this.scale, this.scale, this.scale);
             pose.mulPose(new Quaternionf().rotationYXZ(age * 0.15F, age * 0.07F, 0.0F));
             for (int i = 0; i < CORE_SPIKES; i++) {
                 // Spread evenly over a sphere.

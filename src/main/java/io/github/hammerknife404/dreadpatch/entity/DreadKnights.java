@@ -183,10 +183,10 @@ public final class DreadKnights {
             size = Ducking.crouched(size);
         }
         // In the saddle, not standing on the horse's back (0.98.17): a zombie's riding offset, grown with it. The size
-        // given here is already scaled, so the offset is too.
+        // given here is already scaled, so the offset is too. Lower while its Dread Horse ducks (1.0.20, Ducking.seatDrop).
         float scale = knight.getScale();
         event.setNewSize(size.withAttachments(EntityAttachments.builder()
-                .attach(EntityAttachment.VEHICLE, 0.0F, -KnightRules.RIDING_OFFSET * scale, 0.0F)));
+                .attach(EntityAttachment.VEHICLE, 0.0F, -KnightRules.RIDING_OFFSET * scale + Ducking.seatDrop(knight, event.getPose()), 0.0F)));
     }
 
     /**

@@ -17,6 +17,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
@@ -33,7 +34,7 @@ import java.util.Random;
  * through), everyone under the open sky but the Dread is slowed by Rimefrost; no damage. In thunder,
  * lightning strikes round players ({@link StormRules#STRIKE_ONE_IN}) and leaves a patch of rimefire
  * ({@link io.github.hammerknife404.dreadpatch.block.RimefireBlock}). The fog is the client's
- * ({@code DreadlandsClient}).
+ * ({@code DreadlandsClient}). Powder snow drifts into patches on open snow ({@link #drift}; 1.0.25).
  */
 public final class DreadlandsStorms {
     private DreadlandsStorms() {
@@ -49,6 +50,17 @@ public final class DreadlandsStorms {
         }
         if (level.getGameTime() % 20 == 0) {
             chill(level);
+            int oneIn = StormRules.driftOneIn(DreadPatchConfig.stormPowderSnowOneIn(), level.isThundering());
+            if (oneIn > 0) {
+                RandomSource random = level.getRandom();
+                for (ServerPlayer player : level.players()) {
+                    if (!player.isSpectator() && random.nextInt(oneIn) == 0) {
+                        double angle = random.nextDouble() * Math.PI * 2.0;
+                        double far = StormRules.DRIFT_NEAR + random.nextDouble() * (StormRules.DRIFT_FAR - StormRules.DRIFT_NEAR);
+                        drift(level, BlockPos.containing(player.getX() + Math.cos(angle) * far, 0.0, player.getZ() + Math.sin(angle) * far));
+                    }
+                }
+            }
         }
         if (level.isThundering()) {
             RandomSource random = level.getRandom();
@@ -108,6 +120,48 @@ public final class DreadlandsStorms {
             }
         }
         ignite(level, at);
+    }
+
+    /** The snow block on top of the column at {@code x}, {@code z} under the open sky (under a snow layer or none), or null. */
+    private static BlockPos openSnow(ServerLevel level, int x, int z) {
+        BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, new BlockPos(x, 0, z)).below();
+        if (level.getBlockState(top).is(Blocks.SNOW)) {
+            top = top.below();
+        }
+        return level.getBlockState(top).is(Blocks.SNOW_BLOCK) && level.canSeeSky(top.above()) ? top : null;
+    }
+
+    /**
+     * A drift of powder snow round the column at {@code at} (its height ignored), on open snow blocks, a block deep, their
+     * snow layers gone (none lies on powder snow); not within {@link StormRules#DRIFT_SPACING} of other powder snow, nor in a
+     * chunk not loaded. How many blocks took.
+     */
+    public static int drift(ServerLevel level, BlockPos at) {
+        if (!level.hasChunkAt(at)) {
+            return 0;
+        }
+        BlockPos middle = openSnow(level, at.getX(), at.getZ());
+        if (middle == null) {
+            return 0;
+        }
+        int spacing = StormRules.DRIFT_SPACING;
+        for (BlockPos near : BlockPos.betweenClosed(middle.offset(-spacing, -3, -spacing), middle.offset(spacing, 3, spacing))) {
+            if (level.getBlockState(near).is(Blocks.POWDER_SNOW)) {
+                return 0;
+            }
+        }
+        int laid = 0;
+        for (int[] cell : StormRules.drift(new Random(level.getRandom().nextLong()))) {
+            BlockPos snow = openSnow(level, middle.getX() + cell[0], middle.getZ() + cell[1]);
+            if (snow != null && Math.abs(snow.getY() - middle.getY()) <= 1 && level.hasChunkAt(snow)) {
+                if (level.getBlockState(snow.above()).is(Blocks.SNOW)) {
+                    level.setBlock(snow.above(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                }
+                level.setBlock(snow, Blocks.POWDER_SNOW.defaultBlockState(), Block.UPDATE_ALL);
+                laid++;
+            }
+        }
+        return laid;
     }
 
     /** Lays a rimefire patch round {@code at} on whatever ground will hold it. How many blocks took. */
