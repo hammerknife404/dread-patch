@@ -710,7 +710,8 @@ def main():
     spine = health("@e[tag=smoke_spine,limit=1]")
     record("the player's Shatter-Spine bursts on a golem and cuts it", 0 < spine <= 100 - 8.5, f"golem {spine}")
     record("its shards leave Withering Rime", has_effect("@e[tag=smoke_spine,limit=1]", "dreadpatch:withering_rime"), "no Withering Rime")
-    record("one throw does at most 34 to one victim (the cap)", spine >= 100 - 34.01, f"golem {spine}")
+    # Its shards' cap is 34; Withering Rime's own ticks come on top (since 1.0.25's shrapnel, most of a burst lands round it).
+    record("one throw does at most 34 to one victim (the cap)", spine >= 100 - 34.01 - 3.0, f"golem {spine}")
     record("the thrown core is gone after its fuse", "Test passed" not in rcon.run("execute if entity @e[type=dreadpatch:shatter_spine_grenade]"), "a grenade lingers")
     rcon.run("kill @e[tag=smoke_target]")
     rcon.run("kill @e[tag=smoke_caster]")
@@ -4047,7 +4048,8 @@ def main():
     waiting = cpos(1)
     record("a scuttler that reaches a ceiling waits there (1.0.22)", bool(waiting) and waiting[1] > 222.3, f"at {waiting}")
     # Then something below to hunt: Ice and Fire's scuttlers go for anything not of the Dread.
-    rcon.run('summon minecraft:zombie 115.5 219 -0.5 {UUID:[I;77,77,77,9],NoAI:1b,PersistenceRequired:1b,Silent:1b,'
+    # 10 off: at 12 (its watch's edge) it went unseen now and then (1.0.26's run).
+    rcon.run('summon minecraft:zombie 113.5 219 -0.5 {UUID:[I;77,77,77,9],NoAI:1b,PersistenceRequired:1b,Silent:1b,'
              'active_effects:[{id:"minecraft:resistance",amplifier:4b,duration:99999}]}')
     crawled = dropped = None
     track = []
@@ -4057,7 +4059,7 @@ def main():
         track.append(at)
         if at and at[1] > 222.3 and at[0] > 106.0:
             crawled = crawled or at
-        if crawled and at and at[1] < 220.5 and abs(at[0] - 115.5) < 3.0:
+        if crawled and at and at[1] < 220.5 and abs(at[0] - 113.5) < 3.0:
             dropped = at
             break
     record("a scuttler crawls along a ceiling toward what it hunts (1.0.22)", crawled is not None, f"track {track[:8]}")
