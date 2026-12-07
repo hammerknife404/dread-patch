@@ -11,6 +11,7 @@ import net.minecraft.world.entity.EntityAttachments;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.decoration.ArmorStand;
@@ -99,7 +100,7 @@ public final class ScuttlerCeilings {
         boolean above = target != null && !CeilingRules.below(target.getY(), scuttler.getY());
         if (!data.contains(CLINGING)) {
             if (!above && scuttler.isAlive() && !scuttler.isNoAi() && !scuttler.isNoGravity() && !scuttler.onGround() && !scuttler.isInWater()
-                    && !scuttler.isPassenger() && now >= data.getLong(NEXT) && underCeiling(scuttler) && roomBelow(scuttler)) {
+                    && !scuttler.isPassenger() && !(scuttler.getFirstPassenger() instanceof Player) && now >= data.getLong(NEXT) && underCeiling(scuttler) && roomBelow(scuttler)) {
                 data.putLong(CLINGING, now);
                 data.putLong(HUNTING, target != null ? now : 0L);
                 scuttler.setNoGravity(true);

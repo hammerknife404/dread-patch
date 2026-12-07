@@ -1,5 +1,6 @@
 package io.github.hammerknife404.dreadpatch.entity;
 
+import com.iafenvoy.iceandfire.entity.DreadBeastEntity;
 import com.iafenvoy.iceandfire.entity.DreadKnightEntity;
 import com.iafenvoy.iceandfire.entity.DreadLichEntity;
 import com.iafenvoy.iceandfire.entity.DreadScuttlerEntity;
@@ -34,6 +35,9 @@ import java.util.WeakHashMap;
  * navigation). A rider sits with a skeleton's riding offset, which Ice and Fire never gave either of them.
  * <p>Dread knights too, on the largest ({@link JockeyRules#KNIGHT_MIN_SIZE}; 1.0.22, the owner: "Max sized scuttlers can
  * carry dread knights"), a Dread Horse first (theirs is the goal before this one), seated as on a horse.
+ * <p>And thralls and liches on large dread beasts and Rime Wyrms (1.0.23, the owner: riding for "large enough dread beasts
+ * and dread fish, likely just the rime wyrm alpha type variants", by "Players and the Dread"; {@link PlayerMounts#large}).
+ * Never on a player's own court unless it's of the same court.
  */
 public final class ScuttlerJockeys {
     private ScuttlerJockeys() {
@@ -105,16 +109,27 @@ public final class ScuttlerJockeys {
         }
     }
 
-    /** Whether {@code scuttler} would take {@code rider} now. */
-    static boolean free(DreadScuttlerEntity scuttler, Mob rider) {
-        return scuttler.isAlive() && !scuttler.isVehicle() && !scuttler.isPassenger() && !scuttler.isNoAi()
-                && (rider instanceof DreadKnightEntity ? JockeyRules.carriesKnight(scuttler.getSize()) : JockeyRules.carries(scuttler.getSize()));
+    /** Whether {@code mount} would take {@code rider} now: a scuttler (a knight only the largest), or a large beast or Rime Wyrm. */
+    static boolean free(Mob mount, Mob rider) {
+        if (!mount.isAlive() || mount.isVehicle() || mount.isPassenger() || mount.isNoAi() || !sameSide(rider, mount)) {
+            return false;
+        }
+        if (mount instanceof DreadScuttlerEntity scuttler) {
+            return rider instanceof DreadKnightEntity ? JockeyRules.carriesKnight(scuttler.getSize()) : JockeyRules.carries(scuttler.getSize());
+        }
+        return !(rider instanceof DreadKnightEntity) && (mount instanceof DreadBeastEntity || mount instanceof DreadFish) && PlayerMounts.large(mount);
+    }
+
+    /** A player's own court carries only its own court. */
+    private static boolean sameSide(Mob rider, Mob mount) {
+        return !SummonedCourt.playersOwn(mount)
+                || SummonedCourt.isMember(rider) && java.util.Objects.equals(SummonedCourt.commanderId(rider), SummonedCourt.commanderId(mount));
     }
 
     /** Walks to a free scuttler near it and climbs on, while it has nothing to fight. */
     static final class MountScuttlerGoal extends Goal {
         private final Mob mob;
-        private DreadScuttlerEntity scuttler;
+        private Mob scuttler;
         private int scanIn;
 
         MountScuttlerGoal(Mob mob) {
@@ -129,7 +144,7 @@ public final class ScuttlerJockeys {
             }
             // Now and then: it's only a look round, not a hunt.
             this.scanIn = 20;
-            List<DreadScuttlerEntity> near = this.mob.level().getEntitiesOfClass(DreadScuttlerEntity.class,
+            List<Mob> near = this.mob.level().getEntitiesOfClass(Mob.class,
                     this.mob.getBoundingBox().inflate(JockeyRules.LOOK, 4.0, JockeyRules.LOOK), scuttler -> free(scuttler, this.mob));
             this.scuttler = near.stream().min(Comparator.comparingDouble(this.mob::distanceToSqr)).orElse(null);
             return this.scuttler != null;
@@ -156,7 +171,8 @@ public final class ScuttlerJockeys {
         public void tick() {
             this.mob.getLookControl().setLookAt(this.scuttler, 30.0F, 30.0F);
             this.mob.getNavigation().moveTo(this.scuttler, 1.1);
-            double reach = JockeyRules.mountDistance(this.scuttler.getSize());
+            double reach = this.scuttler instanceof DreadScuttlerEntity own ? JockeyRules.mountDistance(own.getSize())
+                    : JockeyRules.MOUNT + this.scuttler.getBbWidth() * 0.5;
             if (this.mob.distanceToSqr(this.scuttler) < reach * reach) {
                 this.mob.getNavigation().stop();
                 this.mob.startRiding(this.scuttler);

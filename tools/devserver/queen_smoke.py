@@ -4100,6 +4100,39 @@ def main():
     record("but not a smaller one", not small, "it mounted a size-1.2 one")
     for n in (4, 5, 6, 7):
         rcon.run(f"kill 0000004d-0000-004d-0000-004d{n:08x}")
+    # 1.0.23: thralls ride large dread beasts (1.2 and over) as they do scuttlers; not small ones. Summon Dread Beast's
+    # beasts are small (0.75) or, one in 4, large enough to ride (1.2-1.35).
+    def ruuid(n):
+        return f"0000004e-0000-004e-0000-004e{n:08x}"
+
+    rcon.run("fill 100 219 -6 125 224 4 minecraft:air")
+    for n, size, z in ((1, 1.3, -4.5), (3, 0.9, 2.5)):
+        rcon.run(f"summon iceandfire:dread_beast 105.5 219 {z} {{UUID:[I;78,78,78,{n}],PersistenceRequired:1b,Silent:1b,DreadScale:{size}f}}")
+        rcon.run(f"summon iceandfire:dread_thrall 110.5 219 {z} {{UUID:[I;78,78,78,{n + 1}],PersistenceRequired:1b,Silent:1b}}")
+    big = small = False
+    for _ in range(30):
+        time.sleep(0.5)
+        big = big or "has the following" in rcon.run(f"data get entity {ruuid(1)} Passengers")
+        small = small or "has the following" in rcon.run(f"data get entity {ruuid(3)} Passengers")
+        if big:
+            break
+    record("a dread thrall rides a large dread beast (1.0.23)", big, "not mounted in 15 s")
+    record("but not a small one", not small, "it mounted a size-0.9 one")
+    for n in (1, 2, 3, 4):
+        rcon.run(f"kill {ruuid(n)}")
+    sizes = []
+    rcon.run('summon minecraft:armor_stand 112.5 219 -0.5 {UUID:[I;78,78,78,9],Invulnerable:1b}')
+    for _ in range(4):
+        rcon.run(f"cast {ruuid(9)} dreadpatch:summon_dread_beast 5")
+        time.sleep(0.5)
+        for line in rcon.run("execute as @e[type=iceandfire:dread_beast,x=100,y=215,z=-8,dx=26,dy=10,dz=14] run data get entity @s DreadScale").splitlines():
+            m = re.search(r"data: ([0-9.]+)f", line)
+            if m:
+                sizes.append(round(float(m.group(1)), 3))
+    rcon.run(f"kill {ruuid(9)}")
+    rcon.run("kill @e[type=iceandfire:dread_beast,x=100,y=215,z=-8,dx=26,dy=10,dz=14]")
+    valid = bool(sizes) and all(s == 0.75 or 1.2 <= s <= 1.35 for s in sizes)
+    record("Summon Dread Beast's beasts are small or now and then large (1.0.23)", valid and any(s >= 1.2 for s in sizes), f"sizes {sizes}")
     # - (0.75.1) a scuttler notices what's 24 off and is 10% faster (Ice and Fire's 12 and 0.34);
     rcon.run('summon iceandfire:dread_scuttler 120.5 219 10.5 {UUID:[I;75,75,75,5],NoAI:1b,PersistenceRequired:1b,Silent:1b}')
     check("a dread scuttler notices what's 24 blocks off", "attribute 0000004b-0000-004b-0000-004b00000005 minecraft:generic.follow_range get", "is 24.0")
