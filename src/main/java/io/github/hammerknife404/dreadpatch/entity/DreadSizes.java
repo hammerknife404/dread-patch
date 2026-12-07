@@ -6,12 +6,14 @@ import io.github.hammerknife404.dreadpatch.DreadPatch;
 import io.github.hammerknife404.dreadpatch.magic.SizeRules;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
 /**
@@ -30,6 +32,7 @@ public final class DreadSizes {
 
     public static void register(IEventBus gameBus) {
         gameBus.addListener(DreadSizes::onTick);
+        gameBus.addListener(DreadSizes::onJoin);
     }
 
     /** Its size, if it's a beast or scuttler; else NaN. */
@@ -39,7 +42,7 @@ public final class DreadSizes {
     }
 
     private static void onTick(EntityTickEvent.Post event) {
-        if (!(event.getEntity() instanceof LivingEntity living) || living.level().isClientSide() || living.tickCount % 20 != 1) {
+        if (!(event.getEntity() instanceof LivingEntity living) || living.tickCount % 20 != 1) {
             return;
         }
         float size = size(living);
@@ -48,10 +51,32 @@ public final class DreadSizes {
         if (Float.isNaN(size) || size < SizeRules.MIN_ROLLED) {
             return;
         }
+        fitBox(living);
+        if (living.level().isClientSide()) {
+            return;
+        }
         boolean full = living.getHealth() >= living.getMaxHealth();
         set(living, Attributes.ATTACK_DAMAGE, DAMAGE, SizeRules.damageBonus(size));
         if (set(living, Attributes.MAX_HEALTH, HEALTH, SizeRules.healthBonus(size)) && full) {
             living.setHealth(living.getMaxHealth());
+        }
+    }
+
+    /** Sized as it joins a level (loaded, or spawned: its size is set by then), so it's never a tick in the wrong box. */
+    private static void onJoin(EntityJoinLevelEvent event) {
+        if (event.getEntity() instanceof LivingEntity living && size(living) >= SizeRules.MIN_ROLLED) {
+            fitBox(living);
+        }
+    }
+
+    /**
+     * Its box its size (1.0.22, probed): Ice and Fire sizes them by their age scale but never refreshes the box, so every
+     * one kept a size-1 box (a scuttler's 1.5 x 1.3) until something else did, drawn larger or smaller than it.
+     */
+    private static void fitBox(LivingEntity living) {
+        EntityDimensions box = living.getDimensions(living.getPose());
+        if (Math.abs(box.height() - living.getBbHeight()) > 0.01F || Math.abs(box.width() - living.getBbWidth()) > 0.01F) {
+            living.refreshDimensions();
         }
     }
 

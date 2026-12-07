@@ -1,5 +1,6 @@
 package io.github.hammerknife404.dreadpatch.entity;
 
+import com.iafenvoy.iceandfire.entity.DreadKnightEntity;
 import com.iafenvoy.iceandfire.entity.DreadLichEntity;
 import com.iafenvoy.iceandfire.entity.DreadScuttlerEntity;
 import com.iafenvoy.iceandfire.entity.DreadThrallEntity;
@@ -31,6 +32,8 @@ import java.util.WeakHashMap;
  * nothing to fight walks to an unridden scuttler of {@link JockeyRules#MIN_SIZE} or more within {@link JockeyRules#LOOK}
  * and climbs on; the rider steers it then, as a skeleton does its spider (vanilla hands a mob riding a mob its vehicle's
  * navigation). A rider sits with a skeleton's riding offset, which Ice and Fire never gave either of them.
+ * <p>Dread knights too, on the largest ({@link JockeyRules#KNIGHT_MIN_SIZE}; 1.0.22, the owner: "Max sized scuttlers can
+ * carry dread knights"), a Dread Horse first (theirs is the goal before this one), seated as on a horse.
  */
 public final class ScuttlerJockeys {
     private ScuttlerJockeys() {
@@ -57,7 +60,7 @@ public final class ScuttlerJockeys {
     /** A dread jockey (0.98.19): on its first tick, a large one that came naturally carries a thrall one time in 20. */
     private static void onTick(EntityTickEvent.Post event) {
         // A rider facing what it fights (0.98.20, as a mounted knight: it's handed its mount's look control).
-        if (event.getEntity() instanceof Mob mob && rider(mob) && !mob.level().isClientSide) {
+        if (event.getEntity() instanceof Mob mob && rider(mob) && !(mob instanceof DreadKnightEntity) && !mob.level().isClientSide) {
             DreadKnights.aimFromSaddle(mob);
             return;
         }
@@ -81,7 +84,7 @@ public final class ScuttlerJockeys {
     }
 
     static boolean rider(Object entity) {
-        return entity instanceof DreadThrallEntity || entity instanceof DreadLichEntity;
+        return entity instanceof DreadThrallEntity || entity instanceof DreadLichEntity || entity instanceof DreadKnightEntity;
     }
 
     private static void onJoin(EntityJoinLevelEvent event) {
@@ -95,16 +98,17 @@ public final class ScuttlerJockeys {
 
     /** Seated as a skeleton on its spider, not standing on the scuttler's back. The size given is already scaled. */
     private static void onSize(EntityEvent.Size event) {
-        if (event.getEntity() instanceof Mob mob && rider(mob)) {
+        // A knight's seat is its own (DreadKnights), as on its horse.
+        if (event.getEntity() instanceof Mob mob && rider(mob) && !(mob instanceof DreadKnightEntity)) {
             event.setNewSize(event.getNewSize().withAttachments(EntityAttachments.builder()
                     .attach(EntityAttachment.VEHICLE, 0.0F, -JockeyRules.RIDING_OFFSET * mob.getScale() + Ducking.seatDrop(mob, event.getPose()), 0.0F)));
         }
     }
 
-    /** Whether {@code scuttler} would take a rider now. */
-    static boolean free(DreadScuttlerEntity scuttler) {
+    /** Whether {@code scuttler} would take {@code rider} now. */
+    static boolean free(DreadScuttlerEntity scuttler, Mob rider) {
         return scuttler.isAlive() && !scuttler.isVehicle() && !scuttler.isPassenger() && !scuttler.isNoAi()
-                && JockeyRules.carries(scuttler.getSize());
+                && (rider instanceof DreadKnightEntity ? JockeyRules.carriesKnight(scuttler.getSize()) : JockeyRules.carries(scuttler.getSize()));
     }
 
     /** Walks to a free scuttler near it and climbs on, while it has nothing to fight. */
@@ -126,14 +130,14 @@ public final class ScuttlerJockeys {
             // Now and then: it's only a look round, not a hunt.
             this.scanIn = 20;
             List<DreadScuttlerEntity> near = this.mob.level().getEntitiesOfClass(DreadScuttlerEntity.class,
-                    this.mob.getBoundingBox().inflate(JockeyRules.LOOK, 4.0, JockeyRules.LOOK), ScuttlerJockeys::free);
+                    this.mob.getBoundingBox().inflate(JockeyRules.LOOK, 4.0, JockeyRules.LOOK), scuttler -> free(scuttler, this.mob));
             this.scuttler = near.stream().min(Comparator.comparingDouble(this.mob::distanceToSqr)).orElse(null);
             return this.scuttler != null;
         }
 
         @Override
         public boolean canContinueToUse() {
-            return this.scuttler != null && !this.mob.isPassenger() && this.mob.getTarget() == null && free(this.scuttler)
+            return this.scuttler != null && !this.mob.isPassenger() && this.mob.getTarget() == null && free(this.scuttler, this.mob)
                     && this.mob.distanceToSqr(this.scuttler) < (JockeyRules.LOOK + 4.0) * (JockeyRules.LOOK + 4.0);
         }
 

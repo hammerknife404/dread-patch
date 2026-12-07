@@ -3,6 +3,7 @@ package io.github.hammerknife404.dreadpatch.client;
 import com.iafenvoy.iceandfire.entity.DreadScuttlerEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import io.github.hammerknife404.dreadpatch.entity.ScuttlerCeilings;
 import io.github.hammerknife404.dreadpatch.magic.WallPoseRules;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -38,6 +39,9 @@ public final class ScuttlerWallPose {
         float before;
         float now;
         Direction wall = Direction.NORTH;
+        /** On a ceiling (1.0.22): 0 upright, 1 upside down, before and now. */
+        float ceilingBefore;
+        float ceilingNow;
     }
 
     private static final Map<DreadScuttlerEntity, Turn> TURNS = Collections.synchronizedMap(new WeakHashMap<>());
@@ -73,7 +77,8 @@ public final class ScuttlerWallPose {
     private static Turn turn(DreadScuttlerEntity scuttler) {
         Turn turn = TURNS.computeIfAbsent(scuttler, s -> new Turn());
         if (turn.tick != scuttler.tickCount) {
-            Direction wall = scuttler.onClimbable() && !scuttler.onGround() ? tallWall(scuttler) : null;
+            boolean ceiling = ScuttlerCeilings.clinging(scuttler);
+            Direction wall = !ceiling && scuttler.onClimbable() && !scuttler.onGround() ? tallWall(scuttler) : null;
             if (wall != null) {
                 turn.wall = wall;
             }
@@ -81,10 +86,14 @@ public final class ScuttlerWallPose {
             if (turn.tick == scuttler.tickCount - 1) {
                 turn.before = turn.now;
                 turn.now = WallPoseRules.step(turn.now, target);
+                turn.ceilingBefore = turn.ceilingNow;
+                turn.ceilingNow = WallPoseRules.step(turn.ceilingNow, ceiling ? 1.0F : 0.0F);
             } else {
                 // Back in sight after a while (or first seen): a step, without easing from where it was.
                 turn.now = WallPoseRules.step(turn.now, target);
                 turn.before = turn.now;
+                turn.ceilingNow = WallPoseRules.step(turn.ceilingNow, ceiling ? 1.0F : 0.0F);
+                turn.ceilingBefore = turn.ceilingNow;
             }
             turn.tick = scuttler.tickCount;
         }
@@ -139,11 +148,16 @@ public final class ScuttlerWallPose {
             return;
         }
         Turn turn = turn(scuttler);
-        float amount = Mth.lerp(event.getPartialTick(), turn.before, turn.now);
+        float partialTick = event.getPartialTick();
+        float ceiling = Mth.lerp(partialTick, turn.ceilingBefore, turn.ceilingNow);
+        if (ceiling > 0.0F) {
+            upsideDown(event, entity, scuttler, ceiling);
+            return;
+        }
+        float amount = Mth.lerp(partialTick, turn.before, turn.now);
         if (amount <= 0.0F) {
             return;
         }
-        float partialTick = event.getPartialTick();
         // Its pivot, the middle of the scuttler's box, from where this one is drawn.
         Vec3 pivot = drawnAt(scuttler, partialTick).add(0.0, scuttler.getBbHeight() * 0.5, 0.0).subtract(drawnAt(entity, partialTick));
         float fx = turn.wall.getStepX();
@@ -159,6 +173,21 @@ public final class ScuttlerWallPose {
             float body = Mth.rotLerp(partialTick, scuttler.yBodyRotO, scuttler.yBodyRot);
             pose.mulPose(Axis.YP.rotationDegrees(amount * Mth.wrapDegrees(body - turn.wall.toYRot())));
         }
+        PUSHED.add(entity);
+    }
+
+    /**
+     * On a ceiling (1.0.22): rolled over about the way it faces, so it keeps its heading, about the middle of its box. A
+     * rider, already hung beneath it (ScuttlerCeilings), is rolled about its own middle, feet up against its mount.
+     */
+    private static void upsideDown(RenderLivingEvent.Pre<?, ?> event, LivingEntity entity, DreadScuttlerEntity scuttler, float amount) {
+        float body = Mth.rotLerp(event.getPartialTick(), scuttler.yBodyRotO, scuttler.yBodyRot) * Mth.DEG_TO_RAD;
+        float height = entity.getBbHeight() * 0.5F;
+        PoseStack pose = event.getPoseStack();
+        pose.pushPose();
+        pose.translate(0.0F, height, 0.0F);
+        pose.mulPose(new Quaternionf().rotateAxis(amount * Mth.PI, -Mth.sin(body), 0.0F, Mth.cos(body)));
+        pose.translate(0.0F, -height, 0.0F);
         PUSHED.add(entity);
     }
 

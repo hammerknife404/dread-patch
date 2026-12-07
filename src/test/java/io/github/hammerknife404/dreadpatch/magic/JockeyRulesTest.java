@@ -11,6 +11,9 @@ class JockeyRulesTest {
         assertFalse(JockeyRules.carries(0.5F));
         assertFalse(JockeyRules.carries(0.99F));
         assertTrue(JockeyRules.carries(1.0F));
+        // Knights only on the largest (1.0.22).
+        assertFalse(JockeyRules.carriesKnight(1.49F));
+        assertTrue(JockeyRules.carriesKnight(1.5F));
         assertTrue(JockeyRules.carries(1.65F));
     }
 
