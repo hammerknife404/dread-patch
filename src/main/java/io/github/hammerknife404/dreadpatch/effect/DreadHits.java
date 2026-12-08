@@ -60,7 +60,7 @@ public final class DreadHits {
     }
 
     static boolean capped(Holder<MobEffect> effect) {
-        return effect.is(ModRegistries.WITHERING_RIME) || effect.is(ModRegistries.RIMEFROST);
+        return effect.is(ModRegistries.WITHERING_RIME.getKey()) || effect.is(ModRegistries.RIMEFROST.getKey());
     }
 
     /** Whose laying always lands. */

@@ -61,7 +61,7 @@ public final class RegaliaWeapons {
      * comparing with the missing model's instance never matched; its particle sprite gives it away.
      */
     private static boolean missing(BakedModel model) {
-        return model.getParticleIcon().contents().name().equals(MissingTextureAtlasSprite.getLocation());
+        return model.getParticleIcon(ModelData.EMPTY).contents().name().equals(MissingTextureAtlasSprite.getLocation());
     }
 
     private static ModelResourceLocation classicIcon(String piece) {
@@ -105,6 +105,7 @@ public final class RegaliaWeapons {
      * was an {@code ItemOverrides} with no baker, which NeoForge's patched constructor can't take: model baking failed and
      * the game wouldn't load.
      */
+    @SuppressWarnings("deprecation") // it passes vanilla's own calls (quads, particle, transforms) on too
     static final class Switch extends BakedModelWrapper<BakedModel> {
         private final BakedModel redrawn;
         private final BooleanSupplier useClassic;
