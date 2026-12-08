@@ -137,7 +137,7 @@ public final class DreadlandsStorms {
      * chunk not loaded. How many blocks took.
      */
     public static int drift(ServerLevel level, BlockPos at) {
-        if (!level.hasChunkAt(at)) {
+        if (!level.isLoaded(at)) {
             return 0;
         }
         BlockPos middle = openSnow(level, at.getX(), at.getZ());
@@ -153,7 +153,7 @@ public final class DreadlandsStorms {
         int laid = 0;
         for (int[] cell : StormRules.drift(new Random(level.getRandom().nextLong()))) {
             BlockPos snow = openSnow(level, middle.getX() + cell[0], middle.getZ() + cell[1]);
-            if (snow != null && Math.abs(snow.getY() - middle.getY()) <= 1 && level.hasChunkAt(snow)) {
+            if (snow != null && Math.abs(snow.getY() - middle.getY()) <= 1 && level.isLoaded(snow)) {
                 if (level.getBlockState(snow.above()).is(Blocks.SNOW)) {
                     level.setBlock(snow.above(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
                 }

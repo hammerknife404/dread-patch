@@ -394,6 +394,7 @@ public class DreadPhantom extends Phantom implements IDreadMob {
             }
         }
 
+        @SuppressWarnings("deprecation") // the dimension's sea level, as vanilla's phantom reads it
         private void anchorAboveTarget() {
             BlockPos above = DreadPhantom.this.getTarget().blockPosition().above(20 + DreadPhantom.this.random.nextInt(20));
             int sea = DreadPhantom.this.level().getSeaLevel();

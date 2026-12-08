@@ -260,6 +260,7 @@ public class DreadFish extends Monster implements IDreadMob {
 
     /** Its size, rolled as it spawns: its scale, and its health and bite with it. */
     @Override
+    @SuppressWarnings("deprecation") // deprecated to call, not to override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData data) {
         this.setSize(DreadFishRules.scale(this.random.nextDouble(), this.random.nextInt(DreadFishRules.ALPHA_ONE_IN)));
         this.setLantern(DreadFishRules.spawnsWithLantern(this.random.nextInt(DreadFishRules.LANTERN_ONE_IN)));
@@ -333,6 +334,7 @@ public class DreadFish extends Monster implements IDreadMob {
     // It breathes under water by #minecraft:can_breathe_under_water (vanilla's check is final).
 
     @Override
+    @SuppressWarnings("deprecation") // NeoForge's fluid-type form falls back on this one
     public boolean isPushedByFluid() {
         return false;
     }

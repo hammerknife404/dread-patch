@@ -133,7 +133,7 @@ public final class DreadCold extends SavedData {
                 near.add(at.asLong());
             }
         }
-        gone.forEach(data.lights::remove);
+        gone.forEach(light -> data.lights.remove((long) light));
         long now = level.getGameTime();
         for (long at : near) {
             BlockPos pos = BlockPos.of(at);
