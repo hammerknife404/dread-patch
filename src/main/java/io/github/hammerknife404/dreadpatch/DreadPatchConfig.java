@@ -552,11 +552,11 @@ public final class DreadPatchConfig {
 
     /** Sections the moves left empty, gone. */
     private static void prune(Config config) {
-        for (String key : new ArrayList<>(config.valueMap().keySet())) {
-            if (config.valueMap().get(key) instanceof Config section) {
+        for (UnmodifiableConfig.Entry entry : new ArrayList<UnmodifiableConfig.Entry>(config.entrySet())) {
+            if (entry.getValue() instanceof Config section) {
                 prune(section);
                 if (section.isEmpty()) {
-                    config.valueMap().remove(key);
+                    config.remove(List.of(entry.getKey()));
                 }
             }
         }

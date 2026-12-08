@@ -10,6 +10,7 @@ import io.github.hammerknife404.dreadpatch.DreadPatchConfig;
 import io.github.hammerknife404.dreadpatch.registry.Dreadwood;
 import io.github.hammerknife404.dreadpatch.registry.ModRegistries;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
@@ -151,7 +152,7 @@ public class DreadVillageStructure extends Structure {
             return flame;
         }
         // Wood's other shapes (0.65.0): dreadwood's, shape and state kept (spruce's stayed until there were any).
-        if (!state.getBlock().builtInRegistryHolder().key().location().getNamespace().equals(DreadPatch.MODID)) {
+        if (!BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace().equals(DreadPatch.MODID)) {
             for (var shape : WOOD_SHAPES) {
                 if (state.is(shape.getKey())) {
                     return DreadFlames.shaped(state, shape.getValue().get().defaultBlockState());
