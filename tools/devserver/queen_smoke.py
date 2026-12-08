@@ -2074,12 +2074,15 @@ def main():
         rcon.run(f"damage @e[tag={tag},limit=1] 100000 minecraft:generic")
         time.sleep(0.5)
 
+    # A dragon's data is read with `if data entity`, never an `nbt=` selector (1.0.27's run): Ice and Fire's dragon removes
+    # its ten body parts (world entities) each time it's saved, and an nbt= selector saves it partway through its loop over
+    # every entity, which left a null in the level's entity list and threw (11 times in 5 s, after the queen's raising).
     raised = "@e[type=dreadpatch:rimefrost_dragon,limit=1]"
     rcon.run('summon minecraft:villager 2.5 200 7.5 {NoAI:1b,UUID:[I;5,5,5,5],Rotation:[-90f,5f],Tags:["smoke_caster"]}')
     rcon.run("effect give @e[tag=smoke_caster,limit=1] minecraft:resistance 300 4 true")
     rcon.run("data merge entity @e[tag=smoke_caster,limit=1] {Health:6.0f}")
     ice_corpse(11.5, "silver", "smoke_ice_corpse")
-    check("an ice dragon's corpse lies there", "execute if entity @e[tag=smoke_ice_corpse,nbt={ModelDead:1b}]", "Test passed")
+    check("an ice dragon's corpse lies there", "execute if data entity @e[tag=smoke_ice_corpse,limit=1] {ModelDead:1b}", "Test passed")
     rcon.run("cast @e[tag=smoke_caster,limit=1] dreadpatch:create_rimefrost_dragon 1")
     # Straight away, before its AI moves it or it heals (its breath feeds it, fighting).
     rcon.run("execute as @e[type=dreadpatch:rimefrost_dragon] run data merge entity @s {NoAI:1b}")
@@ -2120,14 +2123,14 @@ def main():
     risen = False
     for _ in range(40):
         time.sleep(0.5)
-        if "Test passed" in rcon.run("execute if entity @e[type=dreadpatch:rimefrost_dragon,nbt={RaisedBy:[I;6,6,6,6]}]"):
+        if "Test passed" in rcon.run("execute if data entity @e[type=dreadpatch:rimefrost_dragon,limit=1] {RaisedBy:[I;6,6,6,6]}"):
             risen = True
             break
     if not risen:
         # Alone this passed 3 runs of 3, each at 10 s; once (0.40.0) not within the full run. Show why if it happens again.
         state = rcon.run("data get entity @e[type=dreadpatch:dread_queen,limit=1] Pos") + " | " + rcon.run(
             "data get entity @e[type=dreadpatch:dread_queen,limit=1] Health") + " | corpse: " + rcon.run(
-            "execute if entity @e[tag=smoke_ice_corpse_3,nbt={ModelDead:1b}]") + " | " + rcon.run(
+            "execute if data entity @e[tag=smoke_ice_corpse_3,limit=1] {ModelDead:1b}") + " | " + rcon.run(
             "execute as @e[type=dreadpatch:dread_queen,limit=1] on target run data get entity @s id")
     record("the queen raises a Rimefrost dragon of hers from a corpse", risen, "none raised by her within 20 s" + ("" if risen else ": " + state.replace("\n", " ")))
     if risen:
@@ -2565,9 +2568,9 @@ def main():
     time.sleep(4.0)
     placed = rcon.run(dl + f"positioned {sx + 8} 0 {sz + 8} positioned over ocean_floor run place feature dreadpatch:dragon_skeleton ~ ~ ~")
     time.sleep(0.5)
-    bones = dl + f"if entity @e[type=iceandfire:ice_dragon,x={sx - 8},y=-64,z={sz - 8},dx=32,dy=400,dz=32,nbt={{ModelDead:1b}}]"
-    record("an ice dragon's skeleton lies in the Dreadlands", "Test passed" in rcon.run(bones)
-           and "Test failed" in rcon.run(bones[:-1] + ",nbt={DeathStage:0}]"), f"place said: {placed.strip()}")
+    skeleton = dl + f"if data entity @e[type=iceandfire:ice_dragon,x={sx - 8},y=-64,z={sz - 8},dx=32,dy=400,dz=32,limit=1] "
+    record("an ice dragon's skeleton lies in the Dreadlands", "Test passed" in rcon.run(skeleton + "{ModelDead:1b}")
+           and "Test failed" in rcon.run(skeleton + "{DeathStage:0}"), f"place said: {placed.strip()}")
     rcon.run(dl + f"run kill @e[type=iceandfire:ice_dragon,x={sx - 8},y=-64,z={sz - 8},dx=32,dy=400,dz=32]")
     # The Glacial Plains (0.84.0): the ice sheet to about y 200 over 40% of the land, sheer-walled; its top snow and ice,
     # its body ice (blue-veined, stone buried in it). Found far out on new ground, its columns probed on a grid round
@@ -2645,8 +2648,8 @@ def main():
                 rcon.run(dl + f"run fill {area} {block}[layers=4] replace minecraft:glass")
         age = re.search(r"entity data: (\d+)", rcon.run(dl + f"run data get entity @e[type=dreadpatch:rimefrost_dragon,{near},limit=1] AgeTicks"))
         record("a wild Rimefrost dragon nests on its hoard", "Test passed" in rcon.run(dragon) and piles >= 100
-               and "Test failed" in rcon.run(dragon[:-1] + ",nbt={TamedDragon:1b}]")
-               and "Test passed" in rcon.run(dragon[:-1] + ",nbt={HasHomePosition:1b}]")
+               and "Test failed" in rcon.run(dl + f"if data entity @e[type=dreadpatch:rimefrost_dragon,{near},limit=1] {{TamedDragon:1b}}")
+               and "Test passed" in rcon.run(dl + f"if data entity @e[type=dreadpatch:rimefrost_dragon,{near},limit=1] {{HasHomePosition:1b}}")
                and age is not None and int(age.group(1)) >= 25 * 24000, f"piles {piles}, age {age and age.group(1)} at {nest}")
         rcon.run(dl + f"run kill @e[type=dreadpatch:rimefrost_dragon,{near}]")
     else:
@@ -3501,8 +3504,8 @@ def main():
         check(f"{a} {name} takes a live dragon for its target", on_corpse, "Test passed")
         rcon.run("damage @e[tag=smoke_dead_dragon,limit=1] 100000 minecraft:generic")
         time.sleep(1.0)
-        check("the dragon lies as a corpse", "execute if entity @e[tag=smoke_dead_dragon,nbt={ModelDead:1b}]", "Test passed")
-        check("its corpse is invulnerable", "execute if entity @e[tag=smoke_dead_dragon,nbt={Invulnerable:1b}]", "Test passed")
+        check("the dragon lies as a corpse", "execute if data entity @e[tag=smoke_dead_dragon,limit=1] {ModelDead:1b}", "Test passed")
+        check("its corpse is invulnerable", "execute if data entity @e[tag=smoke_dead_dragon,limit=1] {Invulnerable:1b}", "Test passed")
         out = rcon.run(on_corpse)
         record(f"the {name} drops the corpse as its target", "Test passed" not in out, "still its target: " + out.strip())
         time.sleep(3.0)
