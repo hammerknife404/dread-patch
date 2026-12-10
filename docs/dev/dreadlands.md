@@ -91,7 +91,7 @@ Part of the notes for agents working here: [CLAUDE.md](../../CLAUDE.md) has the 
 ## Lootr (0.53.0)
 
 - **Every Dreadlands chest is a plain chest with a loot table** (the summit's, the villages'), and nothing of ours touches Lootr: Lootr (in the owner's pack, 1.11.38) replaces any such chest as the chunk generates, so each player gets their own loot. No dependency, no API.
-- **In the dev runs** Lootr 1.11.38.127, the pack's own file, is `localRuntime` (CLAUDE.md, Building and dependencies), and the smoke test sees `lootr:lootr_chest` where a plain chest would be, in a village and on a summit, and no plain chest left.
+- **In the dev runs** Lootr 1.11.38.127, the pack's own file, is `localRuntime` (the `dependencies` skill, `.claude/skills/dependencies/SKILL.md`), and the smoke test sees `lootr:lootr_chest` where a plain chest would be, in a village and on a summit, and no plain chest left.
 
 ## What rises in the Dreadlands (`world/DreadlandsSpawns`, `entity/DreadPatrols`, `magic/DreadlandsSpawning`, `world/Dreadlands`; 0.52.0)
 

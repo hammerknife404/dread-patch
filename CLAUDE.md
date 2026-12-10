@@ -6,12 +6,11 @@ This file holds the rules and the shape of the code. How each part works, what I
 
 ## Where things stand
 
-- **Version:** `mod_version` in `gradle.properties`; 1.0.27 (2026-12-07: the cleanup and docs audit, nothing player-visible) is the latest release; 1.0.11-1.0.26 (2026-12-05 to 06) were the owner's lists and dev-client notes (the siphon as scales, sound settings, ducking, ceiling-crawling scuttlers, riding your own Dread, Christmas hats, Shatter-Spine for players), 1.0.10 shader packs (`client/ShaderFog`, `tools/shaders/`), 1.0.2-1.0.9 the owner's 1.0.0 feedback. 1.0.0 (2026-11-29) finished the v1.0 pass (`docs/dev/v1.md`), released on GitHub as usual (beta into `main`); on Modrinth the owner lists it as a beta, not stable (the owner: "release the 1.0.0 publicly but on modrinth it will be listed as betta"). Modrinth is the owner's to publish, as ever.
+- **Version:** `mod_version` in `gradle.properties`; 1.0.27 is the latest release. 1.0.0 (2026-11-29) was released on GitHub as usual (beta into `main`); on Modrinth the owner lists it as a beta, not stable (the owner: "release the 1.0.0 publicly but on modrinth it will be listed as betta"). Modrinth is the owner's to publish, as ever.
 - **History:** what each version did is in `docs/dev/decisions.md` (the owner's asks, by version, quoted) and the git log; each part's page in `docs/dev/` has its details. The owner's feature dumps (`Feature_Dump_11-23.md`, `-11-24`, `-11-27`, local) are all built.
 - **Working on:** `beta` (below, PRs), held: work branches from it and merges into it; `beta` goes into `main` only when the owner says to release.
 - **Owed:** the owner's boot of a release jar on a real dedicated server with the pack's server mods (started 2026-11-29, no result reported yet); the few client checks left in `docs/dev/testing.md` (Client, Still worth a look; the rest retired 2026-12-07).
 - **To come back to** (2026-12-07, the owner: "come back to this"): the port to Ice and Fire CE 2.2 once it's released. Our range stops below it (`[2.1-beta.1,2.2-alpha)`, `decisions.md` 0.98.28), so Dread Patch won't load with 2.2 until then; check what changed in the classes we extend and hook (`ice-and-fire.md`), then raise the range.
-- The queen's only natural spawning is her encounter atop the Dreadlands' spires (0.47.0). Player riders sit properly on Ice and Fire's dragons since 0.49.0.
 
 ## Keep in step
 
@@ -40,7 +39,7 @@ Design proposals: the owner's two chats with another assistant, `proposed_stuff_
 
 ## How the code is built
 
-**Layout:** everything is under `io.github.hammerknife404.dreadpatch`: `block`, `client`, `command`, `compat/jei`, `effect`, `entity`, `item`, `loot`, `registry`, `spell`, `world`, plus `DreadPatch` (attributes, setup) and `DreadPatchConfig`. `magic/` holds the rules that don't need a running game, each with a unit test; put new game-free logic there.
+**Layout:** everything is under `io.github.hammerknife404.dreadpatch`. `magic/` holds the rules that don't need a running game, each with a unit test; put new game-free logic there.
 
 **Changing other mods from outside:** no mixins. Ice and Fire's and Iron's behaviour is changed through events, subclasses where their classes allow, and default components (`ModifyDefaultComponentsEvent`, so stacks already made get them too: a stack stores only changes). Code that has to run on Ice and Fire's own entities hangs off `EntityTickEvent` / `EntityJoinLevelEvent` (goals aren't saved, so they're re-set on every join).
 
@@ -96,46 +95,9 @@ Design proposals: the owner's two chats with another assistant, `proposed_stuff_
 
 ## Working here
 
-### Building and dependencies
+### Dependencies and dev runs
 
-**Build**
-- `./gradlew build`.
-- CI (`build.yml`) runs the same on every PR and every push to `main`, and uploads the jar, versioned `<mod_version>-dev.<commit>` (`-dev` locally).
-- Only the Release workflow builds a plain `<mod_version>` jar.
-
-**Dependencies**
-- **Sources:** Ice and Fire, Uranus, Jupiter and GeckoLib come from Modrinth's maven (`maven.modrinth:<slug>:<version id>`).
-  - They're pinned in `gradle.properties` to the exact files the pack ships.
-  - Use version ids, not version numbers: Uranus 2.4.1 names both a NeoForge and a Fabric file.
-- **As mods:** they're `implementation`, so the dev runs load them as mods, along with the jars bundled inside them (Architectury from Uranus, Integration from Ice and Fire).
-- **Iron's Spells:** it and its required libraries (Iron's Lib, playerAnimator, Curios) come the same way.
-- **NeoForge:** `neo_version` is the pack's, which the dev runs use; `neo_version_range` is the floor the jar declares (0.60.0: `[21.1.230,)`, Ice and Fire CE's own; 0.59.0 and before declared the pack's build).
-- **JEI** (0.59.0): the pack's file (19.76.1.483 since 1.3.6d, `jei_version`, Modrinth version id `bePda9En`), `compileOnly` for our plugin and `localRuntime` for the dev runs; since 19.76 it needs MezzConfig as its own mod (0.7.1, `mezz_config_version`, by project id `7tEfOcA7`, `localRuntime` too; until then bundled inside it). Never required: JEI finds the plugin itself, and nothing else of ours touches JEI's classes.
-- **Test-only mods** go in `localRuntime`: Better Combat 2.4.0, Better Mob Combat Reimagined 1.1.22, Cloth Config 15.0.140, (0.53.0) Lootr 1.11.38.127, the pack's file (`lootr_version`, its Modrinth version id from the pack export), (2026-11-24) Guard Villagers 2.4.12, the pack's file (`guardvillagers_version`), Dummmmmmy 1.21-2.1.2 with the Moonlight 1.21.1-3.8.5 it needs (`dummy_version`, `moonlight_version`; its target dummy and damage numbers show the owner real damage and healing in a client; Modrinth's maven knows it only by its project id, `Adega8YN`, its slug being `mmmmmmmmmmmm`). The owner's copies are in the untracked `custom_mods/`. And (0.99.1, the owner: "Include neat and Jade so i can see health bars and view mob stats in-game") the pack's Jade 15.10.6 and Neat 1.21.1-47 (`jade_version`, `neat_version`, by Modrinth project id). And (2026-11-25, "for now") a dev build of the owner's Friendly Beacons (1.6.0 since 2026-12-05, which replaced 1.5.0 there), straight from `custom_mods/friendlybeacons-1.6.0.jar` as a file dependency, loaded only where that file is (CI builds without it).
-  - They're the owner's files, from the untracked `compat_mods_testing_better_combat/`, pinned by the Modrinth version ids their SHA-1s resolve to.
-  - The owner's pack export lists Reimagined 1.1.21.
-  - The compat jars there for Cataclysm, Cataclysm: Spellbooks and Entity Model Features need mods the dev runs don't have, so they're left out.
-
-### Dev runs and network
-
-**Dev runs**
-- **Server:** `./gradlew runServer` boots to `Done`, its mod list 25 long with Friendly Beacons (Minecraft and NeoForge among them; Lootr made it 18 in 0.53.0, JEI and its bundled MezzConfig 20 in 0.59.0 (MezzConfig its own jar since 1.3.6d's JEI), Guard Villagers 21, Dummmmmmy and Moonlight 23, Friendly Beacons 25 with what it brings); the dev environment skips the EULA check.
-- **Stopping:** `stop` over RCON, or SIGTERM to the java process. Both save the world.
-- **Expected noise:**
-  - after a `mod_version` change, a warning that the world's `dreadpatch` version changed;
-  - Ice and Fire's `iceandfire:delight/*` recipes failing to parse (they need Farmer's Delight);
-  - missing Jupiter config files on a fresh `run/`;
-  - refmap warnings from GeckoLib, Iron's Spells, Iron's Lib and Curios;
-  - Lootr's mixin looking for Create's `SchematicPrinter`;
-  - `Not a list: null` whenever an ice dragon is summoned;
-  - Moonlight's `Detected config change` lines.
-- **After changes:** grep the log for `FAILED during APPLY|was not applied`.
-
-**Network:** a build needs:
-- `maven.neoforged.net` and the Mojang hosts;
-- `api.modrinth.com` and `cdn.modrinth.com`;
-- `maven.parchmentmc.org`;
-- the foojay JDK download.
+Dependency pins (the pack's files, Modrinth version ids, JEI and MezzConfig, the test-only mods) are in the `dependencies` skill; running the dev server (a good boot, stopping it, the log's expected noise, the network a build needs) is in the `dev-server` skill. Both are under `.claude/skills/`: open the one you need before touching `gradle.properties` or `build.gradle`, or reading a dev run's log, and change it with what it describes.
 
 ### Pull requests and releases
 
@@ -155,12 +117,6 @@ Design proposals: the owner's two chats with another assistant, `proposed_stuff_
 - **One release at a time:** merge PRs that each bump the version one at a time, letting each Release run finish first. `release.yml`'s concurrency group cancels a pending run when another queues behind it, which would skip that version's release.
 
 **Release**
-- **Trigger:** every push to `main` runs `release.yml`.
-- **What it does:** if `v<mod_version>` isn't released yet, it:
-  - builds with `RELEASE=true`;
-  - creates the tag on that commit;
-  - publishes the jar, with notes GitHub generates from the merged PRs (`.github/release-notes.md`, if present, goes above them).
-- **Otherwise** it stops after the check.
 - **Retrying a failed release:** run it by hand on `main` (GitHub MCP `actions_run_trigger`, `release.yml`, ref `main`).
 - **Safety:** it never replaces an existing release.
 - **Tags:** sessions here can't push tags.
