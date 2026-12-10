@@ -1354,6 +1354,25 @@ def main():
            f"the thrall at {health(thrall)} of {thrall_hp} 10 s after it hit the caster")
     rcon.run('execute as @e[nbt={CommanderUUID:[I;7,7,7,7]}] run data merge entity @s {NeoForgeData:{"dreadpatch:court_expires":0L}}')
     time.sleep(1.5)
+    # 1.0.28: the caster's own Rimefrost dragon's Shatter-Spine cuts a wild thrall (until then the Dread's rule spared it),
+    # and a wild dragon's still spares one. Shards dropped as each dragon's, NoAI dragons.
+    rcon.run("kill @e[tag=smoke_dread]")
+    rcon.run('summon dreadpatch:rimefrost_dragon 24.5 200 24.5 {NoAI:1b,UUID:[I;9,9,1,9],Owner:[I;7,7,7,7],TamedDragon:1b,'
+             'Tags:["smoke_hunt_dragon"]}')
+    rcon.run('summon dreadpatch:rimefrost_dragon 24.5 200 40.5 {NoAI:1b,UUID:[I;9,9,1,10],Tags:["smoke_hunt_dragon"]}')
+    for x in (14.5, 18.5):
+        rcon.run(f'summon iceandfire:dread_thrall {x} 200 14.5 {{NoAI:1b,PersistenceRequired:1b,Tags:["smoke_dread","smoke_spined"]}}')
+    time.sleep(1.0)
+    spined = {x: health(f"@e[tag=smoke_spined,x={x - 0.5},y=199,z=14,dx=1,dy=3,dz=1,limit=1]") for x in (14.5, 18.5)}
+    for x, owner in ((14.5, "[I;9,9,1,9]"), (18.5, "[I;9,9,1,10]")):
+        rcon.run(f"summon dreadpatch:shatter_spine_shard {x} 204 14.5 {{Owner:{owner},Motion:[0.0d,-0.6d,0.0d]}}")
+    time.sleep(1.0)
+    after = {x: health(f"@e[tag=smoke_spined,x={x - 0.5},y=199,z=14,dx=1,dy=3,dz=1,limit=1]") for x in (14.5, 18.5)}
+    record("in the set, its own Rimefrost dragon's Shatter-Spine cuts a wild thrall (1.0.28)", spined[14.5] > 0 and after[14.5] < spined[14.5],
+           f"thrall health {spined[14.5]} -> {after[14.5]}")
+    record("a wild Rimefrost dragon's spares one", spined[18.5] > 0 and after[18.5] >= spined[18.5], f"thrall health {spined[18.5]} -> {after[18.5]}")
+    rcon.run("kill @e[type=dreadpatch:shatter_spine_shard]")
+    rcon.run("kill @e[tag=smoke_hunt_dragon]")
     for tag in ("smoke_caster", "smoke_cow", "smoke_dread", "smoke_zombie"):
         rcon.run(f"kill @e[tag={tag}]")
     clear_court()

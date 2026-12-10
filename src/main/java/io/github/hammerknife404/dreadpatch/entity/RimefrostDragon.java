@@ -599,7 +599,7 @@ public class RimefrostDragon extends IceDragonEntity implements IDreadMob {
                 return loop(state, "attack_stream_breath", 1.0F);
             }
         }
-        return PlayState.STOP;
+        return stop(state);
     }
 
     private PlayState body(AnimationState<RimefrostDragon> state) {
@@ -623,7 +623,7 @@ public class RimefrostDragon extends IceDragonEntity implements IDreadMob {
 
     private PlayState attack(AnimationState<RimefrostDragon> state) {
         if (this.isModelDead() || this.isSleeping() || this.onFlyby()) {
-            return PlayState.STOP;
+            return stop(state);
         }
         Animation action = this.getAnimation();
         if (action == ANIMATION_FIRECHARGE) {
@@ -633,7 +633,7 @@ public class RimefrostDragon extends IceDragonEntity implements IDreadMob {
             return loop(state, "attack_blast_breath", 1.0F);
         }
         String name = this.airborne() ? null : groundAction(action);
-        return name != null ? once(state, name) : PlayState.STOP;
+        return name != null ? once(state, name) : stop(state);
     }
 
     /** Whether it's biting: Ice and Fire's bite, or shaking prey in its jaws. */
@@ -664,13 +664,39 @@ public class RimefrostDragon extends IceDragonEntity implements IDreadMob {
     }
 
     private static PlayState loop(AnimationState<RimefrostDragon> state, String name, float speed) {
+        revive(state.getController());
         state.setControllerSpeed(speed);
         return state.setAndContinue(RawAnimation.begin().thenLoop("animation.icedragon." + name));
     }
 
     private static PlayState once(AnimationState<RimefrostDragon> state, String name) {
+        revive(state.getController());
         state.setControllerSpeed(1.0F);
         return state.setAndContinue(RawAnimation.begin().thenPlay("animation.icedragon." + name));
+    }
+
+    /**
+     * A layer with nothing to play. Its next animation is loaded afresh, so an action it played before (a second bite, the
+     * next breath) plays from its start: GeckoLib keeps a finished one and doesn't replay the same animation.
+     */
+    private static PlayState stop(AnimationState<RimefrostDragon> state) {
+        state.getController().forceAnimationReset();
+        return PlayState.STOP;
+    }
+
+    /**
+     * Brings back a layer GeckoLib has left holding nothing (1.0.28; the owner: Rimefrost dragons and Syndrigossa "often get
+     * stuck in this pose", wings spread flat, legs straight: the model's rest pose; riding one and sprinting did it at once).
+     * GeckoLib takes a new animation's first frame when its clock reads 0 mid-transition, and its clock reads 0 whenever the
+     * dragon is drawn at an earlier time than it last was (another draw of it in the same frame at a different partial tick, as a
+     * HUD or minimap preview may do). Taken twice, the second take is empty: the layer stops, and while the same animation is
+     * still asked for it never loads again. Stopped with an animation asked for but none current is that state; load it again.
+     */
+    private static void revive(AnimationController<RimefrostDragon> controller) {
+        if (controller.getAnimationState() == AnimationController.State.STOPPED && controller.getCurrentAnimation() == null
+                && controller.getCurrentRawAnimation() != null) {
+            controller.forceAnimationReset();
+        }
     }
 
     /** Its charge (Ice and Fire's charge attack, its own or a rider's) is Shatter-Spine, bursting over its target. */
