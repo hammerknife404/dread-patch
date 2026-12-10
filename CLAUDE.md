@@ -102,8 +102,8 @@ Dependency pins (the pack's files, Modrinth version ids, JEI and MezzConfig, the
 ### Pull requests and releases
 
 **PRs**
-- Into `main`, based on `main`. A PR based on another PR's branch merges into that branch, not `main` (#2 did).
-- Bump `mod_version` with user-visible changes; merging the bump releases it. Keep the wiki in step (and the README's overview, for a new part).
+- Into `beta`, based on `beta` (the beta, below); `main` takes only `beta` itself, at a release. A PR based on another PR's branch merges into that branch, not `beta` (#2 did, into `main` then).
+- Bump `mod_version` with user-visible changes; the version is released when `beta` goes into `main`. Keep the wiki in step (and the README's overview, for a new part).
 - **Before committing (the owner's checklist, pasted 2026-11-22 for the second drop, followed since):**
   - one branch for each group of work;
   - stage files by name (never `git add .` or `-A`; `compat_mods_testing_better_combat/`, `custom_mods/`, `custom_marketing/`, `custom_music/`, the `.mrpack`s and the pack's `.zip` exports stay untracked), after checking the diff for debug leftovers;
