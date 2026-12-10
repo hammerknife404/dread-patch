@@ -80,7 +80,7 @@ Part of the notes for agents working here: [CLAUDE.md](../../CLAUDE.md) has the 
     - ±20° from her head, padded by each victim's half-width;
     - to 2 blocks past the aim (at most `CONE_MAX_LENGTH`, 32 blocks), grown over 10 ticks;
     - cut short by blocks.
-  - **Who it hits:** everyone she may harm, can see and isn't carrying, in the cone or near where it lands, and within 32 blocks of her head (nearest point of their box): the splash stops at her max distance too (`DragonBreath.reach`).
+  - **Who it hits:** everyone she may harm (`RimefireCrown.canHarm`: never the Dread, but for the hidden set's hunt, `DreadHunt.atOdds`, which since 1.0.28 comes first: until then a player's dragon's breath and Shatter-Spine spared the wild Dread), can see and isn't carrying, in the cone or near where it lands, and within 32 blocks of her head (nearest point of their box): the splash stops at her max distance too (`DragonBreath.reach`).
   - **Damage:**
     - stage × `attackDamageIce` (Ice and Fire's config, so it matches the pack's ice dragons), as `dreadpatch:withering_breath`;
     - plus 60 ticks of rime;
@@ -125,6 +125,9 @@ Part of the notes for agents working here: [CLAUDE.md](../../CLAUDE.md) has the 
   - `flyby_attack`, first so the body's flight wins on shared bones: plays the stream breath and charge in flight;
   - `body`: picks as Ice and Fire does;
   - `attack`, last: plays the blast breath and charge when hovering or standing, and the ground actions.
+- **Stuck in the rest pose (1.0.28):** the owner saw them "often get stuck in this pose" (wings spread flat, legs straight: the model's rest pose, no layer playing); riding one and sprinting did it at once.
+  - **GeckoLib's hole** (4.9.5 and 4.9.6 alike; their `AnimationController` is the same): mid-transition it takes the new animation's first frame whenever its clock reads 0 (`adjustTick` is `max(tick - offset, 0)`), so a draw of the dragon at an earlier time than the last (the same frame drawn again at another partial tick: a HUD or minimap model, say) takes it a second time, from an empty queue. The layer stops with nothing current, and `setAnimation` won't load an animation equal to the last, so it stays stopped as long as that animation is asked for. Ice and Fire's one controller has the same hole, but its pick changes more often.
+  - **Ours:** `revive`, before every pick: a stopped layer with an animation asked for and none current is loaded again (`forceAnimationReset`). And `stop`: a layer stopping is reset too, so the next action plays from its start (until then a second bite or breath in a row of the same kind stayed on its first's last frame).
 - **Particles:**
   - `rime_flame`/`rime_smoke` (and `_small` for the bolt), our own `TextureSheetParticle`, with exact velocities, swelling;
   - the breath sends particles at `DragonBreath.particleSpeed` and seeds the cone itself, so even a short burst shows it whole.

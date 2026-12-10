@@ -106,6 +106,7 @@ Part of the notes for agents working here: [CLAUDE.md](../../CLAUDE.md) has the 
 - **The pair:** the queen on her dragon (the tether, getting down).
 - **The Dread Gate:** summoned in its frame, which it finds as the key would.
 - **1.0.25:** a scuttler on a ceiling stepping down onto a lower one and up onto a higher one, still clinging; one climbing a wall out round a ledge a block deep; the powder snow patch feature; `storm_powder_snow`'s default; Shatter-Spine's shards rising from a burst on the floor. Not the drift itself (it needs a player in the Dreadlands in a storm).
+- **1.0.28:** in the hidden set, its caster's own Rimefrost dragon's Shatter-Spine cuts a wild thrall, a wild dragon's spares one (probed by hand on the dev server first, 2026-12-09: the tame one's shard cut a wild thrall and a wild dragon 20 → 13.85; the wild one's, and the tame one's with the set off, cut nothing). The animation fix has no check (no client).
 
 **What it learned**
 
@@ -201,6 +202,7 @@ Part of the notes for agents working here: [CLAUDE.md](../../CLAUDE.md) has the 
 - **Still worth a look:**
   - **Settings and sound:** the `[sound]` client settings in a whiteout (1.0.14): muffling off, at 0.5, music unmuffled, each heard to change at once (a playing song within half a second). Fabulous graphics, for a storm's fog.
   - **The Dreadlands:** a respawn anchor there (1.0.17: charge it, set the spawn, die, back at it); the Dread stepping out of an open gate in the overworld (0.76.0; `randomTickSpeed` up hurries it); a forge ruin on a summit (`/locate structure dreadpatch:spire` until one has it) finished into a working forge (0.78.0); a chasma's pools and a 4-deep pool icing over from the edges in a day or two (0.97.0, 0.98.10); a wandering trader keeping off a Dread village (0.97.2).
+  - **The stuck pose (1.0.28):** ride a tame Rimefrost dragon and sprint, on the ground and in the air, looking at it with Jade and the minimap up: it never freezes wings-out; bite or breathe twice in a row and the second plays too.
   - **Spawns the smoke test can't make** (they need a player there): Dread Fish on the Rime Chasma's open floor making for water (0.84.1); cave undead and ice spiders underground, Dread Fish in the deeps (1.0.12).
   - **Rare drops and the hidden hunt:** a wild Rimefrost dragon's heart now and then giving Shatter-Spine's scroll (1.0.19); "Dread Sovereign's Pact" on a wild kill in the full regalia, by your hand and by your court, and not in dragonsteel (1.0.12); the hidden hunt in four dread dragonsteel or regalia pieces: your court, phantoms, fish, beasts and Rimefrost dragon joining your fight with wild Dread, another player's summons left alone, none of it without the set (1.0.11).
   - **Crafting:** both potions brewed (the stand takes the scale and the shard) and their tipped arrows (0.95.0); Hearthblood brewed from fire dragon blood and drunk under Withering Rime (1.0.11: food and Regeneration half through at I); the tomes' two smithing recipes keeping their spells, in Iron's spellbook slot (0.98.3); a regalia piece imbued at the Arcane Anvil and cast from the spell wheel (0.98.1).
