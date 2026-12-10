@@ -581,6 +581,36 @@ public class RimefrostDragon extends IceDragonEntity implements IDreadMob {
         controllers.add(new AnimationController<>(this, "attack", 2, this::attack));
     }
 
+    /**
+     * Its animation clock (client), as GeckoLib reads it: {@link #getTick} plus the draw's partial tick. Set by its renderer
+     * before each draw ({@link #clockForDraw}) so it never runs backwards (1.0.28).
+     */
+    private double animationTick;
+    private double lastAnimationFrame = -1.0;
+
+    /**
+     * Readies its animation clock for a draw at {@code partialTick} (its renderer, each draw). GeckoLib's clock is the tick plus
+     * the draw's partial tick, and with Iris's shadow pass (the owner saw its shadow move while the dragon stood frozen) or any
+     * other draw of it at an earlier time than its last, that clock went backwards, which breaks a GeckoLib transition (see
+     * {@link #revive}). Such a draw is held a hair past the last frame instead, so the clock only ever moves forward.
+     */
+    public void clockForDraw(float partialTick) {
+        double now = this.tickCount + (double) partialTick;
+        if (now > this.lastAnimationFrame) {
+            this.animationTick = this.tickCount;
+            this.lastAnimationFrame = now;
+        } else {
+            // Past the last frame by a hair, not on it: a sum that rounded under it would read as going backwards.
+            this.lastAnimationFrame += 1.0E-4;
+            this.animationTick = this.lastAnimationFrame - partialTick;
+        }
+    }
+
+    @Override
+    public double getTick(Object entity) {
+        return this.lastAnimationFrame >= 0.0 ? this.animationTick : this.tickCount;
+    }
+
     private boolean airborne() {
         return this.isFlying() || this.isHovering() || this.flyProgress > 0.0F || this.hoverProgress > 0.0F;
     }
