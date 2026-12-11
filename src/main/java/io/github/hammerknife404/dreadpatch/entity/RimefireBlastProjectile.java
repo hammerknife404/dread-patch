@@ -45,6 +45,10 @@ public class RimefireBlastProjectile extends AbstractConeProjectile {
             this.level().addParticle(pick < 0.55F ? ModRegistries.RIME_FLAME_SMALL.get() : pick < 0.85F ? ModRegistries.RIME_SMOKE_SMALL.get() : ParticleTypes.SNOWFLAKE,
                     from.x + this.random.nextGaussian() * 0.1, from.y + this.random.nextGaussian() * 0.1, from.z + this.random.nextGaussian() * 0.1,
                     motion.x, motion.y, motion.z);
+            // Iron's sparks among them (1.0.30, irons_spell_vfx).
+            if (i % 4 == 0) {
+                RimeVfx.coneSparks(this.level(), from, motion);
+            }
         }
     }
 

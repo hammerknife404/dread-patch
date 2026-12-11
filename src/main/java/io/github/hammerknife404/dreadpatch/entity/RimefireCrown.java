@@ -209,6 +209,8 @@ public class RimefireCrown extends Entity implements TraceableEntity {
         }
         MagicManager.spawnParticles(level, ICE_SHARDS, target.getX(), target.getY() + 1.0, target.getZ(), 50, 1.0, 0.8, 1.0, 0.3, false);
         MagicManager.spawnParticles(level, IafParticles.DREAD_TORCH.get(), target.getX(), target.getY() + 1.0, target.getZ(), 25, 1.2, 0.8, 1.2, 0.1, false);
+        // Iron's ring, as wide as the shrapnel's reach (1.0.30, irons_spell_vfx).
+        RimeVfx.burst(level, target.getX(), target.getY() + 0.1, target.getZ(), SHATTER_RADIUS);
         level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.GLASS_BREAK, SoundSource.HOSTILE, 2.0F, 0.5F);
     }
 

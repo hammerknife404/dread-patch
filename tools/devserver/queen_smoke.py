@@ -562,6 +562,20 @@ def main():
     record("her bolt's share is capped at 20", 463 <= hp <= 467, f"golem health {hp}, expected about 466 (uncapped it'd be 381)")
     rcon.run("kill @e[tag=smoke_target]")
     rcon.run("kill @e[tag=smoke_caster]")
+    # 1.0.30: its splash, 1.5 blocks from where it strikes: a golem beside the one it hits (its box 0.8 off the impact) takes the
+    # same 14 and its Withering Rime; one 4 blocks along, none.
+    rcon.run(golem.format(x=8.5))
+    rcon.run('summon minecraft:iron_golem 8.5 200 6.0 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_target","smoke_splash_by"]}')
+    rcon.run('summon minecraft:iron_golem 8.5 200 8.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_target","smoke_splash_far"]}')
+    rcon.run('summon minecraft:armor_stand 2.5 200 4.5 {Tags:["smoke_caster"],Rotation:[-90f,0f]}')
+    rcon.run("cast @e[tag=smoke_caster,limit=1] dreadpatch:withering_rime_bolt 5")
+    time.sleep(1.0)
+    by, far = health("@e[tag=smoke_splash_by,limit=1]"), health("@e[tag=smoke_splash_far,limit=1]")
+    record("its splash hits the golem beside its target (1.0.30)", 84 <= by <= 87 and has_effect("@e[tag=smoke_splash_by,limit=1]", "dreadpatch:withering_rime"),
+           f"golem beside at {by}, expected about 86 and withering")
+    record("and not one 4 blocks off", far == 100.0, f"golem 4 off at {far}")
+    rcon.run("kill @e[tag=smoke_target]")
+    rcon.run("kill @e[tag=smoke_caster]")
     # 1.0.4: its shooter heals on a hit, a reverse execute: a villager at 4 of 20 casts it at level 5 (21% of what it has
     # lost) into the same big golem: 3.36 of the 16 it lost, to 7.36.
     rcon.run('summon minecraft:iron_golem 8.5 200 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_target"],'
@@ -671,6 +685,19 @@ def main():
     rcon.run('summon minecraft:item 6.5 200 4.5 {Item:{id:"minecraft:bread",count:3},Tags:["smoke_target","smoke_bread"],PickupDelay:0s}')
     time.sleep(8.0)
     record("a hurt thrall eats bread (1.0.6)", health("@e[tag=smoke_eater,limit=1]") > 5.0, f"thrall health {health('@e[tag=smoke_eater,limit=1]')}")
+    rcon.run("kill @e[tag=smoke_target]")
+    # 1.0.30: a Rimefrost dragon eats as the Dread do: bread (no meat, so not Ice and Fire's hunger) fills a starved one's hunger.
+    rcon.run('summon dreadpatch:rimefrost_dragon 4.5 200 4.5 {Tags:["smoke_target","smoke_dragon_eater"],PersistenceRequired:1b,'
+             'AgeTicks:480000,Hunger:0,Sleeping:0b}')
+    rcon.run('summon minecraft:item 7.5 200 4.5 {Item:{id:"minecraft:bread",count:3},Tags:["smoke_target"],PickupDelay:0s}')
+    hunger = -1
+    for _ in range(15):
+        time.sleep(1.0)
+        m = re.search(r"entity data: (\d+)", rcon.run("data get entity @e[tag=smoke_dragon_eater,limit=1] Hunger"))
+        hunger = int(m.group(1)) if m else -1
+        if hunger > 0:
+            break
+    record("a starved Rimefrost dragon eats bread (1.0.30)", hunger > 0, f"dragon hunger {hunger} after bread lay 3 blocks off")
     rcon.run("kill @e[tag=smoke_target]")
 
     # Sublimate (0.74.0): an instant piercing cone, 12 blocks at level 5, from an armor stand facing +x: a golem

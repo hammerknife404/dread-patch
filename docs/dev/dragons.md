@@ -29,6 +29,7 @@ Part of the notes for agents working here: [CLAUDE.md](../../CLAUDE.md) has the 
   - `setCustomName` renames it.
   - Ice and Fire gives its dragons none. `/bossbar` only lists command-made bars, so the smoke test can't see it.
 - **Players:** her own `DragonAITargetNonTamedGoal` at 5 takes them, without the `neutralToPlayer` check.
+- **Eating as the Dread do** (1.0.30, the owner: "Rimefrost Dragons also Eat like the dread"): `DreadFeeding.addDragonGoals` in `registerGoals`, two `EatDroppedGoal`s, search 16: hurt at 6 (over Ice and Fire's wander at 7), whole at 9 (under it and its look goals at 8), gated by `mayEatDropped` (`canMove`, not sitting, ridden, flying, hovering or dead; Syndrigossa's override adds the boss's rest, as her `DragonAITargetItemsGoal`s are). Anything the Dread eat; food heals by the Dread's rule (`DreadFishRules.heal`) and fills `Hunger` by nutrition × 10 (`DRAGON_HUNGER_PER_NUTRITION`, Ice and Fire's meat rate in Uranus's `FoodUtils.getFoodPoints`), to 100. Ice and Fire's own item goals (meat or fish, only while hunger is under 100) stay. Smoke: a starved one's hunger rises off bread.
 
 **The skin** (`client/RimefrostDragonRenderer`, `SyndrigossaRenderer` adding `SaddleLayer`, `UndeadDragonSkins`, `UndeadSkin`)
 - **Made:** on the render thread, the first time each is drawn, as a `DynamicTexture` named `dreadpatch:dynamic/rimefrost_<colour>_<stage>[_sleeping]`.

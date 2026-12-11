@@ -62,33 +62,35 @@ public final class DreadlandsSpawns {
         RandomSource random = level.getRandom();
         DreadlandsSpawning.Weather weather = level.isThundering() ? DreadlandsSpawning.Weather.STORM
                 : level.isRaining() ? DreadlandsSpawning.Weather.SNOW : DreadlandsSpawning.Weather.CLEAR;
+        // Every chance and cap at the difficulty's rate (1.0.30).
+        double rate = DreadPatchConfig.dreadlandsSpawnRate(level.getDifficulty());
         for (ServerPlayer player : level.players()) {
             if (player.isSpectator()) {
                 continue;
             }
             Random roll = new Random(random.nextLong());
-            if (dread && DreadlandsSpawning.comesUp(DreadPatchConfig.dreadSpawnOneIn(weather), roll)) {
+            if (dread && DreadlandsSpawning.comesUp(DreadPatchConfig.dreadSpawnOneIn(weather), rate, roll)) {
                 int standing = level.getEntitiesOfClass(DreadMobEntity.class, player.getBoundingBox().inflate(DreadlandsSpawning.CAP_RANGE)).size();
-                int count = DreadlandsSpawning.groupSize(standing, DreadPatchConfig.dreadCap(), roll);
+                int count = DreadlandsSpawning.groupSize(standing, DreadlandsSpawning.scaledCap(DreadPatchConfig.dreadCap(), rate), roll);
                 Vec3 at = count > 0 ? ground(level, player, DreadlandsSpawning.MIN_DISTANCE, DreadlandsSpawning.MAX_DISTANCE, random) : null;
                 if (at != null) {
                     DreadPatrols.raiseLoose(level, at, count, random);
                 }
             }
-            if (dread && DreadlandsSpawning.comesUp(DreadPatchConfig.undeadOneIn(), roll)) {
-                raiseUndead(level, player, roll, random);
+            if (dread && DreadlandsSpawning.comesUp(DreadPatchConfig.undeadOneIn(), rate, roll)) {
+                raiseUndead(level, player, roll, random, rate);
             }
-            if (dread && DreadlandsSpawning.comesUp(DreadPatchConfig.iceSpiderOneIn(), roll) && Dreadlands.nearVillage(level, player.blockPosition())) {
-                raiseIceSpiders(level, player, roll, random);
+            if (dread && DreadlandsSpawning.comesUp(DreadPatchConfig.iceSpiderOneIn(), rate, roll) && Dreadlands.nearVillage(level, player.blockPosition())) {
+                raiseIceSpiders(level, player, roll, random, rate);
             }
-            if (dread && DreadlandsSpawning.comesUp(DreadPatchConfig.caveUndeadOneIn(), roll)) {
-                raiseCaveUndead(level, player, roll, random);
+            if (dread && DreadlandsSpawning.comesUp(DreadPatchConfig.caveUndeadOneIn(), rate, roll)) {
+                raiseCaveUndead(level, player, roll, random, rate);
             }
-            if (dread && DreadlandsSpawning.comesUp(DreadPatchConfig.caveIceSpiderOneIn(), roll)) {
-                raiseCaveSpider(level, player, random);
+            if (dread && DreadlandsSpawning.comesUp(DreadPatchConfig.caveIceSpiderOneIn(), rate, roll)) {
+                raiseCaveSpider(level, player, random, rate);
             }
             boolean nearSpire = patrols && Dreadlands.nearSpire(level, player.blockPosition());
-            if (patrols && DreadlandsSpawning.comesUp(DreadPatchConfig.patrolOneIn(nearSpire), roll)
+            if (patrols && DreadlandsSpawning.comesUp(DreadPatchConfig.patrolOneIn(nearSpire), rate, roll)
                     && !DreadPatrols.patrolNear(level, player.position(), DreadlandsSpawning.patrolSpacing(nearSpire))) {
                 Vec3 at = ground(level, player, DreadlandsSpawning.PATROL_MIN_DISTANCE, DreadlandsSpawning.PATROL_MAX_DISTANCE, random);
                 if (at != null) {
@@ -105,10 +107,10 @@ public final class DreadlandsSpawns {
      * 1-2 of vanilla's undead, strayed in (0.60.0), on the ground near the player, rising as vanilla's
      * own natural spawns do (their own gear, despawning as monsters do); never past the cap of them.
      */
-    private static void raiseUndead(ServerLevel level, ServerPlayer player, Random roll, RandomSource random) {
+    private static void raiseUndead(ServerLevel level, ServerPlayer player, Random roll, RandomSource random, double rate) {
         int standing = level.getEntitiesOfClass(Monster.class, player.getBoundingBox().inflate(DreadlandsSpawning.CAP_RANGE),
                 mob -> mob.getType().is(EntityTypeTags.UNDEAD) && !(mob instanceof IDreadMob)).size();
-        int count = Math.min(DreadPatchConfig.undeadCap() - standing, 1 + roll.nextInt(2));
+        int count = Math.min(DreadlandsSpawning.scaledCap(DreadPatchConfig.undeadCap(), rate) - standing, 1 + roll.nextInt(2));
         Vec3 at = count > 0 ? ground(level, player, DreadlandsSpawning.MIN_DISTANCE, DreadlandsSpawning.MAX_DISTANCE, random) : null;
         if (at == null) {
             return;
@@ -137,10 +139,10 @@ public final class DreadlandsSpawns {
      * 1-2 of vanilla's undead on a dark cave floor near the player (1.0.12), as the strays above but underground, never past
      * {@code cave_undead_cap} of vanilla's undead out of the sky within 64.
      */
-    private static void raiseCaveUndead(ServerLevel level, ServerPlayer player, Random roll, RandomSource random) {
+    private static void raiseCaveUndead(ServerLevel level, ServerPlayer player, Random roll, RandomSource random, double rate) {
         int standing = level.getEntitiesOfClass(Monster.class, player.getBoundingBox().inflate(DreadlandsSpawning.CAP_RANGE),
                 mob -> mob.getType().is(EntityTypeTags.UNDEAD) && !(mob instanceof IDreadMob) && !level.canSeeSky(mob.blockPosition())).size();
-        int count = Math.min(DreadPatchConfig.caveUndeadCap() - standing, 1 + roll.nextInt(2));
+        int count = Math.min(DreadlandsSpawning.scaledCap(DreadPatchConfig.caveUndeadCap(), rate) - standing, 1 + roll.nextInt(2));
         Vec3 at = count > 0 ? caveFloor(level, player, random) : null;
         if (at == null) {
             return;
@@ -167,12 +169,12 @@ public final class DreadlandsSpawns {
     }
 
     /** A rare ice spider on a dark cave floor near the player (1.0.12), anywhere in the Dreadlands, under the ice spiders' cap. */
-    private static void raiseCaveSpider(ServerLevel level, ServerPlayer player, RandomSource random) {
+    private static void raiseCaveSpider(ServerLevel level, ServerPlayer player, RandomSource random, double rate) {
         if (!BuiltInRegistries.ENTITY_TYPE.containsKey(ICE_SPIDER)) {
             return;
         }
         EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(ICE_SPIDER);
-        if (level.getEntities(type, player.getBoundingBox().inflate(DreadlandsSpawning.CAP_RANGE), entity -> true).size() >= DreadPatchConfig.iceSpiderCap()) {
+        if (level.getEntities(type, player.getBoundingBox().inflate(DreadlandsSpawning.CAP_RANGE), entity -> true).size() >= DreadlandsSpawning.scaledCap(DreadPatchConfig.iceSpiderCap(), rate)) {
             return;
         }
         Vec3 at = caveFloor(level, player, random);
@@ -220,13 +222,13 @@ public final class DreadlandsSpawns {
     static final ResourceLocation ICE_SPIDER = ResourceLocation.fromNamespaceAndPath("irons_spellbooks", "ice_spider");
 
     /** 1-2 of Iron's ice spiders near a village (0.98.6), on the ground near the player; never past the cap of them. */
-    private static void raiseIceSpiders(ServerLevel level, ServerPlayer player, Random roll, RandomSource random) {
+    private static void raiseIceSpiders(ServerLevel level, ServerPlayer player, Random roll, RandomSource random, double rate) {
         EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(ICE_SPIDER);
         if (!BuiltInRegistries.ENTITY_TYPE.containsKey(ICE_SPIDER)) {
             return;
         }
         int standing = level.getEntities(type, player.getBoundingBox().inflate(DreadlandsSpawning.CAP_RANGE), entity -> true).size();
-        int count = Math.min(DreadPatchConfig.iceSpiderCap() - standing, 1 + roll.nextInt(2));
+        int count = Math.min(DreadlandsSpawning.scaledCap(DreadPatchConfig.iceSpiderCap(), rate) - standing, 1 + roll.nextInt(2));
         Vec3 at = count > 0 ? ground(level, player, DreadlandsSpawning.MIN_DISTANCE, DreadlandsSpawning.MAX_DISTANCE, random) : null;
         if (at == null) {
             return;
