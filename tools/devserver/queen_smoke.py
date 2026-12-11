@@ -1196,22 +1196,22 @@ def main():
         rcon.run("kill @e[tag=smoke_leap_p]")
         rcon.run("fill 16 194 0 30 206 12 minecraft:air")
 
-    # 1.0.32: a ghoul's slash reaches 3.5 blocks, feet to feet (Ice and Fire's 4). A ghoul held still (Slowness X) and
-    # set on a golem (NoAI) 3.75 off never hurts it in 6 s; the golem moved 2 off, it's slashed.
+    # 1.0.33: a ghoul's slash reaches a mob's standard melee reach (Ice and Fire's: 4 feet to feet). A ghoul held still
+    # (Slowness X) and set on a golem (NoAI) 2.5 off (about 0.7 past the standard reach) never hurts it in 6 s; moved 1.5 off, it's slashed.
     rcon.run("fill 16 199 0 30 199 12 minecraft:stone")
     rcon.run("fill 16 200 0 30 206 12 minecraft:air")
     rcon.run('summon iceandfire:dread_ghoul 18.5 200 6.5 {PersistenceRequired:1b,Tags:["smoke_reach_g"],'
              'active_effects:[{id:"minecraft:slowness",amplifier:9b,duration:-1}]}')
-    rcon.run('summon minecraft:iron_golem 22.25 200 6.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_reach_t"]}')
+    rcon.run('summon minecraft:iron_golem 21.0 200 6.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_reach_t"]}')
     time.sleep(2.0)  # past the ghoul's rise
     rcon.run("damage @e[tag=smoke_reach_g,limit=1] 1 minecraft:mob_attack by @e[tag=smoke_reach_t,limit=1]")
     time.sleep(6.0)
     far = health("@e[tag=smoke_reach_t,limit=1]")
-    rcon.run("tp @e[tag=smoke_reach_t,limit=1] 20.5 200 6.5")
+    rcon.run("tp @e[tag=smoke_reach_t,limit=1] 20.0 200 6.5")
     time.sleep(4.0)
     near = health("@e[tag=smoke_reach_t,limit=1]")
-    record("a ghoul's slash misses from 3.75 blocks (1.0.32)", far == 100.0, f"golem at {far}, expected 100")
-    record("and lands from 2", near < 100.0, f"golem at {near}, expected below 100")
+    record("a ghoul's slash misses from 2.5 blocks, past the standard reach (1.0.33)", far == 100.0, f"golem at {far}, expected 100")
+    record("and lands from 1.5", near < 100.0, f"golem at {near}, expected below 100")
     rcon.run("kill @e[tag=smoke_reach_g]")
     rcon.run("kill @e[tag=smoke_reach_t]")
     rcon.run("fill 16 199 0 30 199 12 minecraft:air")

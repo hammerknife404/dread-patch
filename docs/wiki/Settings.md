@@ -174,7 +174,7 @@ Bats, parrots and water creatures risen Dread, stirring on their own, in the ove
 
 | Option | Default | What it does |
 |---|---|---|
-| `irons_spell_vfx` | `false` | Her spells drawn with Iron's Spells 'n Spellbooks' own spell effects too, recoloured cyan: the Withering Rime-Bolt's spiral of sparks (as Iron's firebolt's), sparks in Rimefire Blast, and a ring where the bolt strikes and a Rimefire Crown shatters, as wide as what they hit. Off (the default): only Dread Patch's own particles. |
+| `irons_spell_vfx` | `false` | **Experimental.** Her spells drawn with Iron's Spells 'n Spellbooks' own spell effects too, recoloured cyan: the Withering Rime-Bolt's spiral of sparks (as Iron's firebolt's), sparks in Rimefire Blast, and a ring where the bolt strikes and a Rimefire Crown shatters, as wide as what they hit. Off (the default): only Dread Patch's own particles. |
 | `infection_mods` | `["spore", "flesh_that_hates"]` | Mods (by mod id) whose effects the Dread, the Rimefrost dragons, the queen and the risen never take: infection and body-conversion mods, so they're never infected or converted. |
 
 ## Client settings: her regalia's look, `[regalia]`

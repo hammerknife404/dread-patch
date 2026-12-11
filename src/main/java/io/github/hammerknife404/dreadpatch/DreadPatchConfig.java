@@ -285,8 +285,8 @@ public final class DreadPatchConfig {
                 .define("christmas_hats", false);
         builder.pop();
         builder.comment("Other mods.").push("compat");
-        IRONS_SPELL_VFX = builder.comment("Her spells drawn with Iron's Spells 'n Spellbooks' own spell effects, recoloured (the Withering Rime-Bolt's",
-                "spiral of sparks, as its firebolt's, and the rings where her spells burst). Off by default (benched for now): only",
+        IRONS_SPELL_VFX = builder.comment("Experimental. Her spells drawn with Iron's Spells 'n Spellbooks' own spell effects, recoloured (the Withering Rime-Bolt's",
+                "spiral of sparks, as its firebolt's, and the rings where her spells burst). Off by default (experimental, benched for now): only",
                 "Dread Patch's own particles.")
                 .define("irons_spell_vfx", false);
         INFECTION_MODS = builder.comment("Mods whose effects the Dread (and the Rimefrost dragons, the queen and the risen) never take, by mod id:",
