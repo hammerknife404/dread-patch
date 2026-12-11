@@ -146,6 +146,10 @@ Read from its source and the pack's jar (where and how: CLAUDE.md, Ice and Fire)
 - **The attribute is on its dragons only:** `dragon_forge_speed` is added to Ice and Fire's own dragon types, not in `bakeAttributes()`; reading it on one without it throws (`Can't find attribute`), which crashed the dev server's tick once (0.59.0, before ours got it).
 - **JEI:** its plugin sorts forge recipes by `dragonType` into fire, ice and lightning pages only.
 
+## Its dread ghoul (read for 1.0.32)
+
+- **Its slash** isn't its melee goal's: `MeleeAttackGoal` (its `doHurtTarget` only starts `ANIMATION_SLASH`). Each `aiStep`, with a target it can see within 4 (`distanceTo`, feet to feet), it starts the slash and turns to it; on the slash's ticks 9 and 19 it `hurt`s the target for its attack damage (`mobAttack`) and knocks it back 0.25, still only if within 4 then. So it reaches about 3.4 blocks past a player's box, more than a zombie's. Ours cuts it to 3.5 (`entity/GhoulSlashes`, [decisions.md](decisions.md) 1.0.32).
+
 ## The Dread Lich
 
 `DreadLichEntity`, registered as `IafEntities.DREAD_LICH`:
