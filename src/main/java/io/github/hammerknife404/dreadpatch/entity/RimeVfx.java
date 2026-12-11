@@ -18,7 +18,7 @@ import org.joml.Vector3f;
  * particle types are used as it registers them, through its own tintable options ({@link SparkParticleOptions},
  * {@link BlastwaveParticleOptions}): nothing of Iron's ships, as with any addon of it. All behind the server config's
  * {@code irons_spell_vfx} ({@link DreadPatchConfig#ironsSpellVfx}), which NeoForge sends its clients, so the trails (drawn
- * client-side) follow it too. On top of our own particles, never in place of them.
+ * client-side) follow it too. On top of our own particles, never in place of them. Off by default since 1.0.31 (benched).
  */
 public final class RimeVfx {
     /** The breath's cyan, and its pale core. */
