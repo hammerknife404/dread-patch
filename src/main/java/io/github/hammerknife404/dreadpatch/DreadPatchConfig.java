@@ -65,6 +65,9 @@ public final class DreadPatchConfig {
     private static final ModConfigSpec.BooleanValue DREAD_WEATHER_ANYWHERE;
     private static final ModConfigSpec.BooleanValue BREAK_DOORS;
     private static final ModConfigSpec.BooleanValue CHRISTMAS_HATS;
+    /** The Dreadlands' spawn rate, Easy (and Peaceful), Normal, Hard (1.0.30). */
+    private static final ModConfigSpec.DoubleValue[] SPAWN_RATE = new ModConfigSpec.DoubleValue[3];
+    private static final ModConfigSpec.BooleanValue IRONS_SPELL_VFX;
     private static final ModConfigSpec.EnumValue<Difficulty> BREAK_DOORS_FROM;
     private static final ModConfigSpec.BooleanValue BREAK_IRON_DOORS;
     private static final ModConfigSpec.IntValue DREAD_WEATHER_ONE_IN;
@@ -156,6 +159,14 @@ public final class DreadPatchConfig {
         ATTACK_PLAYERS = builder.comment("Whether it joins its caster's fights with other players.").define("attack_players", false);
         builder.pop();
         builder.comment("The Dreadlands. The \"one in\" values are chances: 0 turns that thing off.").push("dreadlands");
+            builder.comment("How much more the Dreadlands spawn on each difficulty: every Dreadlands chance below (the Dread, patrols, phantoms,",
+                    "undead, ice spiders, Dread Fish) comes up this many times as often, and every cap there is this many times as high.").push("spawn_rate");
+            for (int i = 0; i < 3; i++) {
+                SPAWN_RATE[i] = builder.comment("The Dreadlands' spawn rate on " + DIFFICULTIES[i] + ": 1 is the chances and caps as set below, 1.5 half as many again,",
+                                "0 nothing spawns there on its own.")
+                        .defineInRange("spawn_rate_" + DIFFICULTIES[i], DreadlandsSpawning.DEFAULT_RATES[i], 0.0, 10.0);
+            }
+            builder.pop();
             builder.comment("The Dread rising, patrolling and holding villages.").push("dread_spawning");
             DREAD_CLEAR = builder.comment("Dread mobs rising in the Dreadlands in clear weather: each player has a one-in-this chance every 10 s",
                     "of 1-3 rising 24-48 blocks off, day or night. 0: never.").defineInRange("dread_spawns_clear", DreadlandsSpawning.CLEAR_ONE_IN, 0, 10000);
@@ -274,6 +285,9 @@ public final class DreadPatchConfig {
                 .define("christmas_hats", false);
         builder.pop();
         builder.comment("Other mods.").push("compat");
+        IRONS_SPELL_VFX = builder.comment("Her spells drawn with Iron's Spells 'n Spellbooks' own spell effects, recoloured (the Withering Rime-Bolt's",
+                "spiral of sparks, as its firebolt's, and the rings where her spells burst). Off: only Dread Patch's own particles.")
+                .define("irons_spell_vfx", true);
         INFECTION_MODS = builder.comment("Mods whose effects the Dread (and the Rimefrost dragons, the queen and the risen) never take, by mod id:",
                         "infection and body-conversion mods, which convert what they infect. Their effects simply don't land.")
                 .defineListAllowEmpty("infection_mods", List.of("spore", "flesh_that_hates"), () -> "modid",
@@ -375,6 +389,23 @@ public final class DreadPatchConfig {
 
     public static boolean dreadWeatherCold() {
         return SPEC.isLoaded() && DREAD_WEATHER_COLD.get();
+    }
+
+    /**
+     * The Dreadlands' spawn rate on {@code difficulty} (1.0.30, {@link DreadlandsSpawning#DEFAULT_RATES}): new values rather than
+     * raised one-in defaults, so a world whose config file already holds the old ones spawns more too.
+     */
+    public static double dreadlandsSpawnRate(Difficulty difficulty) {
+        if (difficulty == Difficulty.PEACEFUL) {
+            return 0.0;
+        }
+        int i = Math.max(0, difficulty.getId() - 1);
+        return SPEC.isLoaded() ? SPAWN_RATE[i].get() : DreadlandsSpawning.DEFAULT_RATES[i];
+    }
+
+    /** Whether her spells are drawn with Iron's own effects too (1.0.30): a server value, which NeoForge sends its clients. */
+    public static boolean ironsSpellVfx() {
+        return !SPEC.isLoaded() || IRONS_SPELL_VFX.get();
     }
 
     /** Whether the Dread break wooden doors at {@code difficulty} (0.96.0). */

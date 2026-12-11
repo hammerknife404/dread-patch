@@ -52,6 +52,12 @@ public final class DreadFeeding {
     /** Its eating, hurt: over Ice and Fire's wandering (5); whole, under it (and its looking about, which don't share a flag). */
     static final int HURT_PRIORITY = 4;
     static final int WHOLE_PRIORITY = 6;
+    /** A Rimefrost dragon's (1.0.30): over Ice and Fire's dragons' wandering (7) hurt, under it and their looking about (8) whole. */
+    static final int DRAGON_HURT_PRIORITY = 6;
+    static final int DRAGON_WHOLE_PRIORITY = 9;
+    /** How far a Rimefrost dragon looks for something to eat, and how much hunger a point of nutrition fills (Ice and Fire's). */
+    static final double DRAGON_SEARCH = 16.0;
+    static final int DRAGON_HUNGER_PER_NUTRITION = 10;
 
     private DreadFeeding() {
     }
@@ -90,6 +96,17 @@ public final class DreadFeeding {
         }
     }
 
+    /**
+     * A Rimefrost dragon (Syndrigossa too) eats as the Dread do (1.0.30, the owner: "Rimefrost Dragons also Eat like the
+     * dread"): anything the Dread eat, hungry or not, hurt before wandering and whole after it, healing only by food and
+     * filling its hunger by it; only on the ground and free to move ({@code allowed}: not sitting, asleep, ridden or flying).
+     * Ice and Fire's own hunger for meat stays beside it.
+     */
+    static void addDragonGoals(Mob dragon, BooleanSupplier allowed) {
+        dragon.goalSelector.addGoal(DRAGON_HURT_PRIORITY, new EatDroppedGoal(dragon, DRAGON_SEARCH, Boolean.TRUE, allowed));
+        dragon.goalSelector.addGoal(DRAGON_WHOLE_PRIORITY, new EatDroppedGoal(dragon, DRAGON_SEARCH, Boolean.FALSE, allowed));
+    }
+
     /** Whether {@code mob} is one of the Dread that eats with {@link EatDroppedGoal}s added on joining. */
     static boolean eatsOnFoot(Mob mob) {
         return RisenDread.dread(mob) && !(mob instanceof DreadQueen || mob instanceof DragonBaseEntity || mob instanceof DreadFish
@@ -119,6 +136,10 @@ public final class DreadFeeding {
         }
         if (food != null) {
             mob.heal(DreadFishRules.heal(food.nutrition()));
+            // A Rimefrost dragon's hunger fills as Ice and Fire's does from meat (its nutrition times 10), from any food (1.0.30).
+            if (mob instanceof DragonBaseEntity dragon) {
+                dragon.setHunger(Math.min(100, dragon.getHunger() + food.nutrition() * DRAGON_HUNGER_PER_NUTRITION));
+            }
         }
         mob.playSound(SoundEvents.GENERIC_EAT, 0.6F, mob.getVoicePitch());
         if (mob.level() instanceof ServerLevel level) {

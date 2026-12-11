@@ -220,6 +220,13 @@ public class RimefrostDragon extends IceDragonEntity implements IDreadMob {
     protected void registerGoals() {
         super.registerGoals();
         this.targetSelector.addGoal(5, new DragonAITargetNonTamedGoal<>(this, LivingEntity.class, false, RimefrostDragon::dreadPrey));
+        // It eats as the Dread do (1.0.30, DreadFeeding).
+        DreadFeeding.addDragonGoals(this, this::mayEatDropped);
+    }
+
+    /** Whether it may go after what's dropped now: on the ground and free to move (Syndrigossa as the boss only rested). */
+    protected boolean mayEatDropped() {
+        return this.canMove() && !this.isOrderedToSit() && !this.isVehicle() && !this.isFlying() && !this.isHovering() && !this.isModelDead();
     }
 
     /** What the Dread go for (Ice and Fire's dread mobs' {@code canHostilesTarget}, not of the Dread), but a spectator too. */

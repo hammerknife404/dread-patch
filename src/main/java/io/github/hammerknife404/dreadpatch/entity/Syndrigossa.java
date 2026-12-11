@@ -296,6 +296,12 @@ public class Syndrigossa extends RimefrostDragon {
         return !this.boss() || this.rest != null && this.rest.mayEat();
     }
 
+    /** The Dread's eating (1.0.30) gated as Ice and Fire's is. */
+    @Override
+    protected boolean mayEatDropped() {
+        return super.mayEatDropped() && this.mayEat();
+    }
+
     /** Makes her ancient, the boss: grown to {@link DragonAge#ANCIENT_DAYS} if she's younger, and whole. */
     public void makeAncient() {
         this.ancient = true;

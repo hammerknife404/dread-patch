@@ -74,4 +74,36 @@ class DreadlandsSpawningTest {
         assertTrue(DreadlandsSpawning.PATROL_NEAR_SPIRE_ONE_IN < DreadlandsSpawning.PATROL_ONE_IN);
         assertTrue(DreadlandsSpawning.patrolSpacing(true) < DreadlandsSpawning.patrolSpacing(false));
     }
+
+    @Test
+    void ratesRiseWithDifficultyAndAllSpawnMore() {
+        double[] rates = DreadlandsSpawning.DEFAULT_RATES;
+        assertTrue(rates[0] > 1.0, "more than before even on Easy");
+        assertTrue(rates[0] < rates[1] && rates[1] < rates[2], "Easy, Normal, Hard each a little more");
+    }
+
+    @Test
+    void aRateMakesAChanceThatManyTimesAsLikely() {
+        Random random = new Random(4);
+        int hits = 0;
+        for (int i = 0; i < 60000; i++) {
+            hits += DreadlandsSpawning.comesUp(12, 1.5, random) ? 1 : 0;
+        }
+        assertEquals(1.5 / 12, hits / 60000.0, 0.01);
+        for (int i = 0; i < 1000; i++) {
+            assertTrue(DreadlandsSpawning.comesUp(1, 1.25, random), "past certain is certain");
+            assertFalse(DreadlandsSpawning.comesUp(0, 1.5, random), "0 is still never");
+            assertFalse(DreadlandsSpawning.comesUp(5, 0.0, random), "a rate of 0 is never");
+        }
+    }
+
+    @Test
+    void capsScaleAndRound() {
+        assertEquals(12, DreadlandsSpawning.scaledCap(8, 1.5));
+        assertEquals(4, DreadlandsSpawning.scaledCap(2, 1.75));
+        assertEquals(8, DreadlandsSpawning.scaledCap(8, 1.0));
+        assertEquals(1, DreadlandsSpawning.scaledCap(1, 0.2), "never below one");
+        assertEquals(0, DreadlandsSpawning.scaledCap(0, 1.5));
+        assertEquals(0, DreadlandsSpawning.scaledCap(8, 0.0));
+    }
 }

@@ -207,20 +207,23 @@ public final class Dreadlands {
             return;
         }
         RandomSource random = level.getRandom();
+        // At the difficulty's rate (1.0.30): the chance and the cap.
+        double rate = DreadPatchConfig.dreadlandsSpawnRate(level.getDifficulty());
+        int cap = DreadlandsSpawning.scaledCap(PHANTOM_CAP, rate);
         for (ServerPlayer player : level.players()) {
             if (player.isSpectator() || !level.canSeeSky(player.blockPosition())
-                    || !DreadlandsSpawning.comesUp(DreadPatchConfig.phantomOneIn(nearSpire(level, player.blockPosition())), new Random(random.nextLong()))) {
+                    || !DreadlandsSpawning.comesUp(DreadPatchConfig.phantomOneIn(nearSpire(level, player.blockPosition())), rate, new Random(random.nextLong()))) {
                 continue;
             }
             int wild = level.getEntitiesOfClass(DreadPhantom.class, player.getBoundingBox().inflate(64.0), p -> p.getSummonerId() == null).size();
-            if (wild >= PHANTOM_CAP) {
+            if (wild >= cap) {
                 continue;
             }
             BlockPos spot = player.blockPosition().above(20 + random.nextInt(15)).east(-10 + random.nextInt(21)).south(-10 + random.nextInt(21));
             if (!NaturalSpawner.isValidEmptySpawnBlock(level, spot, level.getBlockState(spot), level.getFluidState(spot), ModRegistries.DREAD_PHANTOM.get())) {
                 continue;
             }
-            int count = Math.min(PHANTOM_CAP - wild, 1 + random.nextInt(2));
+            int count = Math.min(cap - wild, 1 + random.nextInt(2));
             for (int i = 0; i < count; i++) {
                 DreadPhantom phantom = ModRegistries.DREAD_PHANTOM.get().create(level);
                 if (phantom == null) {

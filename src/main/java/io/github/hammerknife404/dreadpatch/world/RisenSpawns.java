@@ -73,21 +73,23 @@ public final class RisenSpawns {
             }
             Random roll = new Random(random.nextLong());
             boolean dreadlands = Dreadlands.is(level);
-            boolean phantom = DreadlandsSpawning.comesUp(DreadPatchConfig.cavePhantomOneIn(), roll);
-            boolean water = DreadlandsSpawning.comesUp(DreadPatchConfig.caveWaterOneIn(), roll);
+            // In the Dreadlands, at the difficulty's rate (1.0.30); the overworld's as set.
+            double rate = dreadlands ? DreadPatchConfig.dreadlandsSpawnRate(level.getDifficulty()) : 1.0;
+            boolean phantom = DreadlandsSpawning.comesUp(DreadPatchConfig.cavePhantomOneIn(), rate, roll);
+            boolean water = DreadlandsSpawning.comesUp(DreadPatchConfig.caveWaterOneIn(), rate, roll);
             boolean pocket = dreadlands && level.getBiome(player.blockPosition()).is(Dreadlands.RIME_CHASMA)
-                    && DreadlandsSpawning.comesUp(DreadPatchConfig.chasmaWaterOneIn(), roll);
-            boolean dark = dreadlands && DreadlandsSpawning.comesUp(DreadPatchConfig.darkWaterFishOneIn(), roll);
+                    && DreadlandsSpawning.comesUp(DreadPatchConfig.chasmaWaterOneIn(), rate, roll);
+            boolean dark = dreadlands && DreadlandsSpawning.comesUp(DreadPatchConfig.darkWaterFishOneIn(), rate, roll);
             boolean surface = dreadlands && level.getBiome(player.blockPosition()).is(Dreadlands.RIME_CHASMA)
-                    && DreadlandsSpawning.comesUp(DreadPatchConfig.chasmaSurfaceFishOneIn(), roll);
+                    && DreadlandsSpawning.comesUp(DreadPatchConfig.chasmaSurfaceFishOneIn(), rate, roll);
             // The deeps, the lakes over the bedrock (1.0.12): more fish, under a cap of their own.
             boolean deep = dreadlands && player.getBlockY() <= TerrainRules.DEEP_WATER_TOP + DreadFishRules.DEEP_REACH
-                    && DreadlandsSpawning.comesUp(DreadPatchConfig.deepFishOneIn(), roll);
+                    && DreadlandsSpawning.comesUp(DreadPatchConfig.deepFishOneIn(), rate, roll);
             if (!phantom && !water && !pocket && !dark && !surface && !deep) {
                 continue;
             }
             AABB near = player.getBoundingBox().inflate(DreadlandsSpawning.CAP_RANGE);
-            boolean risenRoom = level.getEntitiesOfClass(Mob.class, near, mob -> mob instanceof MiniatureDreadPhantom || RisenDread.is(mob)).size() < RisenRules.CAVE_CAP;
+            boolean risenRoom = level.getEntitiesOfClass(Mob.class, near, mob -> mob instanceof MiniatureDreadPhantom || RisenDread.is(mob)).size() < DreadlandsSpawning.scaledCap(RisenRules.CAVE_CAP, rate);
             if (phantom && risenRoom) {
                 BlockPos spot = cave(level, player, random, false);
                 MiniatureDreadPhantom mini = spot == null ? null : ModRegistries.MINIATURE_DREAD_PHANTOM.get().create(level);
@@ -104,10 +106,10 @@ public final class RisenSpawns {
             // The Dreadlands' water holds Dread Fish (0.71.0), not the risen: in dark underground water, the chasma's pockets, any dark water.
             int fishNear = level.getEntitiesOfClass(DreadFish.class, near).size();
             BlockPos spot = null;
-            if (deep && fishNear < DreadPatchConfig.deepFishCap()) {
+            if (deep && fishNear < DreadlandsSpawning.scaledCap(DreadPatchConfig.deepFishCap(), rate)) {
                 spot = deepWater(level, player, random);
             }
-            if (spot == null && fishNear >= DreadFishRules.CAP) {
+            if (spot == null && fishNear >= DreadlandsSpawning.scaledCap(DreadFishRules.CAP, rate)) {
                 continue;
             }
             if (spot == null && water) {

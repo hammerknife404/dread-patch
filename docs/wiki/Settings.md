@@ -62,6 +62,16 @@ How a court raised by the Summon Court spell behaves. It always fights hostile m
 
 ## The Dreadlands: `[dreadlands]`
 
+### Spawn rate by difficulty: `[dreadlands.spawn_rate]`
+
+How much more comes on its own in the Dreadlands on each difficulty: every Dreadlands chance below (the Dread rising, patrols, dread phantoms, undead, ice spiders, Dread Fish, the risen in its caves) comes up this many times as often as its "one in" says, and every cap there is this many times as high (rounded, never below 1). New in 1.0.30, so a world whose config file already holds the old "one in" values spawns more too.
+
+| Option | Default | What it does |
+|---|---|---|
+| `spawn_rate_easy` | `1.25` | The Dreadlands' spawn rate on Easy. 1 is the chances and caps as set below; 0, nothing spawns there on its own. |
+| `spawn_rate_normal` | `1.5` | The same on Normal. |
+| `spawn_rate_hard` | `1.75` | The same on Hard. |
+
 ### The Dread rising and patrolling: `[dreadlands.dread_spawning]`
 
 | Option | Default | What it does |
@@ -164,6 +174,7 @@ Bats, parrots and water creatures risen Dread, stirring on their own, in the ove
 
 | Option | Default | What it does |
 |---|---|---|
+| `irons_spell_vfx` | `true` | Her spells drawn with Iron's Spells 'n Spellbooks' own spell effects too, recoloured cyan: the Withering Rime-Bolt's spiral of sparks (as Iron's firebolt's), sparks in Rimefire Blast, and a ring where the bolt strikes and a Rimefire Crown shatters, as wide as what they hit. Off: only Dread Patch's own particles. |
 | `infection_mods` | `["spore", "flesh_that_hates"]` | Mods (by mod id) whose effects the Dread, the Rimefrost dragons, the queen and the risen never take: infection and body-conversion mods, so they're never infected or converted. |
 
 ## Client settings: her regalia's look, `[regalia]`
