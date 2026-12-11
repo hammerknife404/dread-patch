@@ -37,6 +37,7 @@ import io.github.hammerknife404.dreadpatch.entity.ScuttlerWebs;
 import io.github.hammerknife404.dreadpatch.entity.SummonedCourt;
 import io.github.hammerknife404.dreadpatch.entity.Syndrigossa;
 import io.github.hammerknife404.dreadpatch.entity.SyndrigossaEvents;
+import io.github.hammerknife404.dreadpatch.entity.GhoulSlashes;
 import io.github.hammerknife404.dreadpatch.entity.ThrallWeapons;
 import io.github.hammerknife404.dreadpatch.entity.VillagerFear;
 import io.github.hammerknife404.dreadpatch.entity.WhiteoutDominion;
@@ -162,6 +163,7 @@ public final class DreadPatch {
         RimefrostNests.register(NeoForge.EVENT_BUS);
         DreadFeeding.register(NeoForge.EVENT_BUS);
         ThrallWeapons.register(NeoForge.EVENT_BUS);
+        GhoulSlashes.register(NeoForge.EVENT_BUS);
         DreadDoors.register(NeoForge.EVENT_BUS);
         Rimewalk.register(NeoForge.EVENT_BUS);
         VillagerFear.register(NeoForge.EVENT_BUS);

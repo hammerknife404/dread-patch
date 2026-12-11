@@ -1196,6 +1196,26 @@ def main():
         rcon.run("kill @e[tag=smoke_leap_p]")
         rcon.run("fill 16 194 0 30 206 12 minecraft:air")
 
+    # 1.0.32: a ghoul's slash reaches 3.5 blocks, feet to feet (Ice and Fire's 4). A ghoul held still (Slowness X) and
+    # set on a golem (NoAI) 3.75 off never hurts it in 6 s; the golem moved 2 off, it's slashed.
+    rcon.run("fill 16 199 0 30 199 12 minecraft:stone")
+    rcon.run("fill 16 200 0 30 206 12 minecraft:air")
+    rcon.run('summon iceandfire:dread_ghoul 18.5 200 6.5 {PersistenceRequired:1b,Tags:["smoke_reach_g"],'
+             'active_effects:[{id:"minecraft:slowness",amplifier:9b,duration:-1}]}')
+    rcon.run('summon minecraft:iron_golem 22.25 200 6.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_reach_t"]}')
+    time.sleep(2.0)  # past the ghoul's rise
+    rcon.run("damage @e[tag=smoke_reach_g,limit=1] 1 minecraft:mob_attack by @e[tag=smoke_reach_t,limit=1]")
+    time.sleep(6.0)
+    far = health("@e[tag=smoke_reach_t,limit=1]")
+    rcon.run("tp @e[tag=smoke_reach_t,limit=1] 20.5 200 6.5")
+    time.sleep(4.0)
+    near = health("@e[tag=smoke_reach_t,limit=1]")
+    record("a ghoul's slash misses from 3.75 blocks (1.0.32)", far == 100.0, f"golem at {far}, expected 100")
+    record("and lands from 2", near < 100.0, f"golem at {near}, expected below 100")
+    rcon.run("kill @e[tag=smoke_reach_g]")
+    rcon.run("kill @e[tag=smoke_reach_t]")
+    rcon.run("fill 16 199 0 30 199 12 minecraft:air")
+
     # She hops in a fight (0.98.0): on a flat pad, hit by a villager 12 off, within 30 s she's been off the ground by more
     # than a step's 0.6 (probed by hand: 7 hops in 30 s, up to 1.7). Flat, so no step or gap of hers explains it.
     rcon.run("fill 0 199 0 32 199 32 minecraft:stone")
