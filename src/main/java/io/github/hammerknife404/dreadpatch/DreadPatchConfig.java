@@ -286,8 +286,9 @@ public final class DreadPatchConfig {
         builder.pop();
         builder.comment("Other mods.").push("compat");
         IRONS_SPELL_VFX = builder.comment("Her spells drawn with Iron's Spells 'n Spellbooks' own spell effects, recoloured (the Withering Rime-Bolt's",
-                "spiral of sparks, as its firebolt's, and the rings where her spells burst). Off: only Dread Patch's own particles.")
-                .define("irons_spell_vfx", true);
+                "spiral of sparks, as its firebolt's, and the rings where her spells burst). Off by default (benched for now): only",
+                "Dread Patch's own particles.")
+                .define("irons_spell_vfx", false);
         INFECTION_MODS = builder.comment("Mods whose effects the Dread (and the Rimefrost dragons, the queen and the risen) never take, by mod id:",
                         "infection and body-conversion mods, which convert what they infect. Their effects simply don't land.")
                 .defineListAllowEmpty("infection_mods", List.of("spore", "flesh_that_hates"), () -> "modid",
@@ -405,7 +406,7 @@ public final class DreadPatchConfig {
 
     /** Whether her spells are drawn with Iron's own effects too (1.0.30): a server value, which NeoForge sends its clients. */
     public static boolean ironsSpellVfx() {
-        return !SPEC.isLoaded() || IRONS_SPELL_VFX.get();
+        return SPEC.isLoaded() && IRONS_SPELL_VFX.get();
     }
 
     /** Whether the Dread break wooden doors at {@code difficulty} (0.96.0). */
