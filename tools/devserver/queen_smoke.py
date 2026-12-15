@@ -1196,24 +1196,37 @@ def main():
         rcon.run("kill @e[tag=smoke_leap_p]")
         rcon.run("fill 16 194 0 30 206 12 minecraft:air")
 
-    # 1.0.33: a ghoul's slash reaches a mob's standard melee reach (Ice and Fire's: 4 feet to feet). A ghoul held still
-    # (Slowness X) and set on a golem (NoAI) 2.5 off (about 0.7 past the standard reach) never hurts it in 6 s; moved 1.5 off, it's slashed.
+    # 1.0.33: a ghoul's slash reaches a mob's standard melee reach (Ice and Fire's: 4 feet to feet). `Mob.isWithinMeleeAttackRange`
+    # is Better Mob Combat Reimagined's with it loaded (its `additionalAttackRange` added; 0 in the pack, set higher in a dev run
+    # at times), so the far golem is past it with 0.75 to spare. A ghoul penned in fences (a slowed one still lunges; a provoking
+    # hit knocks it out of Ice and Fire's 4) takes a NoAI golem 3.5 off for its target by itself, slashes at it (Ice and Fire's
+    # 4 met: its feet stay past x 18) and never hurts it in 6 s; the fence on its side gone and the golem 1.5 off, it's slashed.
+    # (Probed by hand, 2026-12-14: 5 of 5, every slash from 3.5-3.9 refused, each golem slashed near.)
     rcon.run("fill 16 199 0 30 199 12 minecraft:stone")
     rcon.run("fill 16 200 0 30 206 12 minecraft:air")
-    rcon.run('summon iceandfire:dread_ghoul 18.5 200 6.5 {PersistenceRequired:1b,Tags:["smoke_reach_g"],'
-             'active_effects:[{id:"minecraft:slowness",amplifier:9b,duration:-1}]}')
-    rcon.run('summon minecraft:iron_golem 21.0 200 6.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_reach_t"]}')
+    rcon.run("fill 17 200 5 19 200 7 minecraft:oak_fence")
+    rcon.run("setblock 18 200 6 minecraft:air")
+    rcon.run('summon iceandfire:dread_ghoul 18.5 200 6.5 {PersistenceRequired:1b,Tags:["smoke_reach_g"]}')
+    rcon.run('summon minecraft:iron_golem 22.0 200 6.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_reach_t"]}')
     time.sleep(2.0)  # past the ghoul's rise
-    rcon.run("damage @e[tag=smoke_reach_g,limit=1] 1 minecraft:mob_attack by @e[tag=smoke_reach_t,limit=1]")
-    time.sleep(6.0)
+    ghoul_xs = []
+    for _ in range(12):
+        time.sleep(0.5)
+        pos = re.findall(r"([-\d.]+)d", rcon.run("data get entity @e[tag=smoke_reach_g,limit=1] Pos"))
+        if len(pos) >= 3:
+            ghoul_xs.append(float(pos[0]))
     far = health("@e[tag=smoke_reach_t,limit=1]")
+    rcon.run("setblock 19 200 6 minecraft:air")
     rcon.run("tp @e[tag=smoke_reach_t,limit=1] 20.0 200 6.5")
     time.sleep(4.0)
     near = health("@e[tag=smoke_reach_t,limit=1]")
-    record("a ghoul's slash misses from 2.5 blocks, past the standard reach (1.0.33)", far == 100.0, f"golem at {far}, expected 100")
+    in_iaf_reach = bool(ghoul_xs) and min(ghoul_xs) > 18.0
+    record("a ghoul's slash misses from 3.5 blocks, past the standard reach, within Ice and Fire's 4 (1.0.33)", far == 100.0 and in_iaf_reach,
+           f"golem at {far}, expected 100; ghoul x {min(ghoul_xs, default=-1):.2f}-{max(ghoul_xs, default=-1):.2f}, expected over 18")
     record("and lands from 1.5", near < 100.0, f"golem at {near}, expected below 100")
     rcon.run("kill @e[tag=smoke_reach_g]")
     rcon.run("kill @e[tag=smoke_reach_t]")
+    rcon.run("fill 16 200 0 30 206 12 minecraft:air")
     rcon.run("fill 16 199 0 30 199 12 minecraft:air")
 
     # She hops in a fight (0.98.0): on a flat pad, hit by a villager 12 off, within 30 s she's been off the ground by more
@@ -4250,17 +4263,18 @@ def main():
     rcon.run("fill 111 223 -5 111 223 3 minecraft:stone")
     rcon.run('summon minecraft:zombie 113.5 227 -0.5 {UUID:[I;79,79,79,6],NoAI:1b,PersistenceRequired:1b,Silent:1b,active_effects:[{id:"minecraft:resistance",amplifier:4b,duration:99999}]}')
     over = None
-    for _ in range(2):
-        rcon.run('summon iceandfire:dread_scuttler 106.5 219 -0.5 {UUID:[I;79,79,79,5],PersistenceRequired:1b,Silent:1b,Scale:1.0f}')
+    # Each try its own UUID: a killed one lies dying for a second, and a summon with its UUID meanwhile fails (1.0.33's run).
+    for n in (5, 7):
+        rcon.run(f'summon iceandfire:dread_scuttler 106.5 219 -0.5 {{UUID:[I;79,79,79,{n}],PersistenceRequired:1b,Silent:1b,Scale:1.0f}}')
         track = []
         for _ in range(40):
             time.sleep(0.5)
-            at = spos(5)
+            at = spos(n)
             track.append(at and tuple(round(v, 2) for v in at))
             if at and at[1] > 224.0:
                 over = at
                 break
-        rcon.run("kill 0000004f-0000-004f-0000-004f00000005")
+        rcon.run(f"kill 0000004f-0000-004f-0000-004f{n:08x}")
         if over:
             break
     record("a scuttler climbing a wall crawls out round a ledge a block deep (1.0.25)", over is not None, f"track {track}")
