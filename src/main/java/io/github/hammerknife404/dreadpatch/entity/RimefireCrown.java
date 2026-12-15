@@ -132,9 +132,18 @@ public class RimefireCrown extends Entity implements TraceableEntity {
         }
     }
 
-    /** Who her magic hits: not its caster or their allies (their summoned court too), and the Dread don't hit the Dread. */
+    /**
+     * Who her magic hits: not its caster or their allies (their summoned court too), and the Dread don't hit the Dread, but a
+     * hunter's and the wild Dread do hit each other ({@link DreadHunt#atOdds}; until 1.0.28 the rule kept a player's Rimefrost
+     * dragon's breath and Shatter-Spine off the wild Dread).
+     */
     public static boolean canHarm(@Nullable Entity owner, Entity target) {
         if (owner == null) {
+            return true;
+        }
+        // The hidden set's hunt (DreadHunt): a hunter's summons or dragon and the wild Dread are fair game to each other's
+        // magic, breath and Shatter-Spine too, past Ice and Fire's alliance of every dread mob and the rule below.
+        if (DreadHunt.atOdds(owner, target)) {
             return true;
         }
         return target != owner && !owner.isAlliedTo(target) && !target.isAlliedTo(owner)
@@ -200,6 +209,8 @@ public class RimefireCrown extends Entity implements TraceableEntity {
         }
         MagicManager.spawnParticles(level, ICE_SHARDS, target.getX(), target.getY() + 1.0, target.getZ(), 50, 1.0, 0.8, 1.0, 0.3, false);
         MagicManager.spawnParticles(level, IafParticles.DREAD_TORCH.get(), target.getX(), target.getY() + 1.0, target.getZ(), 25, 1.2, 0.8, 1.2, 0.1, false);
+        // Iron's ring, as wide as the shrapnel's reach (1.0.30, irons_spell_vfx).
+        RimeVfx.burst(level, target.getX(), target.getY() + 0.1, target.getZ(), SHATTER_RADIUS);
         level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.GLASS_BREAK, SoundSource.HOSTILE, 2.0F, 0.5F);
     }
 

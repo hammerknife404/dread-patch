@@ -123,6 +123,24 @@ public final class DreadlandsSpawning {
         return oneIn > 0 && random.nextInt(oneIn) == 0;
     }
 
+    /**
+     * The Dreadlands' spawn rate by difficulty (1.0.30, the owner: "Increase the default spawn numbers for all dreadlands mobs
+     * across all difficulties, keeping easy normal and hard slightly different to reflect difficulty"): every Dreadlands spawn
+     * chance is this many times its one-in setting, and every cap there this many times its setting. Easy, Normal, Hard (the
+     * server config's defaults); Peaceful has none.
+     */
+    public static final double[] DEFAULT_RATES = {1.25, 1.5, 1.75};
+
+    /** Whether a one-in-{@code oneIn} chance comes up, made {@code rate} times as likely (never past certain). Zero or less never does. */
+    public static boolean comesUp(int oneIn, double rate, Random random) {
+        return oneIn > 0 && rate > 0.0 && random.nextDouble() * oneIn < rate;
+    }
+
+    /** A cap of {@code cap}, at {@code rate}: rounded to the nearest, and never below 1 unless the cap is 0. */
+    public static int scaledCap(int cap, double rate) {
+        return cap <= 0 || rate <= 0.0 ? 0 : Math.max(1, (int) Math.round(cap * rate));
+    }
+
     /** How many rise together: 1-3, never past the cap. */
     public static int groupSize(int standing, int cap, Random random) {
         return Math.max(0, Math.min(1 + random.nextInt(3), cap - standing));

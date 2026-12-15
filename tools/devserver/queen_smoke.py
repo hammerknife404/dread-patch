@@ -562,6 +562,20 @@ def main():
     record("her bolt's share is capped at 20", 463 <= hp <= 467, f"golem health {hp}, expected about 466 (uncapped it'd be 381)")
     rcon.run("kill @e[tag=smoke_target]")
     rcon.run("kill @e[tag=smoke_caster]")
+    # 1.0.30: its splash, 1.5 blocks from where it strikes: a golem beside the one it hits (its box 0.8 off the impact) takes the
+    # same 14 and its Withering Rime; one 4 blocks along, none.
+    rcon.run(golem.format(x=8.5))
+    rcon.run('summon minecraft:iron_golem 8.5 200 6.0 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_target","smoke_splash_by"]}')
+    rcon.run('summon minecraft:iron_golem 8.5 200 8.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_target","smoke_splash_far"]}')
+    rcon.run('summon minecraft:armor_stand 2.5 200 4.5 {Tags:["smoke_caster"],Rotation:[-90f,0f]}')
+    rcon.run("cast @e[tag=smoke_caster,limit=1] dreadpatch:withering_rime_bolt 5")
+    time.sleep(1.0)
+    by, far = health("@e[tag=smoke_splash_by,limit=1]"), health("@e[tag=smoke_splash_far,limit=1]")
+    record("its splash hits the golem beside its target (1.0.30)", 84 <= by <= 87 and has_effect("@e[tag=smoke_splash_by,limit=1]", "dreadpatch:withering_rime"),
+           f"golem beside at {by}, expected about 86 and withering")
+    record("and not one 4 blocks off", far == 100.0, f"golem 4 off at {far}")
+    rcon.run("kill @e[tag=smoke_target]")
+    rcon.run("kill @e[tag=smoke_caster]")
     # 1.0.4: its shooter heals on a hit, a reverse execute: a villager at 4 of 20 casts it at level 5 (21% of what it has
     # lost) into the same big golem: 3.36 of the 16 it lost, to 7.36.
     rcon.run('summon minecraft:iron_golem 8.5 200 4.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_target"],'
@@ -671,6 +685,19 @@ def main():
     rcon.run('summon minecraft:item 6.5 200 4.5 {Item:{id:"minecraft:bread",count:3},Tags:["smoke_target","smoke_bread"],PickupDelay:0s}')
     time.sleep(8.0)
     record("a hurt thrall eats bread (1.0.6)", health("@e[tag=smoke_eater,limit=1]") > 5.0, f"thrall health {health('@e[tag=smoke_eater,limit=1]')}")
+    rcon.run("kill @e[tag=smoke_target]")
+    # 1.0.30: a Rimefrost dragon eats as the Dread do: bread (no meat, so not Ice and Fire's hunger) fills a starved one's hunger.
+    rcon.run('summon dreadpatch:rimefrost_dragon 4.5 200 4.5 {Tags:["smoke_target","smoke_dragon_eater"],PersistenceRequired:1b,'
+             'AgeTicks:480000,Hunger:0,Sleeping:0b}')
+    rcon.run('summon minecraft:item 7.5 200 4.5 {Item:{id:"minecraft:bread",count:3},Tags:["smoke_target"],PickupDelay:0s}')
+    hunger = -1
+    for _ in range(15):
+        time.sleep(1.0)
+        m = re.search(r"entity data: (\d+)", rcon.run("data get entity @e[tag=smoke_dragon_eater,limit=1] Hunger"))
+        hunger = int(m.group(1)) if m else -1
+        if hunger > 0:
+            break
+    record("a starved Rimefrost dragon eats bread (1.0.30)", hunger > 0, f"dragon hunger {hunger} after bread lay 3 blocks off")
     rcon.run("kill @e[tag=smoke_target]")
 
     # Sublimate (0.74.0): an instant piercing cone, 12 blocks at level 5, from an armor stand facing +x: a golem
@@ -1169,6 +1196,39 @@ def main():
         rcon.run("kill @e[tag=smoke_leap_p]")
         rcon.run("fill 16 194 0 30 206 12 minecraft:air")
 
+    # 1.0.33: a ghoul's slash reaches a mob's standard melee reach (Ice and Fire's: 4 feet to feet). `Mob.isWithinMeleeAttackRange`
+    # is Better Mob Combat Reimagined's with it loaded (its `additionalAttackRange` added; 0 in the pack, set higher in a dev run
+    # at times), so the far golem is past it with 0.75 to spare. A ghoul penned in fences (a slowed one still lunges; a provoking
+    # hit knocks it out of Ice and Fire's 4) takes a NoAI golem 3.5 off for its target by itself, slashes at it (Ice and Fire's
+    # 4 met: its feet stay past x 18) and never hurts it in 6 s; the fence on its side gone and the golem 1.5 off, it's slashed.
+    # (Probed by hand, 2026-12-14: 5 of 5, every slash from 3.5-3.9 refused, each golem slashed near.)
+    rcon.run("fill 16 199 0 30 199 12 minecraft:stone")
+    rcon.run("fill 16 200 0 30 206 12 minecraft:air")
+    rcon.run("fill 17 200 5 19 200 7 minecraft:oak_fence")
+    rcon.run("setblock 18 200 6 minecraft:air")
+    rcon.run('summon iceandfire:dread_ghoul 18.5 200 6.5 {PersistenceRequired:1b,Tags:["smoke_reach_g"]}')
+    rcon.run('summon minecraft:iron_golem 22.0 200 6.5 {NoAI:1b,PersistenceRequired:1b,Tags:["smoke_reach_t"]}')
+    time.sleep(2.0)  # past the ghoul's rise
+    ghoul_xs = []
+    for _ in range(12):
+        time.sleep(0.5)
+        pos = re.findall(r"([-\d.]+)d", rcon.run("data get entity @e[tag=smoke_reach_g,limit=1] Pos"))
+        if len(pos) >= 3:
+            ghoul_xs.append(float(pos[0]))
+    far = health("@e[tag=smoke_reach_t,limit=1]")
+    rcon.run("setblock 19 200 6 minecraft:air")
+    rcon.run("tp @e[tag=smoke_reach_t,limit=1] 20.0 200 6.5")
+    time.sleep(4.0)
+    near = health("@e[tag=smoke_reach_t,limit=1]")
+    in_iaf_reach = bool(ghoul_xs) and min(ghoul_xs) > 18.0
+    record("a ghoul's slash misses from 3.5 blocks, past the standard reach, within Ice and Fire's 4 (1.0.33)", far == 100.0 and in_iaf_reach,
+           f"golem at {far}, expected 100; ghoul x {min(ghoul_xs, default=-1):.2f}-{max(ghoul_xs, default=-1):.2f}, expected over 18")
+    record("and lands from 1.5", near < 100.0, f"golem at {near}, expected below 100")
+    rcon.run("kill @e[tag=smoke_reach_g]")
+    rcon.run("kill @e[tag=smoke_reach_t]")
+    rcon.run("fill 16 200 0 30 206 12 minecraft:air")
+    rcon.run("fill 16 199 0 30 199 12 minecraft:air")
+
     # She hops in a fight (0.98.0): on a flat pad, hit by a villager 12 off, within 30 s she's been off the ground by more
     # than a step's 0.6 (probed by hand: 7 hops in 30 s, up to 1.7). Flat, so no step or gap of hers explains it.
     rcon.run("fill 0 199 0 32 199 32 minecraft:stone")
@@ -1354,6 +1414,25 @@ def main():
            f"the thrall at {health(thrall)} of {thrall_hp} 10 s after it hit the caster")
     rcon.run('execute as @e[nbt={CommanderUUID:[I;7,7,7,7]}] run data merge entity @s {NeoForgeData:{"dreadpatch:court_expires":0L}}')
     time.sleep(1.5)
+    # 1.0.28: the caster's own Rimefrost dragon's Shatter-Spine cuts a wild thrall (until then the Dread's rule spared it),
+    # and a wild dragon's still spares one. Shards dropped as each dragon's, NoAI dragons.
+    rcon.run("kill @e[tag=smoke_dread]")
+    rcon.run('summon dreadpatch:rimefrost_dragon 24.5 200 24.5 {NoAI:1b,UUID:[I;9,9,1,9],Owner:[I;7,7,7,7],TamedDragon:1b,'
+             'Tags:["smoke_hunt_dragon"]}')
+    rcon.run('summon dreadpatch:rimefrost_dragon 24.5 200 40.5 {NoAI:1b,UUID:[I;9,9,1,10],Tags:["smoke_hunt_dragon"]}')
+    for x in (14.5, 18.5):
+        rcon.run(f'summon iceandfire:dread_thrall {x} 200 14.5 {{NoAI:1b,PersistenceRequired:1b,Tags:["smoke_dread","smoke_spined"]}}')
+    time.sleep(1.0)
+    spined = {x: health(f"@e[tag=smoke_spined,x={x - 0.5},y=199,z=14,dx=1,dy=3,dz=1,limit=1]") for x in (14.5, 18.5)}
+    for x, owner in ((14.5, "[I;9,9,1,9]"), (18.5, "[I;9,9,1,10]")):
+        rcon.run(f"summon dreadpatch:shatter_spine_shard {x} 204 14.5 {{Owner:{owner},Motion:[0.0d,-0.6d,0.0d]}}")
+    time.sleep(1.0)
+    after = {x: health(f"@e[tag=smoke_spined,x={x - 0.5},y=199,z=14,dx=1,dy=3,dz=1,limit=1]") for x in (14.5, 18.5)}
+    record("in the set, its own Rimefrost dragon's Shatter-Spine cuts a wild thrall (1.0.28)", spined[14.5] > 0 and after[14.5] < spined[14.5],
+           f"thrall health {spined[14.5]} -> {after[14.5]}")
+    record("a wild Rimefrost dragon's spares one", spined[18.5] > 0 and after[18.5] >= spined[18.5], f"thrall health {spined[18.5]} -> {after[18.5]}")
+    rcon.run("kill @e[type=dreadpatch:shatter_spine_shard]")
+    rcon.run("kill @e[tag=smoke_hunt_dragon]")
     for tag in ("smoke_caster", "smoke_cow", "smoke_dread", "smoke_zombie"):
         rcon.run(f"kill @e[tag={tag}]")
     clear_court()
@@ -4184,17 +4263,18 @@ def main():
     rcon.run("fill 111 223 -5 111 223 3 minecraft:stone")
     rcon.run('summon minecraft:zombie 113.5 227 -0.5 {UUID:[I;79,79,79,6],NoAI:1b,PersistenceRequired:1b,Silent:1b,active_effects:[{id:"minecraft:resistance",amplifier:4b,duration:99999}]}')
     over = None
-    for _ in range(2):
-        rcon.run('summon iceandfire:dread_scuttler 106.5 219 -0.5 {UUID:[I;79,79,79,5],PersistenceRequired:1b,Silent:1b,Scale:1.0f}')
+    # Each try its own UUID: a killed one lies dying for a second, and a summon with its UUID meanwhile fails (1.0.33's run).
+    for n in (5, 7):
+        rcon.run(f'summon iceandfire:dread_scuttler 106.5 219 -0.5 {{UUID:[I;79,79,79,{n}],PersistenceRequired:1b,Silent:1b,Scale:1.0f}}')
         track = []
         for _ in range(40):
             time.sleep(0.5)
-            at = spos(5)
+            at = spos(n)
             track.append(at and tuple(round(v, 2) for v in at))
             if at and at[1] > 224.0:
                 over = at
                 break
-        rcon.run("kill 0000004f-0000-004f-0000-004f00000005")
+        rcon.run(f"kill 0000004f-0000-004f-0000-004f{n:08x}")
         if over:
             break
     record("a scuttler climbing a wall crawls out round a ledge a block deep (1.0.25)", over is not None, f"track {track}")

@@ -23,6 +23,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 
@@ -38,6 +41,8 @@ public class WitheringRimeBolt extends AbstractMagicProjectile {
 
     private float maxHealthShare;
     private int rimeTicks;
+    /** Whether its shooter has had their heal from it: once a bolt, however many its splash hits. */
+    private boolean healed;
 
     public WitheringRimeBolt(EntityType<? extends WitheringRimeBolt> type, Level level) {
         super(type, level);
@@ -62,9 +67,13 @@ public class WitheringRimeBolt extends AbstractMagicProjectile {
     @Override
     protected void onHitBlock(BlockHitResult hit) {
         super.onHitBlock(hit);
-        // Its embers (0.55.0): a brief block of rimefire where it struck, on the face it hit, or on top of that block.
-        if (this.level() instanceof ServerLevel level && !RimefireBlock.embers(level, hit.getBlockPos().relative(hit.getDirection()))) {
-            RimefireBlock.embers(level, hit.getBlockPos().above());
+        if (this.level() instanceof ServerLevel level) {
+            // Its splash (1.0.30) catches what stands by where it struck.
+            this.splash(hit.getLocation(), null);
+            // Its embers (0.55.0): a brief block of rimefire where it struck, on the face it hit, or on top of that block.
+            if (!RimefireBlock.embers(level, hit.getBlockPos().relative(hit.getDirection()))) {
+                RimefireBlock.embers(level, hit.getBlockPos().above());
+            }
         }
         this.discard();
     }
@@ -77,14 +86,42 @@ public class WitheringRimeBolt extends AbstractMagicProjectile {
         }
         Entity target = hit.getEntity();
         boolean crowned = target instanceof LivingEntity living && living.hasEffect(ModRegistries.RIMEBOUND);
+        this.strike(target);
+        if (crowned) {
+            RimefireCrown.shatterAround(this.level(), this, this.getOwner(), (LivingEntity) target);
+        }
+        this.splash(hit.getLocation(), target);
+        this.consumeEntityImpact(hit, true);
+    }
+
+    /**
+     * Its splash (1.0.30, the owner: "Withering rime bolt should have a small aoe like 1.5 blocks so it could actually hit more
+     * than one mob"): everyone else within {@link RimeBoltRules#SPLASH_RADIUS} of where it struck (the nearest point of their
+     * box) that it could have hit and its shooter may harm takes the same hit: its damage, its execute, its Withering Rime.
+     */
+    private void splash(Vec3 at, @Nullable Entity struck) {
+        Entity owner = this.getOwner();
+        double radius = RimeBoltRules.SPLASH_RADIUS;
+        for (LivingEntity other : this.level().getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(radius),
+                other -> other != struck && other != owner && other.isAlive() && this.canHitEntity(other)
+                        && other.getBoundingBox().distanceToSqr(at) <= radius * radius
+                        && RimefireCrown.canHarm(owner, other) && (owner == null || !DamageSources.isFriendlyFireBetween(owner, other)))) {
+            other.invulnerableTime = 0;
+            this.strike(other);
+        }
+    }
+
+    /** Its hit on {@code target}: flat damage and the execute, then its Withering Rime; its shooter's heal on the first that hurts. */
+    private void strike(Entity target) {
         float amount = this.getDamage();
         if (target instanceof LivingEntity living) {
             // An execute (1.0.3): of what it has lost.
             amount += RimeBoltRules.bonus(this.maxHealthShare, living.getMaxHealth(), living.getHealth());
         }
         boolean hurt = DamageSources.applyDamage(target, amount, ModRegistries.WITHERING_RIME_BOLT_SPELL.get().getDamageSource(this, this.getOwner()));
-        // Its shooter heals on a hit, a reverse execute (1.0.4, RimeBoltRules.heal): of what they've lost.
-        if (hurt && target instanceof LivingEntity && this.getOwner() instanceof LivingEntity shooter && shooter.isAlive()) {
+        // Its shooter heals on a hit, a reverse execute (1.0.4, RimeBoltRules.heal): of what they've lost; once a bolt, splash or not.
+        if (hurt && !this.healed && target instanceof LivingEntity && this.getOwner() instanceof LivingEntity shooter && shooter.isAlive()) {
+            this.healed = true;
             // Hers capped lower (1.0.5).
             float heal = shooter instanceof DreadQueen
                     ? RimeBoltRules.queenHeal(this.maxHealthShare, shooter.getMaxHealth(), shooter.getHealth())
@@ -97,10 +134,6 @@ public class WitheringRimeBolt extends AbstractMagicProjectile {
             // Its Withering Rime feeds its shooter (1.0.3), a player too.
             RimeSiphon.layFromBolt(living, new MobEffectInstance(ModRegistries.WITHERING_RIME, this.rimeTicks), this.getOwner());
         }
-        if (crowned) {
-            RimefireCrown.shatterAround(this.level(), this, this.getOwner(), (LivingEntity) target);
-        }
-        this.consumeEntityImpact(hit, true);
     }
 
     /** Her dragon's breath in small: 60% cold flame, 30% soot, 10% snow, as {@code Syndrigossa.createBreathParticle} picks. */
@@ -119,6 +152,8 @@ public class WitheringRimeBolt extends AbstractMagicProjectile {
                     this.getZ() + (this.random.nextDouble() - 0.5) * spread,
                     (this.random.nextDouble() - 0.5) * 0.02, (this.random.nextDouble() - 0.5) * 0.02, (this.random.nextDouble() - 0.5) * 0.02);
         }
+        // Iron's firebolt's spiral, in cyan (1.0.30, irons_spell_vfx).
+        RimeVfx.spiralTrail(this);
     }
 
     @Override
@@ -126,6 +161,8 @@ public class WitheringRimeBolt extends AbstractMagicProjectile {
         MagicManager.spawnParticles(this.level(), ModRegistries.RIME_FLAME_SMALL.get(), x, y, z, 18, 0.2, 0.2, 0.2, 0.08, true);
         MagicManager.spawnParticles(this.level(), ModRegistries.RIME_SMOKE_SMALL.get(), x, y, z, 9, 0.25, 0.25, 0.25, 0.04, true);
         MagicManager.spawnParticles(this.level(), ParticleTypes.SNOWFLAKE, x, y, z, 6, 0.2, 0.2, 0.2, 0.08, false);
+        // Iron's ring, as wide as its splash (1.0.30, irons_spell_vfx).
+        RimeVfx.burst(this.level(), x, y, z, RimeBoltRules.SPLASH_RADIUS);
     }
 
     @Override

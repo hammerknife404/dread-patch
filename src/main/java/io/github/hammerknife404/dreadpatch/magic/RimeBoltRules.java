@@ -14,6 +14,8 @@ public final class RimeBoltRules {
      * a scuttler's 4% 12%: nothing on a fresh target, its old bonus at a third lost, twice it at two thirds.
      */
     public static final float EXECUTE_FACTOR = 3.0F;
+    /** How far from where it strikes its splash reaches (1.0.30, the owner's 1.5 blocks), to the nearest point of a box. */
+    public static final double SPLASH_RADIUS = 1.5;
 
     public static final float SPELL_BASE_SHARE = 0.02F;
     public static final float SPELL_SHARE_PER_LEVEL = 0.01F;

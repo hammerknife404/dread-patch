@@ -220,6 +220,13 @@ public class RimefrostDragon extends IceDragonEntity implements IDreadMob {
     protected void registerGoals() {
         super.registerGoals();
         this.targetSelector.addGoal(5, new DragonAITargetNonTamedGoal<>(this, LivingEntity.class, false, RimefrostDragon::dreadPrey));
+        // It eats as the Dread do (1.0.30, DreadFeeding).
+        DreadFeeding.addDragonGoals(this, this::mayEatDropped);
+    }
+
+    /** Whether it may go after what's dropped now: on the ground and free to move (Syndrigossa as the boss only rested). */
+    protected boolean mayEatDropped() {
+        return this.canMove() && !this.isOrderedToSit() && !this.isVehicle() && !this.isFlying() && !this.isHovering() && !this.isModelDead();
     }
 
     /** What the Dread go for (Ice and Fire's dread mobs' {@code canHostilesTarget}, not of the Dread), but a spectator too. */
@@ -581,6 +588,36 @@ public class RimefrostDragon extends IceDragonEntity implements IDreadMob {
         controllers.add(new AnimationController<>(this, "attack", 2, this::attack));
     }
 
+    /**
+     * Its animation clock (client), as GeckoLib reads it: {@link #getTick} plus the draw's partial tick. Set by its renderer
+     * before each draw ({@link #clockForDraw}) so it never runs backwards (1.0.28).
+     */
+    private double animationTick;
+    private double lastAnimationFrame = -1.0;
+
+    /**
+     * Readies its animation clock for a draw at {@code partialTick} (its renderer, each draw). GeckoLib's clock is the tick plus
+     * the draw's partial tick, and with Iris's shadow pass (the owner saw its shadow move while the dragon stood frozen) or any
+     * other draw of it at an earlier time than its last, that clock went backwards, which breaks a GeckoLib transition (see
+     * {@link #revive}). Such a draw is held a hair past the last frame instead, so the clock only ever moves forward.
+     */
+    public void clockForDraw(float partialTick) {
+        double now = this.tickCount + (double) partialTick;
+        if (now > this.lastAnimationFrame) {
+            this.animationTick = this.tickCount;
+            this.lastAnimationFrame = now;
+        } else {
+            // Past the last frame by a hair, not on it: a sum that rounded under it would read as going backwards.
+            this.lastAnimationFrame += 1.0E-4;
+            this.animationTick = this.lastAnimationFrame - partialTick;
+        }
+    }
+
+    @Override
+    public double getTick(Object entity) {
+        return this.lastAnimationFrame >= 0.0 ? this.animationTick : this.tickCount;
+    }
+
     private boolean airborne() {
         return this.isFlying() || this.isHovering() || this.flyProgress > 0.0F || this.hoverProgress > 0.0F;
     }
@@ -599,7 +636,7 @@ public class RimefrostDragon extends IceDragonEntity implements IDreadMob {
                 return loop(state, "attack_stream_breath", 1.0F);
             }
         }
-        return PlayState.STOP;
+        return stop(state);
     }
 
     private PlayState body(AnimationState<RimefrostDragon> state) {
@@ -623,7 +660,7 @@ public class RimefrostDragon extends IceDragonEntity implements IDreadMob {
 
     private PlayState attack(AnimationState<RimefrostDragon> state) {
         if (this.isModelDead() || this.isSleeping() || this.onFlyby()) {
-            return PlayState.STOP;
+            return stop(state);
         }
         Animation action = this.getAnimation();
         if (action == ANIMATION_FIRECHARGE) {
@@ -633,7 +670,7 @@ public class RimefrostDragon extends IceDragonEntity implements IDreadMob {
             return loop(state, "attack_blast_breath", 1.0F);
         }
         String name = this.airborne() ? null : groundAction(action);
-        return name != null ? once(state, name) : PlayState.STOP;
+        return name != null ? once(state, name) : stop(state);
     }
 
     /** Whether it's biting: Ice and Fire's bite, or shaking prey in its jaws. */
@@ -664,13 +701,39 @@ public class RimefrostDragon extends IceDragonEntity implements IDreadMob {
     }
 
     private static PlayState loop(AnimationState<RimefrostDragon> state, String name, float speed) {
+        revive(state.getController());
         state.setControllerSpeed(speed);
         return state.setAndContinue(RawAnimation.begin().thenLoop("animation.icedragon." + name));
     }
 
     private static PlayState once(AnimationState<RimefrostDragon> state, String name) {
+        revive(state.getController());
         state.setControllerSpeed(1.0F);
         return state.setAndContinue(RawAnimation.begin().thenPlay("animation.icedragon." + name));
+    }
+
+    /**
+     * A layer with nothing to play. Its next animation is loaded afresh, so an action it played before (a second bite, the
+     * next breath) plays from its start: GeckoLib keeps a finished one and doesn't replay the same animation.
+     */
+    private static PlayState stop(AnimationState<RimefrostDragon> state) {
+        state.getController().forceAnimationReset();
+        return PlayState.STOP;
+    }
+
+    /**
+     * Brings back a layer GeckoLib has left holding nothing (1.0.28; the owner: Rimefrost dragons and Syndrigossa "often get
+     * stuck in this pose", wings spread flat, legs straight: the model's rest pose; riding one and sprinting did it at once).
+     * GeckoLib takes a new animation's first frame when its clock reads 0 mid-transition, and its clock reads 0 whenever the
+     * dragon is drawn at an earlier time than it last was (another draw of it in the same frame at a different partial tick, as a
+     * HUD or minimap preview may do). Taken twice, the second take is empty: the layer stops, and while the same animation is
+     * still asked for it never loads again. Stopped with an animation asked for but none current is that state; load it again.
+     */
+    private static void revive(AnimationController<RimefrostDragon> controller) {
+        if (controller.getAnimationState() == AnimationController.State.STOPPED && controller.getCurrentAnimation() == null
+                && controller.getCurrentRawAnimation() != null) {
+            controller.forceAnimationReset();
+        }
     }
 
     /** Its charge (Ice and Fire's charge attack, its own or a rider's) is Shatter-Spine, bursting over its target. */
