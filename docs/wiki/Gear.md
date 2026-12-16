@@ -59,13 +59,19 @@ Rimefrost spells are Ice spells too, so Ice spell power adds to them as well.
 - It gives +15% Ice Spell Power, +5% Rimefrost Spell Power and +10% Cooldown Reduction in the main hand.
 - **Permafrost Conduit:** Ice spells cost 20% less mana while you stand on snow or ice.
 
+<img src="images/tooltip-staff.png" alt="The Staff of the Dreaded Queen's tooltip" width="326">
+
 **Ice and Fire's lich staff** (a Dread Lich's) carries a little of the Dread's magic too: Lich Skull, Whiteout Dominion and Summon Dread Phantoms at level 1, on your spell wheel while it's in either hand. Right-click casts the selected spell, as an Iron's staff does (its skull is the Lich Skull spell now), and +5% Ice Spell Power, Rimefrost Spell Power and Summon Damage in the main hand.
+
+<img src="images/tooltip-lich-staff.png" alt="The Dread Lich Staff's tooltip" width="187">
 
 **Her sword** is unbreakable, with 11.5 attack damage at 1.6 speed and half a block more reach. She swings the same sword, so her own strikes leave Withering Rime and shatter too.
 
 - **Thermodynamic Theft:** every strike leaves 4.5 seconds of Withering Rime.
 - **Glass-Rime Shatter:** every third full strike on the same chilled or frozen foe, each within 5 seconds of the last, shatters its frost for an extra 10% of its max health past its armor (at most 20). It also leaves the foe **Brittle** (10% less armor) for 4 seconds. Hitting others in between doesn't reset the count, so it works with Better Combat's sweeping swings.
 - **Fire-Drinking Guard:** it rises while you hold right-click, slowing you like a shield. It stops fire and magic from the front (Iron's spells and Ice and Fire's dragon fire included; arrows and blades still get through), and puts out fire on you and around you. A hit it stops charges the blade, which glints until its next full strike shatters at once. With the sword in your main hand, an off hand holding something with its own right-click (a shield, food, a bow, blocks, throwables, a staff) keeps that right-click, so raise the guard with that hand empty or holding something like a totem.
+
+<img src="images/tooltip-sword.png" alt="The Blade of the Dreaded Queen's tooltip" width="294">
 
 ---
 *Kept in step with the mod's [README](https://github.com/hammerknife404/dread-patch#readme); edits go in `docs/wiki/` in the repository.*

@@ -12,6 +12,9 @@ What every Rimefrost dragon has:
 - **Its bite** leaves Withering Rime II, which withers twice as fast, for 4.5 seconds. Tail and wing strikes don't.
 - **Shatter-Spine**, its charge: a core of bone and dread-glass that bursts 9 blocks above its target into 5 to 7 shards raining over the ground below. Each cuts everyone within a block and a half and leaves Withering Rime.
 - **In the air:** it takes off far more than other dragons (with a target on the ground it's up in about 3 seconds), favours strafing fly-bys, breathing as it passes, and looses Shatter-Spine every 10 seconds at whatever it's hunting. It can't hunt players in creative or spectator. Its breath is big cold dread-fire flames and soot clouds you can see from the ground, Shatter-Spine flies as a burr of dark ice spikes and bursts in a ring, and its wings keep beating while it breathes on a fly-by.
+
+  ![A Rimefrost dragon breathing cold dread fire and soot down from above](images/rimefrost-breath.jpg)
+
 - **It eats as the Dread do** (since 1.0.30): on the ground with nothing to fight, it goes for most organic things dropped within 16 blocks (anything the Dread eat: food, seeds, meat and fish, bones, leather, wool and the rest; not golden apples or golden carrots) and eats them one at a time, hungry or not, though a whole one only when it has nothing better to do. Food fills its hunger (as meat fills an ice dragon's) and heals it a little; the rest is just eaten. Not while it sits, is ridden or flies. It still goes after meat as Ice and Fire's dragons do when hungry. Syndrigossa as the boss eats only after 10 seconds out of a fight.
 - **Undead:** it never sleeps. Smite hits it harder, Healing hurts it and Harming heals it, and Poison, Regeneration and Wither don't take. Like ice dragons, it can't freeze or drown. A wild one takes no beacon's effects and no one's helpful potions; a tame one does.
 - **Players:** it hunts them even when Ice and Fire's `neutralToPlayer` setting makes other wild dragons leave them alone. A wild one hunts as the Dread do, too: every living thing but the Dread, hungry or not.
@@ -21,8 +24,13 @@ What every Rimefrost dragon has:
 
 The unique, named Rimefrost dragon, risen as the queen's mount; still in progress. She has everything above, always in white, and what's hers alone:
 
+![Syndrigossa below a spire](images/syndrigossa.jpg)
+
 - **Her Dread Fish and dread beasts:** a wild Syndrigossa calls 1 or 2 Dread Fish (out of water near her target if there is any) and 1 or 2 dread beasts round her target now and then, each about every 30 seconds, the fish first and spread through the fight, never more than two of a kind at once. Each lasts about 25 seconds.
 - **Sovereign's Eclipse:** every 30 seconds, once she's grown, her own Rimefire Crown round her target, 16 blocks across with dark spires and indigo fire, standing 10 seconds. It doesn't root and doesn't close in, but everyone inside is heavily slowed (Slowness IV) and kept under Withering Rime, and it drinks the fire inside it.
+
+  ![Sovereign's Eclipse: dark spires ringing her targets below a spire](images/sovereigns-eclipse.jpg)
+
 - **Dread phantoms:** wild, she calls them as the queen does ([Dread phantoms](Dread-Phantoms)).
 - **Her own boss bar,** white beside the queen's blue (none while she's tamed).
 - **Health:** set by difficulty, not by Ice and Fire's dragon health setting: 500 at full strength on Easy, 750 on Normal and 1,000 on Hard. A younger one has the same share of that as an ice dragon her age. Change the difficulty and she keeps the same share of her health.
