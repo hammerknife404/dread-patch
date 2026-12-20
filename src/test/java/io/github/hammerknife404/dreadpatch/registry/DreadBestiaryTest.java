@@ -31,6 +31,18 @@ class DreadBestiaryTest {
     }
 
     @Test
+    void theQueensDrawingIsTheGamesFrame() throws IOException {
+        try (InputStream in = DreadBestiaryTest.class.getResourceAsStream(TEXT + "dreadpatch_dread_queen_0.txt")) {
+            assertNotNull(in);
+            String text = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            String frame = " 0 0 " + io.github.hammerknife404.dreadpatch.client.BestiarySketches.QUEEN_WIDTH + " "
+                    + io.github.hammerknife404.dreadpatch.client.BestiarySketches.QUEEN_HEIGHT + " ";
+            assertTrue(text.matches("(?s).*<image><dreadpatch_queen\\.png -?\\d+ -?\\d+" + frame + ".*"),
+                    "make_bestiary.py's RUNTIME frame matches BestiarySketches'");
+        }
+    }
+
+    @Test
     void everyEntryHasATitle() throws IOException {
         String lang;
         try (InputStream in = DreadBestiaryTest.class.getResourceAsStream("/assets/dreadpatch/lang/en_us.json")) {

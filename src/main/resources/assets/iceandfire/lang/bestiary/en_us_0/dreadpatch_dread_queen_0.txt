@@ -18,7 +18,7 @@ pressed she steps away through
 the cold, leaving a husk of
 rime-glass in her shape behind
 to take the blows meant for her.
-<image><dreadpatch_drawings.png 254 8 48 0 82 94 1>
+<image><dreadpatch_queen.png 247 8 0 0 96 94 1>
 
 
 

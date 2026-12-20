@@ -59,6 +59,7 @@ public final class DreadPatchClient {
         NeoForge.EVENT_BUS.addListener(DreadPatchClient::onTooltip);
         NeoForge.EVENT_BUS.addListener(RenderLivingEvent.Pre.class, SaddleLayer::onRenderLiving);
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, DreadRecolors::dragonArmor);
+        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, BestiarySketches::onClientTick);
         WhiteoutClient.register(NeoForge.EVENT_BUS);
         StaffTooltip.register(NeoForge.EVENT_BUS);
         RegaliaTooltip.register(NeoForge.EVENT_BUS);
@@ -160,13 +161,14 @@ public final class DreadPatchClient {
         event.registerSpriteSet(ModRegistries.RIME_SMOKE_SMALL.get(), RimeBreathParticle::smallSmoke);
     }
 
-    /** Rimefrost dragons' skins are made from Ice and Fire's textures, the dread phantom's from vanilla's: remake them when textures reload. */
+    /** Rimefrost dragons' skins are made from Ice and Fire's textures, the dread phantom's from vanilla's (the queen's Bestiary drawing too): remake them when textures reload. */
     private static void onReloadListeners(RegisterClientReloadListenersEvent event) {
         event.registerReloadListener((ResourceManagerReloadListener) resources -> {
             UndeadDragonSkins.clear();
             DreadPhantomSkins.clear();
             DreadRecolors.clear();
             QueenArmorModels.clear();
+            BestiarySketches.clear();
         });
     }
 

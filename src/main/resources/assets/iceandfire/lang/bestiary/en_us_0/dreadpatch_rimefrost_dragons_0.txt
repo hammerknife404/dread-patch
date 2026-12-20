@@ -1,4 +1,4 @@
-<image><dreadpatch_drawings.png 22 14 132 0 152 92 1>
+<image><dreadpatch_drawings.png 22 14 48 0 152 92 1>
 
 
 

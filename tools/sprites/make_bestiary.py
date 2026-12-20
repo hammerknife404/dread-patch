@@ -6,9 +6,10 @@ Ice and Fire reads a page's text from iceandfire:lang/bestiary/<lang>_0/<name>_<
 drawings only from iceandfire:textures/gui/bestiary/, a 512x512 sheet cut by <image><file x y u v w h scale>. So both
 ship under Ice and Fire's namespace, every file of ours named dreadpatch_*, none of its own replaced or copied.
 
-- The drawings sheet, dreadpatch_drawings.png: the Dread Queen in her regalia and the Dread Fish rendered from our own
-  models and textures (tools/models), the rest (a Rimefrost dragon, a dread phantom, a spire, a Dread Gate) drawn here,
-  each shrunk to pixel art and outlined in black as Ice and Fire's drawings are.
+- The drawings sheet, dreadpatch_drawings.png: the Dread Fish rendered from our own model and textures (tools/models),
+  the rest (a Rimefrost dragon, a dread phantom, a spire, a Dread Gate) drawn here, each shrunk to pixel art and
+  outlined in black as Ice and Fire's drawings are. The Dread Queen's is drawn by the game (RUNTIME): her default look
+  is Ice and Fire's textures, which we never ship.
 - The text: tools/bestiary/<name>_<n>.txt (one spread each), written as Ice and Fire's are (its screen draws a file's
   first 20 lines that aren't tags down the left page, the next 20 down the right), plus:
   - '@right' on a line of its own: the left page padded to its 20 lines, the rest on the right;
@@ -30,7 +31,6 @@ from PIL import Image, ImageDraw
 REPO = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "tools/models"))
 import make_dread_fish as fish  # noqa: E402
-import make_regalia as regalia  # noqa: E402
 
 PAGES = REPO / "tools/bestiary"
 OUT_TEXT = REPO / "src/main/resources/assets/iceandfire/lang/bestiary/en_us_0"
@@ -107,28 +107,6 @@ def shrink(im, height):
 
 
 # --- Rendered from our models ---
-
-def queen():
-    """Her regalia's figure (tools/models/make_regalia.py: the armour, the wings folded, her sword and staff), from the front, a little turned."""
-    sword = regalia.shift(regalia.sword_boxes(), -7)
-    staff = regalia.shift(regalia.staff_boxes(), -13)
-    parts, image = regalia.sheet()
-    wing_parts, wing_image, _ = regalia.wing_sheet()
-    textures = {"head": image, "chest": image, "legs": image, "feet": image, "wings": wing_image}
-    allparts = parts + wing_parts
-    mats = regalia.part_matrices(allparts, {**regalia.POSE, **regalia.WING_STATES["idle"]})
-    quads = regalia.textured_quads(allparts, mats, textures) + regalia.body_quads(mats)
-    right_hand = regalia.apply(mats["right_arm"], (-1, 10, -1))
-    left_hand = regalia.apply(mats["left_arm"], (1, 10, -1))
-    quads += regalia.weapon_quads(sword, (8, -1.5, 8), right_hand, -0.3)
-    quads += regalia.weapon_quads(staff, (8, -5.5, 8), left_hand, 0.25)
-    background = (0xFF, 0x00, 0xFF)
-    with tempfile.TemporaryDirectory() as tmp:
-        path = pathlib.Path(tmp) / "queen.png"
-        regalia.render_quads(path, quads, 0.35, -0.08, 9.0, background=background)
-        im = key_out(Image.open(path), background)
-    return outline(shrink(im, 92))
-
 
 def dread_fish():
     """A Dread Fish with its lure (tools/models/make_dread_fish.py), side on."""
@@ -307,12 +285,16 @@ def phantom():
     return finish(im, w, h)
 
 
-DRAWINGS = (("queen", queen), ("dread_fish", dread_fish), ("spire", spire), ("gate", gate), ("dragon", dragon),
+DRAWINGS = (("dread_fish", dread_fish), ("spire", spire), ("gate", gate), ("dragon", dragon),
             ("phantom", phantom))
+# Drawings the game makes as it runs, of Ice and Fire's art we never ship: name -> (file, u, v, w, h). The queen in her
+# default look, Ice and Fire's textures (the owner, 1.0.37), from client/BestiarySketches (its QUEEN_WIDTH and
+# QUEEN_HEIGHT; a 512x512 sheet, the drawing in its top left).
+RUNTIME = {"queen": ("dreadpatch_queen.png", 0, 0, 96, 94)}
 
 
 def pack(drawings):
-    """Shelf-packed onto the sheet, two pixels apart: name -> (u, v, w, h)."""
+    """Shelf-packed onto the sheet, two pixels apart: name -> (file, u, v, w, h)."""
     sheet = Image.new("RGBA", (SHEET_SIZE, SHEET_SIZE), (0, 0, 0, 0))
     where = {}
     x = y = shelf = 0
@@ -322,7 +304,7 @@ def pack(drawings):
         if y + im.height > SHEET_SIZE:
             raise SystemExit(f"the drawings don't fit the sheet at {name}")
         sheet.paste(im, (x, y))
-        where[name] = (x, y, im.width, im.height)
+        where[name] = (SHEET, x, y, im.width, im.height)
         x += im.width + 2
         shelf = max(shelf, im.height)
     return sheet, where
@@ -342,8 +324,8 @@ def expand(line, where):
         name, x, y, scale = m.groups()
         if name not in where:
             raise SystemExit(f"no drawing named {name}")
-        u, v, w, h = where[name]
-        return f"<image><{SHEET} {x} {y} {u} {v} {w} {h} {scale}>"
+        file, u, v, w, h = where[name]
+        return f"<image><{file} {x} {y} {u} {v} {w} {h} {scale}>"
 
     def stack(m):
         kind, item, x, y, scale = m.groups()
@@ -390,8 +372,12 @@ def preview_page(lines, sheet, where):
         m = DRAWING_TAG.search(line)
         if m:
             name, x, y, scale = m.groups()
-            u, v, w, h = where[name]
-            book.alpha_composite(sheet.crop((u, v, u + w, v + h)), (int(x), int(y)))
+            file, u, v, w, h = where[name]
+            if file == SHEET:
+                book.alpha_composite(sheet.crop((u, v, u + w, v + h)), (int(x), int(y)))
+            else:  # made by the game: its frame only
+                d.rectangle([(int(x), int(y)), (int(x) + w - 1, int(y) + h - 1)], outline=(0x60, 0x30, 0x80))
+                d.text((int(x) + 4, int(y) + 4), name, fill=(0x60, 0x30, 0x80))
             continue
         m = STACK_TAG.search(line)
         if m:
@@ -418,8 +404,9 @@ def main():
     sheet, where = pack(drawings)
     OUT_SHEET.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(OUT_SHEET)
-    for name, (u, v, w, h) in where.items():
+    for name, (_, u, v, w, h) in where.items():
         print(f"{name}: {u} {v} {w} {h}")
+    where.update(RUNTIME)
     OUT_TEXT.mkdir(parents=True, exist_ok=True)
     for old in OUT_TEXT.glob("dreadpatch_*.txt"):
         old.unlink()
