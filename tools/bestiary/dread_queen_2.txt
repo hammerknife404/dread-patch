@@ -1,0 +1,47 @@
+Where to find her: the Dread
+Gate leads to her land, and in
+it stand tall spires of ice and
+dreadstone. Half of them hold
+her. A dais ringed with torches
+burning cyan marks her summit;
+reach it and she comes, riding
+Syndrigossa.
+
+When she falls, a gate home
+opens where she fell for a few
+minutes.
+
+She may leave her sword and her
+staff, a rare ink and one of her
+scrolls. A traveller who slays
+her takes a piece of her own
+armour, one they do not yet
+hold: four victories make the
+set.
+@right
+<#item dreadpatch:dread_queen_crown 222 14 1>
+<#item dreadpatch:dread_queen_bodice 260 14 1>
+<#item dreadpatch:dread_queen_robe 298 14 1>
+<#item dreadpatch:dread_queen_greaves 336 14 1>
+<#item iceandfire:dread_queen_sword 260 52 1>
+<#item iceandfire:dread_queen_staff 298 52 1>
+
+
+
+
+
+
+
+
+
+Her armour, the regalia: crown,
+bodice, robes and greaves. It
+never breaks, guards like dread
+dragonsteel, and holds her power:
+mana, cheaper frost spells, and
+more harm dealt with Rimefrost.
+Worn whole, the cold cannot
+touch its bearer, and the Dread
+let them pass unless struck
+first. Her dragon and her court
+are never so kind.

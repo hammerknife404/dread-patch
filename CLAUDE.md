@@ -30,7 +30,7 @@ This file holds the rules and the shape of the code. How each part works, what I
 | [spells.md](docs/dev/spells.md) | The Rimefrost school and her spells: Rimefire Blast, the bolt, the crown, Barrow-Step and its husk, Summon Court, Create Rimefrost Dragon, Whiteout Dominion (its storm, raising the dead, its ice, how it's drawn). |
 | [dragons.md](docs/dev/dragons.md) | Rimefrost dragons and Syndrigossa (skin, age, health, undeath, corpse, breath, Shatter-Spine, Sovereign's Eclipse, animation), riders (`SaddleLayer`), her egg, dragon corpses, the Rimefrost dragonforge. |
 | [phantom.md](docs/dev/phantom.md) | The dread phantom: its flight, targets, bite, calling, Summon Dread Phantoms, drops, sounds, skin, trail. Risen Dread, and the Dread Fish (the Rime Eel until 0.86.0). |
-| [gear.md](docs/dev/gear.md) | Rimefrost dragonscale and dread dragonsteel, her regalia (model, drops, advancements, powers, crown sight), armour trims. |
+| [gear.md](docs/dev/gear.md) | Rimefrost dragonscale and dread dragonsteel, her regalia (model, drops, advancements, powers, crown sight), armour trims, our Bestiary entries. |
 | [dreadlands.md](docs/dev/dreadlands.md) | The Dread Gate and key; the Dreadlands: dimension, terrain, spires, arrival and home, flames, villages, Lootr, spawning and patrols, the summit encounter, storms and rimefire, the whiteout weather, ambience; `/dreadpatch` commands. |
 | [v1.md](docs/dev/v1.md) | The review pass toward 1.0 (2026-11-28): what was fixed, and what's left for a 1.0 release. |
 | [testing.md](docs/dev/testing.md) | The unit tests, what the smoke test covers and what it learned, what needs a player, the owner's client checks. |
@@ -67,6 +67,7 @@ Design proposals: the owner's two chats with another assistant, `proposed_stuff_
 - The hoard's iron pile (0.84.0) comes from `tools/datagen/make_hoard.py`, and dread dragonsteel's block and dragon armour (0.84.4) from `tools/datagen/make_dread_dragonsteel.py`: edit and re-run them.
 - Her regalia (armour, wings, sword and staff; 0.81.0) comes from `tools/models/make_regalia.py` (with `regalia_armour.py` and, since 0.82.0, `regalia_wings.py`); `--preview DIR` renders it. Edit and re-run it.
 - Spell icons, effect icons, Syndrigossa's egg, the dread fire and the gate's texture come from `tools/sprites/make_icons.py` (deterministic; needs Pillow). Edit and re-run it rather than editing the PNGs.
+- Our Bestiary entries' text and drawings (1.0.36) come from `tools/sprites/make_bestiary.py`, from the templates in `tools/bestiary/`: edit those and re-run it. They're the one thing we ship under Ice and Fire's namespace (its screen reads only there), every file named `dreadpatch_*`.
 
 **Config** (`DreadPatchConfig`, a NeoForge server config, `config/dreadpatch-server.toml`):
 - It shows in NeoForge's `ConfigurationScreen` from the mods list (registered by `DreadPatchClient`; editable in singleplayer, refused while online or open to LAN) and through `/dreadpatch config`.

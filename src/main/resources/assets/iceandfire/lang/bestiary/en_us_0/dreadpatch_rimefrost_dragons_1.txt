@@ -1,0 +1,43 @@
+Their corpses yield Rimefrost
+Dragon Scales, the older the
+more, but no flesh and no blood.
+Where a heart should be lie dread
+shards and witherbones, and now
+and then the scroll of their
+Shatter-Spine.
+<item><dreadpatch:rimefrost_dragon_scale 0 20 48 1>
+<item><iceandfire:dread_shard 0 40 48 1>
+<item><iceandfire:witherbone 0 60 48 1>
+
+
+
+
+
+Syndrigossa, the Queen's own,
+is the greatest of them: white,
+vast, her strength set by the
+world's peril. She calls Dread
+Fish and dread beasts to her
+side, and lays a crown of dark
+spires round her prey that
+slows all within.
+Slain as the Queen's mount at
+her full strength, she leaves
+an egg. It hatches only by a
+Dread rite:
+
+Set it upon dreadstone, and let
+three Whiteout Dominion storms
+pass over it, each risen with
+the egg inside and run to its
+end. The third hatches it, tame
+to whoever laid it.
+<item><dreadpatch:syndrigossa_egg 0 111 50 1.25>
+
+
+
+
+
+Raised Rimefrost dragons serve
+as any tamed dragon does, and
+may be ridden.

@@ -25,6 +25,10 @@ Patching in the Dread Queen for my own world.
 - [Commands](Commands)
 - [Settings](Settings)
 
+## In Ice and Fire's Bestiary
+
+Seven entries join Ice and Fire's Bestiary: the Dread Queen, Rimefrost dragons, dread phantoms, Dread Fish, the Dreadlands, the Rimefrost dragonforge, and Rimefrost arts (her school, the tomes, potions and dread gear). They're found as its own pages are: at Ice and Fire's Lectern, a bestiary and manuscripts give a page the book doesn't have yet.
+
 ## Credits
 
 Dread Patch is an unofficial add-on: it isn't made by, or affiliated with, the developers of Ice and Fire CE or Iron's Spells 'n Spellbooks. It's built on [Ice and Fire: Community Edition](https://modrinth.com/mod/iceandfire-ce) (IAFEnvoy and its contributors; the original Ice and Fire by Alexthe666 and contributors) and [Iron's Spells 'n Spellbooks](https://modrinth.com/mod/irons-spells-n-spellbooks) (Iron431 and Lab3).
