@@ -30,7 +30,7 @@ public class WhiteoutDominionSpell extends RimefrostSpell {
                 .setSchoolResource(DreadSpells.RIMEFROST)
                 .setMaxLevel(5)
                 .setCooldownSeconds(WhiteoutStorm.QUEEN_COOLDOWN / 20.0)
-                .setAllowCrafting(false)
+                .setAllowCrafting(true)
                 .build());
         this.baseSpellPower = 1;
         this.spellPowerPerLevel = 0;

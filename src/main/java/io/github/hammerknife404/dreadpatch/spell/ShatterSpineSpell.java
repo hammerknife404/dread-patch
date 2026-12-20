@@ -23,7 +23,7 @@ import java.util.List;
  * lands the caster may harm, for its damage (spell power times {@link ShatterSpineRules#shardDamage}), and leaves
  * Withering Rime; a throw's shards hit any one victim in full only three times. A player's only: no mob casts it.
  * Its scroll comes from the hearts of wild Rimefrost dragons and Syndrigossa (the owner's pick), and the queen's
- * table; kept out of Iron's random loot and the Scroll Forge, as all of hers.
+ * table; kept out of Iron's random loot, as all of hers; made at the Scroll Forge from rare ink up (1.0.35).
  */
 public class ShatterSpineSpell extends RimefrostSpell {
     public ShatterSpineSpell() {
@@ -32,7 +32,7 @@ public class ShatterSpineSpell extends RimefrostSpell {
                 .setSchoolResource(DreadSpells.RIMEFROST)
                 .setMaxLevel(ShatterSpineRules.MAX_LEVEL)
                 .setCooldownSeconds(7)
-                .setAllowCrafting(false)
+                .setAllowCrafting(true)
                 .build());
         // Spell power is a multiplier here: the shard's own damage by level is ShatterSpineRules'.
         this.baseSpellPower = 1;
