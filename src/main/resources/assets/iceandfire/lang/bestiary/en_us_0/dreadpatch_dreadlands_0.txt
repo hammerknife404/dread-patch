@@ -1,0 +1,41 @@
+<image><dreadpatch_drawings.png 70 14 286 0 52 68 1>
+
+
+
+
+
+
+A frame of dreadstone round an
+opening, as for a Nether
+portal, opened with the
+Gravemaster's Key, becomes a
+Dread Gate: a dark gate of cold
+fire, and a way to the lands of
+the Dread. Every Mausoleum
+already holds four, round the
+forge in its far hall.
+
+The Dread walk out of an open
+gate now and then. Break its
+frame to close it.
+
+<recipe><iceandfire:dread_key 0 iceandfire:dread_shard 0 minecraft:bone 0 iceandfire:dread_shard 0 minecraft:air 0 iceandfire:dread_shard 0 minecraft:air 0 minecraft:air 0 minecraft:gold_ingot 0 minecraft:gold_ingot 0 190 3 1>
+
+
+
+
+
+
+
+
+
+The key can be made: three
+dread shards, a bone and two
+gold ingots, as shown.
+
+One way home is to build another
+gate in the Dreadlands and key
+it: it returns you to the gate
+you came in by. Keys turn up in
+the chests of abandoned villages
+there, and liches may drop them.

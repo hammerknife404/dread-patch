@@ -265,6 +265,17 @@ def main():
     time.sleep(1.5)
     check("dispensed egg spawns her", "execute if entity @e[type=dreadpatch:dread_queen]", "Test passed, count: 1")
     rcon.run("kill @e[type=dreadpatch:dread_queen]")
+    # Our Bestiary entries (1.0.36) are in Ice and Fire's page registry: a bestiary holding them all parses (an
+    # unknown page doesn't), and holds all seven.
+    rcon.run("setblock 4 199 4 minecraft:air")
+    entries = ",".join(f'"dreadpatch:{p}"' for p in ("dread_queen", "rimefrost_dragons", "dread_phantoms", "dread_fish",
+                                                     "dreadlands", "rimefrost_forge", "rimefrost_arts"))
+    check("a bestiary holds our seven entries", "item replace block 4 200 4 container.0 with iceandfire:bestiary"
+          f"[iceandfire:bestiary_pages={{pages:[{entries}]}}]", "Replaced")
+    check("  all seven of them", "execute if items block 4 200 4 container.0 iceandfire:bestiary"
+          f"[iceandfire:bestiary_pages={{pages:[{entries}]}}]", "Test passed")
+    check("  and an unknown page is refused", "item replace block 4 200 4 container.0 with iceandfire:bestiary"
+          '[iceandfire:bestiary_pages={pages:["dreadpatch:no_such_page"]}]', "Unknown")
     # The Ancient Syndrigossa egg (her egg carrying Ancient:1b, NoAI here to keep her put): the data
     # merges into the dragon the egg made at a random age, so she must come out ancient and whole.
     rcon.run("setblock 4 199 4 minecraft:air")

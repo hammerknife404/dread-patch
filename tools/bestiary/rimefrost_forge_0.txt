@@ -1,0 +1,32 @@
+Dread dragonsteel is forged only
+in a Rimefrost dragonforge, the
+ice forge turned Dread, and only
+a Rimefrost dragon's breath will
+light it.
+
+Its bricks join blocks of
+Rimefrost Dragon Scales with
+dreadstone bricks:
+<recipe><dreadpatch:rimefrost_forge_brick 0 dreadpatch:rimefrost_dragonscale_block 0 iceandfire:dread_stone_bricks 0 dreadpatch:rimefrost_dragonscale_block 0 iceandfire:dread_stone_bricks 0 dreadpatch:rimefrost_dragonscale_block 0 iceandfire:dread_stone_bricks 0 dreadpatch:rimefrost_dragonscale_block 0 iceandfire:dread_stone_bricks 0 dreadpatch:rimefrost_dragonscale_block 0 5 104 1>
+@right
+<recipe><dreadpatch:rimefrost_forge_core 0 dreadpatch:rimefrost_forge_brick 0 dreadpatch:rimefrost_forge_brick 0 dreadpatch:rimefrost_forge_brick 0 dreadpatch:rimefrost_forge_brick 0 iceandfire:ice_dragon_heart 0 dreadpatch:rimefrost_forge_brick 0 dreadpatch:rimefrost_forge_brick 0 dreadpatch:rimefrost_forge_brick 0 dreadpatch:rimefrost_forge_brick 0 190 3 1>
+<recipe><dreadpatch:rimefrost_forge_input 0 dreadpatch:rimefrost_forge_brick 0 minecraft:iron_ingot 0 dreadpatch:rimefrost_forge_brick 0 minecraft:iron_ingot 0 minecraft:air 0 minecraft:iron_ingot 0 dreadpatch:rimefrost_forge_brick 0 minecraft:iron_ingot 0 dreadpatch:rimefrost_forge_brick 0 190 90 1>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Its core holds an ice dragon's
+heart; its aperture, iron.

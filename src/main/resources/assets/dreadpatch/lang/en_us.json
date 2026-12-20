@@ -389,5 +389,12 @@
   "message.dreadpatch.dread_weather.8": "The Whiteout Dominion descends; the heat of the world fades...",
   "message.dreadpatch.dread_weather.9": "A dead winter approaches on Syndrigossa's wings...",
   "commands.dreadpatch.dreadweather.started": "A dread storm over the overworld (it rains); it reaches only where the dread_weather switches let it",
-  "commands.dreadpatch.dreadweather.stopped": "The dread storm is over; its snow melts"
+  "commands.dreadpatch.dreadweather.stopped": "The dread storm is over; its snow melts",
+  "bestiary.dreadpatch_dread_queen": "The Dread Queen",
+  "bestiary.dreadpatch_rimefrost_dragons": "Rimefrost Dragons",
+  "bestiary.dreadpatch_dread_phantoms": "Dread Phantoms",
+  "bestiary.dreadpatch_dread_fish": "Dread Fish",
+  "bestiary.dreadpatch_dreadlands": "The Dreadlands",
+  "bestiary.dreadpatch_rimefrost_forge": "Rimefrost Dragonforge",
+  "bestiary.dreadpatch_rimefrost_arts": "Rimefrost Arts"
 }

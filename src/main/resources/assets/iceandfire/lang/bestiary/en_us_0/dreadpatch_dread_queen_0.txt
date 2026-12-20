@@ -1,0 +1,40 @@
+Far beyond the Mausoleums' gates
+lies a frozen land the Dread call
+home, and over it a sovereign:
+the Dread Queen. The liches I
+have met are her servants, and
+the dead rise at her word.
+
+She stands a head taller than
+any traveller, clad in dark steel
+rimmed with frost, a sword in one
+hand and a staff in the other.
+Her armour turns blows as well
+as the finest netherite.
+
+She is no brute. She keeps her
+distance, circling, and when
+pressed she steps away through
+the cold, leaving a husk of
+rime-glass in her shape behind
+to take the blows meant for her.
+<image><dreadpatch_drawings.png 254 8 48 0 82 94 1>
+
+
+
+
+
+
+
+
+
+
+Withering Rime is the mark of
+all her magic. It withers through
+armour, chills, and stops all
+healing, and each second it
+withers you, it mends her.
+Her bolt takes more the more
+you have already lost, and as it
+lands she heals in turn. Fight
+her hurt, and you feed her.
