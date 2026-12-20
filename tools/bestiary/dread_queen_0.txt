@@ -19,7 +19,7 @@ the cold, leaving a husk of
 rime-glass in her shape behind
 to take the blows meant for her.
 @right
-<@queen 254 8 1>
+<@queen 247 8 1>
 
 
 
