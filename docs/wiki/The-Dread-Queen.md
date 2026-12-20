@@ -86,7 +86,7 @@ Her own armour, to wear, and what she wears herself: the **Crown**, **Bodice**, 
 
   ![A player in her full regalia, the classic look, with the winged bodice](images/regalia-classic-winged.jpg)
 
-- **Strength:** as dread dragonsteel's armour, and like the dragonscale and dragonsteel sets it takes 70% off dragon breath as a full set. It never breaks.
+- **Strength:** as dread dragonsteel's armour, and like the dragonscale and dragonsteel sets it takes 70% off dragon breath as a full set. It never breaks. It takes enchantments as any armour does, at the enchanting table or from books at an anvil.
 - **Each piece:** +150 max mana, 5% off the mana Ice and Rimefrost spells cost, 5% more Rimefrost damage dealt, and 5% less Rimefrost damage taken (Rimefrost spells, the Rimefrost dragons' breath and Shatter-Spine, Whiteout's cold, and Withering Rime's withering, counted as dealt by whoever laid the rime). The whole set: a fifth more dealt, a fifth less taken.
 - **Mage buffs:** each piece adds 5% Rimefrost spell power (a fifth more for the set) and one of its own: the crown 10% cooldown reduction, the bodice (winged too) 5% spell power, the robes 15% mana regeneration, the greaves 10% movement while casting.
 - **Its tooltip** lists these powers when you hold Shift.
