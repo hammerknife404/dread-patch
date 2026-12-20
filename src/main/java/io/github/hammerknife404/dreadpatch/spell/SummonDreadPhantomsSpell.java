@@ -28,7 +28,7 @@ public class SummonDreadPhantomsSpell extends RimefrostSpell {
                 .setSchoolResource(DreadSpells.RIMEFROST)
                 .setMaxLevel(PhantomRules.SPELL_MAX_LEVEL)
                 .setCooldownSeconds(90)
-                .setAllowCrafting(false)
+                .setAllowCrafting(true)
                 .build());
         this.baseSpellPower = 1;
         this.spellPowerPerLevel = 0;
