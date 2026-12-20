@@ -1,0 +1,41 @@
+Rimefrost dragonscale armour,
+and dread dragonsteel armour and
+tools, are the Dread's answer to
+the ice dragon's: as strong, and
+like them they turn dragon
+breath. Dread dragonsteel's
+blows leave Withering Rime.
+<item><dreadpatch:rimefrost_dragonscale_chestplate 0 20 48 1>
+<item><dreadpatch:dread_dragonsteel_chestplate 0 40 48 1>
+<item><dreadpatch:dread_dragonsteel_sword 0 60 48 1>
+
+
+
+
+
+Each piece of dread armour also
+eases a web's hold.
+
+The Queen's regalia goes further
+(see her entry): each piece
+holds one spell, imbued at the
+Arcane Anvil, and her bodice may
+
+take an elytra's wings: her
+bodice, an elytra and a
+Rimefrost scale at a smithing
+table. It glides on wings of
+frost and bone.
+<item><dreadpatch:dread_queen_winged_bodice 0 112 26 1.25>
+
+
+
+
+
+Each piece of the regalia adds
+to Rimefrost spell power, and
+one gift its own: the crown
+hastens spells, the bodice
+strengthens them, the robes
+restore mana, the greaves speed
+the caster's step.

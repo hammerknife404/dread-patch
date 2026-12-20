@@ -35,6 +35,8 @@ Her abilities:
 
 **Riding your own.** Use one of your own large summons with an empty hand to climb on, and sneak to get off: a scuttler of the larger half, a dread beast of the largest three in ten, or a Rime Wyrm. It goes where your move keys send it (a Rime Wyrm in water goes the way you look), and jumps with your jump key. Four seconds after you last press a move key, it fights and moves on its own again until you steer it once more; attacking, using items and casting don't change that. One of your own court riding it gets off to make room. A ridden scuttler still eats food it walks over. Now and then a large scuttler comes already ridden by a thrall, a **dread jockey** (one in 20 of the large ones that spawn on their own).
 
+  ![Riding one of your own dread beasts among the rest](images/riding-dread-beast.jpg)
+
   ![A dread knight, and a dread jockey: a thrall riding a scuttler](images/dread-court.jpg)
 
   <img src="images/scuttler-climbing.png" alt="A dread scuttler climbing a wall" width="300"> <img src="images/lich-jockey.jpg" alt="A Dread Lich riding a scuttler" width="300">
@@ -57,6 +59,8 @@ Now and then a faint wisp of cold cyan dread fire drifts up from her eyes.
 
 Spawned as the boss, she rises riding an ancient Syndrigossa. In the saddle she casts her bolt and crowns while her dragon flies and fights, her court rises on the ground below, and the two hunt the same prey.
 
+![The Dread Queen riding Syndrigossa past a spire's summit, both boss bars up](images/queen-riding.jpg)
+
 - **Her icy aura:** on foot, a faint drift of snowflakes round her, and Rimefrost on anything within 4 blocks of her she'd harm, lingering a moment after you step away. Syndrigossa carries a wider one, 6 blocks out from her body (not a tame one).
 - **Resting:** once the queen, or Syndrigossa as a boss, has gone 15 seconds with nothing to fight and nothing hurting her, she mends 5 health a second until something engages her. Leave a fight to catch your breath and she will too. (A tame Syndrigossa doesn't.)
 - **Her health bar** (and Syndrigossa's as a boss) has a thin notch at its middle, so you can see when she's down to half.
@@ -75,9 +79,14 @@ Spawned as the boss, she rises riding an ancient Syndrigossa. In the saddle she 
 Her own armour, to wear, and what she wears herself: the **Crown**, **Bodice**, **Robes** and **Greaves of the Dreaded Queen**. Dark steel with muted ice-blue trim and frost: the crown a closed helm with a T-shaped visor under a crown of ice spikes; the bodice a breastplate with a cyan collar and buckle, layered, cyan-rimmed pauldrons and vambraces; the robes navy leggings under a blue tabard frosted at its edges; the greaves banded cyan.
 
 - **Its look:** by default the classic one, her own outfit in Ice and Fire's texture (and Ice and Fire's sword and staff); a client setting each switches the armour, sword and staff to the redrawn dark steel and glowing cyan look, and the winged bodice's wings between its dragon wings and a vanilla elytra's ([Settings](Settings)). Either way the wings stir a little at rest.
+
+  ![Her regalia, sword and staff in their redrawn look](images/regalia.jpg)
+
 - **The Winged Bodice of the Dreaded Queen:** her bodice, an elytra and a Rimefrost Dragon Scale (or an ice dragon's scale: blue, white, sapphire or silver) at a smithing table, the scale where a template goes. It's her bodice in every way (its strength, powers and enchantments carry over, it counts toward the set and its advancements), and it glides like an elytra, on wings like a smaller Syndrigossa's: frost-crusted bone spars with spiked wrists rising just above your shoulders, a hooked claw, icicles along the leading edge, and ragged, half see-through membranes darkening to slate near the bones and frosting to pale cyan at their torn, icicle-fringed edges, with cyan glints of frost. Standing, they fold down your back like a perched dragon's, breathing slowly; walking, they half open and bob with your steps, flaring when you sprint; falling, they're pushed up and flutter; gliding, they spread and bank into your turns, trailing frost, sweeping back and tucking as you speed up or dive, spreading wide open and beating as you crest upward or slow. Your cape steps aside for them. Like the rest of her regalia it never breaks, so its flight never wears it. It doesn't take armour trims.
 
-- **Strength:** as dread dragonsteel's armour, and like the dragonscale and dragonsteel sets it takes 70% off dragon breath as a full set. It never breaks.
+  ![A player in her full regalia, the classic look, with the winged bodice](images/regalia-classic-winged.jpg)
+
+- **Strength:** as dread dragonsteel's armour, and like the dragonscale and dragonsteel sets it takes 70% off dragon breath as a full set. It never breaks. It takes enchantments as any armour does, at the enchanting table or from books at an anvil.
 - **Each piece:** +150 max mana, 5% off the mana Ice and Rimefrost spells cost, 5% more Rimefrost damage dealt, and 5% less Rimefrost damage taken (Rimefrost spells, the Rimefrost dragons' breath and Shatter-Spine, Whiteout's cold, and Withering Rime's withering, counted as dealt by whoever laid the rime). The whole set: a fifth more dealt, a fifth less taken.
 - **Mage buffs:** each piece adds 5% Rimefrost spell power (a fifth more for the set) and one of its own: the crown 10% cooldown reduction, the bodice (winged too) 5% spell power, the robes 15% mana regeneration, the greaves 10% movement while casting.
 - **Its tooltip** lists these powers when you hold Shift.

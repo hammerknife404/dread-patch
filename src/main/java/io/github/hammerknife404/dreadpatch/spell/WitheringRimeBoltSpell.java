@@ -18,7 +18,7 @@ import java.util.List;
 /**
  * Her necrotic bolt as an Ice spell (so Ice spell power, the Cursium Mage set and the Codex of Malice
  * all count): Ice damage from spell power, plus a share of the target's missing health (1.0.3), plus Withering
- * Rime. Only she drops it: kept out of Iron's random loot and the scroll forge.
+ * Rime. Kept out of Iron's random loot; made at the Scroll Forge from epic ink up (1.0.35).
  */
 public class WitheringRimeBoltSpell extends RimefrostSpell {
     /** Withering Rime it leaves: 4.5 s. */
@@ -30,7 +30,7 @@ public class WitheringRimeBoltSpell extends RimefrostSpell {
                 .setSchoolResource(DreadSpells.RIMEFROST)
                 .setMaxLevel(5)
                 .setCooldownSeconds(6)
-                .setAllowCrafting(false)
+                .setAllowCrafting(true)
                 .build());
         this.baseSpellPower = 6;
         this.spellPowerPerLevel = 2;

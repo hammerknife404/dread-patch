@@ -48,6 +48,7 @@ import io.github.hammerknife404.dreadpatch.item.DreadQueenStaff;
 import io.github.hammerknife404.dreadpatch.item.DreadQueenSword;
 import io.github.hammerknife404.dreadpatch.item.DreadRegalia;
 import io.github.hammerknife404.dreadpatch.loot.FallbackTableModifier;
+import io.github.hammerknife404.dreadpatch.registry.DreadBestiary;
 import io.github.hammerknife404.dreadpatch.registry.DreadCampfire;
 import io.github.hammerknife404.dreadpatch.registry.DreadDragonArmor;
 import io.github.hammerknife404.dreadpatch.registry.DreadForge;
@@ -116,6 +117,7 @@ public final class DreadPatch {
         DreadCampfire.register(modBus);
         DreadDragonArmor.register(modBus);
         Dreadwood.register(modBus);
+        DreadBestiary.register();
         DreadTerrain.register(modBus);
         // 1.0.15: settings moved between sections keep their values (read later, as a world loads).
         DreadPatchConfig.migrate(FMLPaths.CONFIGDIR.get().resolve(DreadPatch.MODID + "-server.toml"));

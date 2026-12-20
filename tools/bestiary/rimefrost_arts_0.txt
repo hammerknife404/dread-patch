@@ -1,0 +1,37 @@
+The Queen's magic is its own
+school, Rimefrost, a kind of
+frost magic: what strengthens
+ice spells strengthens it, and
+what guards against ice guards
+against it.
+
+Her scrolls teach her spells:
+the bolt and the crown, the
+Barrow-Step, her court, her
+phantoms and her storm, even
+the raising of a Rimefrost
+dragon. Every one may be made at
+a Scroll Forge, a dread shard
+as the focus; the greatest
+need the rarest ink.
+
+A scholar's Withering Rime feeds
+only its caster, and less.
+@right
+<#item dreadpatch:rimebound_tome 250 12 1.25>
+<#item dreadpatch:dread_sovereigns_tome 300 12 1.25>
+
+
+
+
+Two spellbooks hold her school:
+the Rimebound Tome, and the
+Dread Sovereign's Tome, forged
+from it in the Rimefrost forge
+with a scale or its blood.
+
+Potions brewed from a scale give
+Rimefrost; from a dread shard,
+Withering Rime; from fire dragon
+blood, Hearthblood, which lets
+some healing through the rime.

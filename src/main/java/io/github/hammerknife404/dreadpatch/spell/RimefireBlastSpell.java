@@ -24,8 +24,8 @@ import java.util.Optional;
  * Rimefire Blast (0.51.0, the owner's second drop): Iron's Cone of Cold, in Rimefire. Held, a cone of
  * cold dread fire pours from the caster's hand, hitting low (as the Rimefrost breath does, for a
  * spell: well under Cone of Cold's 1 + 0.75 a power) and leaving Withering Rime on everything it
- * touches. Rimefrost school; the one spell of hers made at Iron's Scroll Forge, from a dread shard
- * focus and ink (the owner bent the old her-loot-only rule for it). Also among her scrolls.
+ * touches. Rimefrost school; made at Iron's Scroll Forge, from a dread shard focus and ink (the first
+ * of hers to be: the owner bent the old her-loot-only rule for it; all are since 1.0.35). Also among her scrolls.
  */
 public class RimefireBlastSpell extends RimefrostSpell {
     /** Its damage a hit: this, and this much a point of spell power. */

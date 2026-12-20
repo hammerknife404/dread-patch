@@ -6,7 +6,7 @@ This file holds the rules and the shape of the code. How each part works, what I
 
 ## Where things stand
 
-- **Version:** `mod_version` in `gradle.properties`; 1.0.27 is the latest release. 1.0.0 (2026-11-29) was released on GitHub as usual (beta into `main`); on Modrinth the owner lists it as a beta, not stable (the owner: "release the 1.0.0 publicly but on modrinth it will be listed as betta"). Modrinth is the owner's to publish, as ever.
+- **Version:** `mod_version` in `gradle.properties`; 1.0.33 is the latest release (2026-12-14). 1.0.0 (2026-11-29) was released on GitHub as usual (beta into `main`); on Modrinth the owner lists it as a beta, not stable (the owner: "release the 1.0.0 publicly but on modrinth it will be listed as betta"). Modrinth is the owner's to publish, as ever.
 - **History:** what each version did is in `docs/dev/decisions.md` (the owner's asks, by version, quoted) and the git log; each part's page in `docs/dev/` has its details. The owner's feature dumps (`Feature_Dump_11-23.md`, `-11-24`, `-11-27`, local) are all built.
 - **Working on:** `beta` (below, PRs), held: work branches from it and merges into it; `beta` goes into `main` only when the owner says to release.
 - **Owed:** the owner's boot of a release jar on a real dedicated server with the pack's server mods (started 2026-11-29, no result reported yet); the few client checks left in `docs/dev/testing.md` (Client, Still worth a look; the rest retired 2026-12-07).
@@ -30,7 +30,7 @@ This file holds the rules and the shape of the code. How each part works, what I
 | [spells.md](docs/dev/spells.md) | The Rimefrost school and her spells: Rimefire Blast, the bolt, the crown, Barrow-Step and its husk, Summon Court, Create Rimefrost Dragon, Whiteout Dominion (its storm, raising the dead, its ice, how it's drawn). |
 | [dragons.md](docs/dev/dragons.md) | Rimefrost dragons and Syndrigossa (skin, age, health, undeath, corpse, breath, Shatter-Spine, Sovereign's Eclipse, animation), riders (`SaddleLayer`), her egg, dragon corpses, the Rimefrost dragonforge. |
 | [phantom.md](docs/dev/phantom.md) | The dread phantom: its flight, targets, bite, calling, Summon Dread Phantoms, drops, sounds, skin, trail. Risen Dread, and the Dread Fish (the Rime Eel until 0.86.0). |
-| [gear.md](docs/dev/gear.md) | Rimefrost dragonscale and dread dragonsteel, her regalia (model, drops, advancements, powers, crown sight), armour trims. |
+| [gear.md](docs/dev/gear.md) | Rimefrost dragonscale and dread dragonsteel, her regalia (model, drops, advancements, powers, crown sight), armour trims, our Bestiary entries. |
 | [dreadlands.md](docs/dev/dreadlands.md) | The Dread Gate and key; the Dreadlands: dimension, terrain, spires, arrival and home, flames, villages, Lootr, spawning and patrols, the summit encounter, storms and rimefire, the whiteout weather, ambience; `/dreadpatch` commands. |
 | [v1.md](docs/dev/v1.md) | The review pass toward 1.0 (2026-11-28): what was fixed, and what's left for a 1.0 release. |
 | [testing.md](docs/dev/testing.md) | The unit tests, what the smoke test covers and what it learned, what needs a player, the owner's client checks. |
@@ -67,6 +67,7 @@ Design proposals: the owner's two chats with another assistant, `proposed_stuff_
 - The hoard's iron pile (0.84.0) comes from `tools/datagen/make_hoard.py`, and dread dragonsteel's block and dragon armour (0.84.4) from `tools/datagen/make_dread_dragonsteel.py`: edit and re-run them.
 - Her regalia (armour, wings, sword and staff; 0.81.0) comes from `tools/models/make_regalia.py` (with `regalia_armour.py` and, since 0.82.0, `regalia_wings.py`); `--preview DIR` renders it. Edit and re-run it.
 - Spell icons, effect icons, Syndrigossa's egg, the dread fire and the gate's texture come from `tools/sprites/make_icons.py` (deterministic; needs Pillow). Edit and re-run it rather than editing the PNGs.
+- Our Bestiary entries' text and drawings (1.0.36) come from `tools/sprites/make_bestiary.py`, from the templates in `tools/bestiary/`: edit those and re-run it. They're the one thing we ship under Ice and Fire's namespace (its screen reads only there), every file named `dreadpatch_*`. The queen's drawing (1.0.37) is Ice and Fire's art, so the game draws it (`client/BestiarySketches`).
 
 **Config** (`DreadPatchConfig`, a NeoForge server config, `config/dreadpatch-server.toml`):
 - It shows in NeoForge's `ConfigurationScreen` from the mods list (registered by `DreadPatchClient`; editable in singleplayer, refused while online or open to LAN) and through `/dreadpatch config`.
@@ -74,7 +75,7 @@ Design proposals: the owner's two chats with another assistant, `proposed_stuff_
 
 **Her spells** (details in `spells.md`):
 - They're of our **Rimefrost** school, a subtype of Ice. Iron's per-world spell config stores each spell's school, so each spell of hers extends `spell/RimefrostSpell`, whose `getSchoolType` returns Rimefrost (it holds the spell's id and default config too).
-- They stay out of random loot (`allowLooting()` false) and, but for Rimefire Blast, the Scroll Forge. **Add each new one to her loot table's `spell_filter` list** (`data/dreadpatch/loot_table/entities/dread_queen.json`), and a lesser one (not a storm, court or dragon) to the spire summit chest's (`chests/spire_summit`).
+- They stay out of random loot (`allowLooting()` false), and all are made at the Scroll Forge (`setAllowCrafting(true)`, dread shard focus, from their `setMinRarity` ink; since 1.0.35): give a new one the same. **Add each new one to her loot table's `spell_filter` list** (`data/dreadpatch/loot_table/entities/dread_queen.json`), and a lesser one (not a storm, court or dragon) to the spire summit chest's (`chests/spire_summit`).
 - A spell that deals damage under its own id needs a death message: lang `death.attack.<spell id>`, plus the `.item` form Iron's own spells carry.
 - Iron's wants item models for every school (`<ns>:item/scroll_<school>`, `affinity_ring_<school>`); after a client run, grep its log for `Unable to load model: 'dreadpatch:`.
 

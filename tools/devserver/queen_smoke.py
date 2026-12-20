@@ -265,6 +265,17 @@ def main():
     time.sleep(1.5)
     check("dispensed egg spawns her", "execute if entity @e[type=dreadpatch:dread_queen]", "Test passed, count: 1")
     rcon.run("kill @e[type=dreadpatch:dread_queen]")
+    # Our Bestiary entries (1.0.36) are in Ice and Fire's page registry: a bestiary holding them all parses (an
+    # unknown page doesn't), and holds all seven.
+    rcon.run("setblock 4 199 4 minecraft:air")
+    entries = ",".join(f'"dreadpatch:{p}"' for p in ("dread_queen", "rimefrost_dragons", "dread_phantoms", "dread_fish",
+                                                     "dreadlands", "rimefrost_forge", "rimefrost_arts"))
+    check("a bestiary holds our seven entries", "item replace block 4 200 4 container.0 with iceandfire:bestiary"
+          f"[iceandfire:bestiary_pages={{pages:[{entries}]}}]", "Replaced")
+    check("  all seven of them", "execute if items block 4 200 4 container.0 iceandfire:bestiary"
+          f"[iceandfire:bestiary_pages={{pages:[{entries}]}}]", "Test passed")
+    check("  and an unknown page is refused", "item replace block 4 200 4 container.0 with iceandfire:bestiary"
+          '[iceandfire:bestiary_pages={pages:["dreadpatch:no_such_page"]}]', "Unknown")
     # The Ancient Syndrigossa egg (her egg carrying Ancient:1b, NoAI here to keep her put): the data
     # merges into the dragon the egg made at a random age, so she must come out ancient and whole.
     rcon.run("setblock 4 199 4 minecraft:air")
@@ -3546,6 +3557,20 @@ def main():
         if "Test passed" not in rcon.run("execute if items entity @e[tag=smoke_trimmable,limit=1] weapon.mainhand #minecraft:trimmable_armor"):
             untrimmable.append(piece)
     record("all twelve pieces take trims", not untrimmable, f"not trimmable: {untrimmable}")
+    # Every piece, the winged bodice and the dread dragonsteel tools take enchantments (1.0.34): an anvil, a book
+    # and the enchanting table go by vanilla's #minecraft:enchantable/* tags, which take our items from its
+    # head_armor ... foot_armor, swords, pickaxes, axes, shovels and hoes.
+    enchantable = [(piece, "armor") for piece in regalia + ["dreadpatch:dread_queen_winged_bodice"]
+                   + pieces_of("dreadpatch:rimefrost_dragonscale") + pieces_of("dreadpatch:dread_dragonsteel")]
+    enchantable += [("dreadpatch:dread_dragonsteel_sword", "sword")]
+    enchantable += [(f"dreadpatch:dread_dragonsteel_{tool}", "mining") for tool in ("pickaxe", "axe", "shovel", "hoe")]
+    unenchantable = []
+    for piece, kind in enchantable:
+        rcon.run(f"item replace entity @e[tag=smoke_trimmable,limit=1] weapon.mainhand with {piece}")
+        for tag in (kind, "durability"):
+            if "Test passed" not in rcon.run(f"execute if items entity @e[tag=smoke_trimmable,limit=1] weapon.mainhand #minecraft:enchantable/{tag}"):
+                unenchantable.append(f"{piece} ({tag})")
+    record("all our armour and tools take enchantments", not unenchantable, f"not enchantable: {unenchantable}")
     rcon.run("kill @e[tag=smoke_trimmable]")
     # A dread dragonsteel sword's hit leaves Withering Rime (a husk's, which goes for iron golems).
     # (No Resistance: a hit brought to nothing carries nothing. An iron golem has 100 health.)

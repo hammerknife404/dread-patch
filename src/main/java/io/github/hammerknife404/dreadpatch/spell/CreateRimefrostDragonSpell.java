@@ -72,7 +72,7 @@ public class CreateRimefrostDragonSpell extends RimefrostSpell {
                 .setSchoolResource(DreadSpells.RIMEFROST)
                 .setMaxLevel(1)
                 .setCooldownSeconds(WINDOW_TICKS / 20.0)
-                .setAllowCrafting(false)
+                .setAllowCrafting(true)
                 .build());
         this.baseSpellPower = 1;
         this.spellPowerPerLevel = 0;

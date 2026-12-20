@@ -27,7 +27,7 @@ public class SummonCourtSpell extends RimefrostSpell {
                 .setSchoolResource(DreadSpells.RIMEFROST)
                 .setMaxLevel(5)
                 .setCooldownSeconds(120)
-                .setAllowCrafting(false)
+                .setAllowCrafting(true)
                 .build());
         this.baseSpellPower = 1;
         this.spellPowerPerLevel = 0;
