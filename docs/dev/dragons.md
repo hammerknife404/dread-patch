@@ -11,7 +11,7 @@ Part of the notes for agents working here: [CLAUDE.md](../../CLAUDE.md) has the 
   - the player-hunting goal, the Dread corpse (`corpseLoot`/`bonesLoot`/`heartLoot`, `entities/rimefrost_dragon/*`), the tag-made health fix, the animation layers;
   - Ice and Fire's health for its age (config `dragon.maxHealth`), its own `Variant` (Ice and Fire's random ice colour, or a summon's), `getCommander` null.
   - `aiStep` (server, alive): drop a bad target, `beforeAttacks()` (a hook), take off, Shatter-Spine. `carriesOthers()` is any passenger.
-- **Her banner** (0.99.0; off since 0.99.1, the owner: "remove the banner carrying for now": never set, a saved one dropped; the owner: "Dread banner is carried on Syndragossa as a boss when spawned with the Dread Queen"): `Banner`, saved and synced (`BANNER`), set by `DreadQueen.riseWithDragon`; drawn by `client/DreadBanners.DragonLayer` (a GeckoLib layer on her renderer) at `BodyUpper`, as `SaddleLayer` seats her rider, 2 px behind the seat, 1.6 times a standing banner at her rider's scale.
+- **Her banner** (0.99.0; off since 0.99.1, the owner: "remove the banner carrying for now": never set, a saved one dropped; the owner: "Dread banner is carried on Syndragossa as a boss when spawned with the Dread Queen"): `Banner`, saved and synced (`BANNER`), set by `DreadQueen.riseWithDragon`; drawn by `client/DreadBanners.DragonLayer` (a render layer on her renderer) at `BodyUpper`, as `SaddleLayer` seats her rider, 2 px behind the seat, 1.6 times a standing banner at her rider's scale.
 - **Only Syndrigossa** (`Syndrigossa`): never drowned or choked in a wall (0.84.4, `isInvulnerableTo` refuses `DROWN` and `IN_WALL`; the owner's, with the queen's; Ice and Fire's `hurt` already drops `IN_WALL` for its dragons, and every Rimefrost dragon breathes under water by the tag), white (`getVariant`), Sovereign's Eclipse, the boss bar, health by difficulty, ancient spawns, the queen's seat and tether (`positionRider`, `carriesOthers` not counting her queen, `isAllowedToTriggerFlight`, `bringQueenDown` and `followDifficulty` in `beforeAttacks`), her own tables (`entities/syndrigossa/*`, her heart with her egg).
 - **Shared code** names `RimefrostDragon`: `SyndrigossaEvents` (breath events, charges, siphon, bite, Wither), `ShatterSpineCore.launch`, `ShatterSpineShard`. Tags: the four entity type tags list both.
 
@@ -120,16 +120,9 @@ Part of the notes for agents working here: [CLAUDE.md](../../CLAUDE.md) has the 
   - every 600 ticks, from stage 3, within 24 blocks;
   - on the ground under her target, since a target she's carrying would float it.
 
-**Animation (0.19.0)**
-- **Why:** the owner saw her "posed still in a sitting idle animation except the mouth and head sway".
-- **Three controllers** instead of Ice and Fire's one:
-  - `flyby_attack`, first so the body's flight wins on shared bones: plays the stream breath and charge in flight;
-  - `body`: picks as Ice and Fire does;
-  - `attack`, last: plays the blast breath and charge when hovering or standing, and the ground actions.
-- **Stuck in the rest pose (1.0.28):** the owner saw them "often get stuck in this pose" (wings spread flat, legs straight: the model's rest pose, no layer playing); riding one and sprinting did it at once.
-  - **GeckoLib's hole** (4.9.5 and 4.9.6 alike; their `AnimationController` is the same): mid-transition it takes the new animation's first frame whenever its clock reads 0 (`adjustTick` is `max(tick - offset, 0)`), so a draw of the dragon at an earlier time than the last (the same frame drawn again at another partial tick: a HUD or minimap model, say) takes it a second time, from an empty queue. The layer stops with nothing current, and `setAnimation` won't load an animation equal to the last, so it stays stopped as long as that animation is asked for. Ice and Fire's one controller has the same hole, but its pick changes more often.
-  - **The clock (1.0.29):** the owner then saw, with shaders, its shadow move (head, jaw) while the dragon stood frozen: Iris's shadow pass is a second draw each frame. So `RimefrostDragonRenderer.render` calls `clockForDraw(partialTick)` first, and `getTick` (GeckoLib's clock is it plus the partial tick) is set so the clock never goes backwards: a draw at or before its last frame is held 1e-4 past it (past, not on it: a sum that rounded under would read as backwards).
-  - **Ours, as well:** `revive`, before every pick: a stopped layer with an animation asked for and none current is loaded again (`forceAnimationReset`). And `stop`: a layer stopping is reset too, so the next action plays from its start (until then a second bite or breath in a row of the same kind stayed on its first's last frame).
+**Animation (1.1.0)**
+- Ice and Fire's own, since its 2.2: `RimefrostDragonRenderer` hands `DragonBaseEntityRenderer` the ice dragon's Tabula model with `IceDragonTabulaModelAnimator`, which poses it from its state every draw. Nothing is kept between draws, so a second draw of a frame (Iris's shadow pass) can't freeze it.
+- Until 1.0.38, on GeckoLib, we had three controllers of our own (0.19.0: attacking in flight froze its body, "posed still in a sitting idle animation except the mouth and head sway") and a clock kept from running backwards (1.0.28-1.0.29: stuck in the rest pose). Look for both in a client.
 - **Particles:**
   - `rime_flame`/`rime_smoke` (and `_small` for the bolt), our own `TextureSheetParticle`, with exact velocities, swelling;
   - the breath sends particles at `DragonBreath.particleSpeed` and seeds the cone itself, so even a short burst shows it whole.
@@ -145,7 +138,7 @@ Part of the notes for agents working here: [CLAUDE.md](../../CLAUDE.md) has the 
 - **On every dragon:** added to each `DragonBaseEntityRenderer` (Ice and Fire's and ours, which extend it) on `EntityRenderersEvent.AddLayers`, every time the renderers are built; no mixin. (Syndrigossa's renderer used to add it itself.)
 - **Where:**
   - at `SaddleSeat`, the top of `BodyUpper`'s cube, the same in all three of Ice and Fire's dragon models (as `SaddleSeatTest` checks, each);
-  - measured from the model origin, in the bone-turned pose GeckoLib hands the layer.
+  - measured from the box's pivot (`SaddleLayer.toBodyTop`: the box's own `translateAndRotate`, then a half turn about Z out of the model's y-down space), since 1.1.0.
 - **How:**
   - turned by the body yaw − 180, with the dragon's scale undone, and 0.6 down;
   - their shadow is off while they ride.

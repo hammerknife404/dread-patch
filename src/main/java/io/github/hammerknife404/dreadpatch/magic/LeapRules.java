@@ -12,6 +12,12 @@ public final class LeapRules {
     /** The widest gap it leaps (blocks), and how far past the far edge it means to land. */
     public static final int MAX_GAP = 2;
     public static final double MARGIN = 0.6;
+    /**
+     * How far ahead of its middle it looks for a gap: half a block (overhanging an edge, the gap's first block is under it,
+     * and counts); a whole one where that's still ground (stopped short of the edge, 1.1.0).
+     */
+    public static final double START = 0.5;
+    public static final double START_SHORT = 1.0;
     /** Its leap's rise: a little over a jump's 0.42, for the time aloft. */
     public static final double RISE = 0.5;
     /** Ticks between leaps. */
