@@ -108,10 +108,18 @@ public final class DreadLeaps {
     /** Its leap over the gap right ahead along {@code toward}, or null if there's none it leaps. */
     @Nullable
     static Vec3 leap(Mob mob, Vec3 toward) {
+        // Its path to a target across a gap ends in the last block before it, often short of the block's middle, and there
+        // it stood for good (1.1.0): with ground still half a block ahead, it looks from a whole one.
+        BlockPos near = BlockPos.containing(mob.getX() + toward.x * LeapRules.START, Mth.floor(mob.getY() + 0.01),
+                mob.getZ() + toward.z * LeapRules.START);
+        return leap(mob, toward, solid(mob.level(), near.below()) ? LeapRules.START_SHORT : LeapRules.START);
+    }
+
+    /** Its leap over the gap that begins {@code start} blocks ahead along {@code toward}, or null. */
+    @Nullable
+    private static Vec3 leap(Mob mob, Vec3 toward, double start) {
         Level level = mob.level();
         int feet = Mth.floor(mob.getY() + 0.01);
-        // From half a block past its middle: overhanging an edge, the gap's first block is under it, and counts.
-        double start = 0.5;
         int gap = 0;
         for (int k = 0; k <= LeapRules.MAX_GAP; k++) {
             BlockPos cell = BlockPos.containing(mob.getX() + toward.x * (start + k), feet, mob.getZ() + toward.z * (start + k));
