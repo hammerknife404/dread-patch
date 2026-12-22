@@ -2,6 +2,8 @@ package io.github.hammerknife404.dreadpatch.client;
 
 import com.iafenvoy.iceandfire.registry.IafEntities;
 import com.iafenvoy.iceandfire.render.model.BipedBaseModel;
+import com.iafenvoy.uranus.client.model.AdvancedModelBox;
+import com.iafenvoy.uranus.client.model.TabulaModel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -30,9 +32,6 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.renderer.GeoRenderer;
-import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
 /**
  * The Dread Banner drawn where the Dread carry it (0.99.0): on the back of a dread knight or lich whose body slot holds a
@@ -51,7 +50,7 @@ public final class DreadBanners {
     static final float BACK_OFF = 3.5F / 16.0F;
     static final float WAIST = 12.0F / 16.0F;
     /** Behind Syndrigossa's saddle, on her upper body's top, this many times a standing banner's size (at her rider's scale). */
-    static final float DRAGON_Z = -2.0F / 16.0F;
+    static final float DRAGON_Z = 8.0F / 16.0F;
     static final float DRAGON_SCALE = 1.6F;
 
     private DreadBanners() {
@@ -72,7 +71,7 @@ public final class DreadBanners {
         }
         EntityRenderer<?> syndrigossa = event.getRenderer(ModRegistries.SYNDRIGOSSA.get());
         if (syndrigossa instanceof SyndrigossaRenderer renderer) {
-            renderer.addRenderLayer(new DragonLayer(renderer));
+            renderer.addLayer(new DragonLayer(renderer));
         }
     }
 
@@ -123,21 +122,21 @@ public final class DreadBanners {
     }
 
     /** The Dread Banner behind Syndrigossa's saddle, with her upper body. */
-    static final class DragonLayer extends GeoRenderLayer<Syndrigossa> {
-        DragonLayer(GeoRenderer<Syndrigossa> renderer) {
+    static final class DragonLayer extends RenderLayer<Syndrigossa, TabulaModel<Syndrigossa>> {
+        DragonLayer(RenderLayerParent<Syndrigossa, TabulaModel<Syndrigossa>> renderer) {
             super(renderer);
         }
 
         @Override
-        public void renderForBone(PoseStack pose, Syndrigossa dragon, GeoBone bone, RenderType renderType, MultiBufferSource buffers,
-                VertexConsumer buffer, float partialTick, int light, int overlay) {
-            if (!bone.getName().equals("BodyUpper") || !dragon.hasBanner() || dragon.isModelDead()) {
+        public void render(PoseStack pose, MultiBufferSource buffers, int light, Syndrigossa dragon, float limbSwing, float limbSwingAmount,
+                float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
+            AdvancedModelBox bodyUpper = this.getParentModel().getCube("BodyUpper");
+            if (bodyUpper == null || !dragon.hasBanner() || dragon.isModelDead()) {
                 return;
             }
             float scale = DRAGON_SCALE / (dragon.getRenderSize() / 3.0F);
             pose.pushPose();
-            // As SaddleLayer seats her rider: the pose is the model's origin, turned with the bone.
-            pose.translate(SaddleSeat.X, SaddleSeat.Y, DRAGON_Z);
+            SaddleLayer.toBodyTop(pose, bodyUpper, DRAGON_Z);
             pose.scale(scale, scale, scale);
             draw(pose, buffers, light, DreadBanner.BASE, DreadBanner.patterns(dragon.level().registryAccess()), dragon.tickCount + partialTick, dragon.getId());
             pose.popPose();

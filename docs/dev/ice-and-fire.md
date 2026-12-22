@@ -1,4 +1,12 @@
-# What Ice and Fire already has (2.1-beta.1)
+# What Ice and Fire already has (2.1-beta.1, and what 2.2.3 changed)
+
+**What 2.2.3 changed (1.1.0).** The rest of this page was read on 2.1-beta.1; where it speaks of GeckoLib dragons, this holds instead:
+- **Dragons drawn with Tabula models again**, not GeckoLib: `DragonBaseEntityRenderer` is a `MobRenderer` over a `TabulaModel`, posed by `IceDragonTabulaModelAnimator` from the entity's own progress fields and `getAnimation()`. It blends breath, charge and bites over flight (the breath pose leaves the wings be). Our dragons have no animations of their own now.
+- **Riders:** `DragonRiderFeatureRenderer` (its `RENDERING_RIDERS` replaces `DragonRiderRenderState`'s).
+- **Dragon parts** are NeoForge `PartEntity`s, not entities of their own; the `*_multipart` entity types are gone.
+- **Tame:** a dragon summoned with only an `Owner` isn't tame; it needs `TamedDragon:1b` too. Both forges draw only tame or chained dragons.
+- **New config** (`dragon`): `flightStamina` (off by default), `happyGhastControl` (on), `softBlockGriefing`, `destroyBoats` and others.
+- **Unchanged:** the bytecode of its queen, scuttler, lich, thrall and knight.
 
 Part of the notes for agents working here: [CLAUDE.md](../../CLAUDE.md) has the rules and the index.
 

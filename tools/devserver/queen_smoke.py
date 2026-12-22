@@ -3662,7 +3662,7 @@ def main():
     # aperture glows and the cook starts. Then the cook is set near its end (750 ticks), so the blood
     # comes within a few seconds while the breath keeps it lit.
     check("a tame Rimefrost dragon summons by it",
-          'summon dreadpatch:rimefrost_dragon 18.5 240 7.5 {Owner:[I;11,11,11,11],AgeTicks:1300000,Rotation:[90f,0f],'
+          'summon dreadpatch:rimefrost_dragon 18.5 240 7.5 {Owner:[I;11,11,11,11],TamedDragon:1b,AgeTicks:1300000,Rotation:[90f,0f],'
           'PersistenceRequired:1b,Tags:["smoke_forge_dragon"]}', "Summoned new")
     lit, glowed = False, False
     for _ in range(40):
@@ -3708,7 +3708,7 @@ def main():
     time.sleep(0.5)
     rcon.run("item replace block 24 241 7 container.0 with dreadpatch:rimefrost_dragon_scale")
     rcon.run("item replace block 24 241 7 container.1 with minecraft:glass_bottle")
-    rcon.run('summon iceandfire:ice_dragon 14.5 240 7.5 {Owner:[I;11,11,11,11],AgeTicks:1300000,Rotation:[-90f,0f],'
+    rcon.run('summon iceandfire:ice_dragon 14.5 240 7.5 {Owner:[I;11,11,11,11],TamedDragon:1b,AgeTicks:1300000,Rotation:[-90f,0f],'
              'PersistenceRequired:1b,Tags:["smoke_forge_dragon"]}')
     ice = False
     for _ in range(50):
