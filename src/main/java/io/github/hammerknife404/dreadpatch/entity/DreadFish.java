@@ -3,6 +3,7 @@ package io.github.hammerknife404.dreadpatch.entity;
 import com.iafenvoy.iceandfire.entity.DragonBaseEntity;
 import com.iafenvoy.iceandfire.entity.util.IDreadMob;
 import io.github.hammerknife404.dreadpatch.effect.RimefrostEffect;
+import io.github.hammerknife404.dreadpatch.magic.ChainBend;
 import io.github.hammerknife404.dreadpatch.magic.DreadFishRules;
 import io.github.hammerknife404.dreadpatch.magic.SkullRules;
 import io.github.hammerknife404.dreadpatch.magic.SublimateRules;
@@ -131,6 +132,11 @@ public class DreadFish extends Monster implements IDreadMob {
     private float pitchO;
     private float pitchWeight;
     private float pitchWeightO;
+    /** Its body trailing its turns and its dives, and its bank (1.1.0, {@link DreadFishRules#BEND_FOLLOW}); on a client. */
+    private final ChainBend turnBend = new ChainBend(DreadFishRules.BODY_SEGMENTS, DreadFishRules.BEND_FOLLOW, DreadFishRules.BODY_TURN, DreadFishRules.BEND_MAX);
+    private final ChainBend pitchBend = new ChainBend(DreadFishRules.BODY_SEGMENTS, DreadFishRules.BEND_FOLLOW, DreadFishRules.BODY_TURN, DreadFishRules.BEND_MAX);
+    private float bank;
+    private float bankO;
     /** Not yet drawn a tick (its eased states set as they are on its first). */
     private boolean firstDrawn = true;
     /** Game time it may seek water again (0.98.11). */
@@ -181,6 +187,20 @@ public class DreadFish extends Monster implements IDreadMob {
     /** The pitch it's drawn at (degrees), following its own, and how much of it shows (in water or the air), eased. */
     public float drawnPitch(float partialTick) {
         return Mth.lerp(partialTick, this.pitchO, this.pitch) * Mth.lerp(partialTick, this.pitchWeightO, this.pitchWeight);
+    }
+
+    /** How far its body's {@code segment} is bent aside and up or down by its turns and dives (degrees). */
+    public float turnBend(int segment, float partialTick) {
+        return this.turnBend.at(segment, partialTick);
+    }
+
+    public float pitchBend(int segment, float partialTick) {
+        return this.pitchBend.at(segment, partialTick);
+    }
+
+    /** How far it's banked (degrees, over to its right positive). */
+    public float bank(float partialTick) {
+        return Mth.lerp(partialTick, this.bankO, this.bank);
     }
 
     /** How straight its body is drawn, between last tick's and this one's. */
@@ -354,6 +374,20 @@ public class DreadFish extends Monster implements IDreadMob {
             this.setDeltaMovement(this.getDeltaMovement().scale(0.9));
         } else {
             super.travel(input);
+        }
+    }
+
+    /** After its body has turned for the tick (which comes after {@link #aiStep}), so its bend is drawn with the turn it trails. */
+    @Override
+    public void tick() {
+        super.tick();
+        if (this.level().isClientSide()) {
+            float turned = Mth.wrapDegrees(this.yBodyRot - this.yBodyRotO);
+            this.turnBend.tick(turned);
+            this.pitchBend.tick(this.drawnPitch(1.0F) - this.drawnPitch(0.0F));
+            this.bankO = this.bank;
+            // Not with a rider: they sit upright.
+            this.bank = DreadFishRules.bankToward(this.bank, turned, this.isInWater() && !this.isVehicle());
         }
     }
 

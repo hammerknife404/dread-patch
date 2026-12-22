@@ -332,6 +332,32 @@ public final class DreadFishRules {
     public static final float PITCH_MAX = 45.0F;
     /** Its body's yaw turns toward its heading at most this a tick (degrees), moving or still: vanilla's snapped it on the move. */
     public static final float BODY_TURN = 12.0F;
+    /**
+     * Its body trailing through its turns, dives and climbs (1.1.0, the owner, of Ice and Fire 2.2's dragons, "more fluid
+     * and dynamic looking": "Revisit the dread fish animations"; {@link ChainBend}): its eight segments, the share of a bend
+     * each passes on a tick, and the most each bends. Curled at rest it takes only {@link #BEND_AT_REST} of it, or its ring
+     * would close on itself.
+     */
+    public static final int BODY_SEGMENTS = 8;
+    public static final float BEND_FOLLOW = 0.5F;
+    public static final float BEND_MAX = 15.0F;
+    public static final float BEND_AT_REST = 0.3F;
+    /** How far it banks into a turn in water: degrees for each degree a tick it turns, the most, and how fast it follows. */
+    public static final float BANK_PER_TURN = 2.5F;
+    public static final float BANK_MAX = 22.0F;
+    public static final float BANK_FOLLOW = 0.2F;
+
+    /** The bank (degrees, over to the right positive) it eases toward, its body turning right {@code turned} degrees a tick. */
+    public static float bankToward(float bank, float turned, boolean free) {
+        float target = free ? Math.max(-BANK_MAX, Math.min(BANK_MAX, turned * BANK_PER_TURN)) : 0.0F;
+        return bank + (target - bank) * BANK_FOLLOW;
+    }
+
+    /** How much of its wave the segment {@code i} takes (0 nearest its head): little there, most at the tail, 1 on average. */
+    public static float waveShare(int i) {
+        return 0.4F + 1.2F * i / (BODY_SEGMENTS - 1);
+    }
+
     /** Turning on its own (seeking water) at most this a tick (degrees). */
     public static final float SEEK_TURN = 15.0F;
     /** Seeking water: given up within a lunge of its prey, taken up again only past {@link #SEEK_AGAIN}, and not for {@link #SEEK_REST} after. */

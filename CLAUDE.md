@@ -6,11 +6,11 @@ This file holds the rules and the shape of the code. How each part works, what I
 
 ## Where things stand
 
-- **Version:** `mod_version` in `gradle.properties`; 1.0.38 is the latest release (2026-12-20). 1.0.0 (2026-11-29) was released on GitHub as usual (beta into `main`); on Modrinth the owner lists it as a beta, not stable (the owner: "release the 1.0.0 publicly but on modrinth it will be listed as betta"). Modrinth is the owner's to publish, as ever.
+- **Version:** `mod_version` in `gradle.properties`; 1.1.0 is the latest release (2026-12-21), the first on Ice and Fire CE 2.2.3. 1.0.0 (2026-11-29) was released on GitHub as usual (beta into `main`); on Modrinth the owner lists it as a beta, not stable (the owner: "release the 1.0.0 publicly but on modrinth it will be listed as betta"). Modrinth is the owner's to publish, as ever.
 - **History:** what each version did is in `docs/dev/decisions.md` (the owner's asks, by version, quoted) and the git log; each part's page in `docs/dev/` has its details. The owner's feature dumps (`Feature_Dump_11-23.md`, `-11-24`, `-11-27`, local) are all built.
 - **Working on:** `beta` (below, PRs), held: work branches from it and merges into it; `beta` goes into `main` only when the owner says to release.
 - **Owed:** the owner's boot of a release jar on a real dedicated server with the pack's server mods (started 2026-11-29, no result reported yet); the few client checks left in `docs/dev/testing.md` (Client, Still worth a look; the rest retired 2026-12-07).
-- **To come back to** (2026-12-07, the owner: "come back to this"): the port to Ice and Fire CE 2.2 once it's released. Our range stops below it (`[2.1-beta.1,2.2-alpha)`, `decisions.md` 0.98.28), so Dread Patch won't load with 2.2 until then; check what changed in the classes we extend and hook (`ice-and-fire.md`), then raise the range.
+- **On Ice and Fire CE 2.2.3 since 1.1.0** (2026-12-21): our range is `[2.2.3,2.3-alpha)`, so 2.1 no longer works (1.0.38 is the last for it), and the owner's pack needs 2.2.3 with it. The owner checked the dragons and the Dread Fish in a client ("looks good now"); shaders are still unchecked.
 
 ## Keep in step
 
@@ -25,7 +25,7 @@ This file holds the rules and the shape of the code. How each part works, what I
 | Page | What's in it |
 |---|---|
 | [decisions.md](docs/dev/decisions.md) | The owner's decisions, by topic and version, quoted where they gave words. **Read the entry before changing how something behaves.** |
-| [ice-and-fire.md](docs/dev/ice-and-fire.md) | What Ice and Fire CE 2.1-beta.1 already has: its unregistered queen, its dragons (stats, age, sleep, targeting, riding, breath, attacks, corpses), its dragonforge, the Dread Lich, the Mausoleum and key, necromancy. |
+| [ice-and-fire.md](docs/dev/ice-and-fire.md) | What Ice and Fire CE already has (read on 2.1-beta.1, with what 2.2.3 changed): its unregistered queen, its dragons (stats, age, sleep, targeting, riding, breath, attacks, corpses), its dragonforge, the Dread Lich, the Mausoleum and key, necromancy. |
 | [queen.md](docs/dev/queen.md) | `DreadQueen`: casting, movement and Barrow-Step's spot, Withering Rime and the siphon, Rimewalk, her court, decree and lich, scuttler climbing and bolts, her model, her staff and sword (Better Combat), mounting Syndrigossa and getting down, her loot table. |
 | [spells.md](docs/dev/spells.md) | The Rimefrost school and her spells: Rimefire Blast, the bolt, the crown, Barrow-Step and its husk, Summon Court, Create Rimefrost Dragon, Whiteout Dominion (its storm, raising the dead, its ice, how it's drawn). |
 | [dragons.md](docs/dev/dragons.md) | Rimefrost dragons and Syndrigossa (skin, age, health, undeath, corpse, breath, Shatter-Spine, Sovereign's Eclipse, animation), riders (`SaddleLayer`), her egg, dragon corpses, the Rimefrost dragonforge. |
@@ -44,7 +44,7 @@ Design proposals: the owner's two chats with another assistant, `proposed_stuff_
 **Changing other mods from outside:** no mixins. Ice and Fire's and Iron's behaviour is changed through events, subclasses where their classes allow, and default components (`ModifyDefaultComponentsEvent`, so stacks already made get them too: a stack stores only changes). Code that has to run on Ice and Fire's own entities hangs off `EntityTickEvent` / `EntityJoinLevelEvent` (goals aren't saved, so they're re-set on every join).
 
 **Ice and Fire:**
-- Read its source on the `1.21.1` branch of [IAFEnvoy/IceAndFire-CE](https://github.com/IAFEnvoy/IceAndFire-CE) (`master` is the 26.1 port). That branch is ahead of the pack's 2.1-beta.1 (its `mod_version` is 2.2, unreleased), so when exact behaviour matters, check the jar: `~/.gradle` caches it after a build; use `javap` from the JDK at `~/.jdks/java21`.
+- Read its source on the `1.21.1` branch of [IAFEnvoy/IceAndFire-CE](https://github.com/IAFEnvoy/IceAndFire-CE) (`master` is the 26.1 port). We build on 2.2.3, from CurseForge (Modrinth has only 2.1-beta.1); when exact behaviour matters, check the jar: `~/.gradle` caches it after a build; use `javap` from the JDK at `~/.jdks/java21`.
 - Its `instanceof` checks count our subclasses: our `DreadQueen` is its `DreadQueenEntity`, our `RimefrostDragon` its `IceDragonEntity` (so its ice forge drew ours).
 - Its tags don't carry to a subclass's own entity type: tag ours ourselves.
 - Its dread mobs' models can't be reused: `DreadBaseModel` and an abstract method of its parent are package-private, and NeoForge won't load two mods that share a package.
@@ -136,7 +136,7 @@ Dependency pins (the pack's files, Modrinth version ids, JEI and MezzConfig, the
 
 ## The owner's pack
 
-"The Living World" (1.3.6d, about 220 mods), on NeoForge 21.1.267 (the owner, 2026-11-28). The owner drops exports of it in the repo root for reference (gitignored): until 1.3.6c `.mrpack`s, whose `modrinth.index.json` lists every mod with its Modrinth version id; 1.3.6d came as an instance `.zip` (`minecraft/mods`, `minecraft/config`; no loader version in it), its jars matched to Modrinth version ids by their SHA-1s (`api.modrinth.com/v2/version_files`). The pins in `gradle.properties` follow it.
+"The Living World" (1.3.6d, about 220 mods), on NeoForge 21.1.267 (the owner, 2026-11-28). The owner drops exports of it in the repo root for reference (gitignored): until 1.3.6c `.mrpack`s, whose `modrinth.index.json` lists every mod with its Modrinth version id; 1.3.6d came as an instance `.zip` (`minecraft/mods`, `minecraft/config`; no loader version in it), its jars matched to Modrinth version ids by their SHA-1s (`api.modrinth.com/v2/version_files`). The pins in `gradle.properties` follow it, but Ice and Fire's, which is 2.2.3 since 1.1.0 (the pack must move to it with 1.1.0).
 
 - **Ice and Fire** CE 2.1-beta.1, plus `iceandfire_create`, on Uranus 2.4.1, Jupiter 2.3.7, GeckoLib 4.9.5 and Architectury 13.0.12. Its `config/iceandfire/iaf-common.json` (in the export; the same in 1.3.6d): dragon `maxHealth` 1,000 and `attackDamage` 20; breath 1.8 / 2.1 / 3.5; **`neutralToPlayer` true** and `griefing` false. So a stage-5 ice dragon at 100 days has 808 health, 17 bite and 16.2 armor. The dev run keeps the defaults: `maxHealth` 500, `attackDamage` 17, breath 2.0 / 2.5 / 3.5.
 - **Iron's Spells 'n Spellbooks** 1.21.1-3.16.4, with Iron's Lib 2.4.0, playerAnimator 2.0.4, Curios 9.6.1, and addons such as Cataclysm: Spellbooks.

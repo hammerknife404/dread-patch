@@ -21,5 +21,6 @@ description: Running Dread Patch's dev server (./gradlew runServer) - what a goo
 **Network:** a build needs:
 - `maven.neoforged.net` and the Mojang hosts;
 - `api.modrinth.com` and `cdn.modrinth.com`;
+- `cursemaven.com` (and the CurseForge CDN it redirects to);
 - `maven.parchmentmc.org`;
 - the foojay JDK download.

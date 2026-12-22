@@ -34,6 +34,16 @@ repositories {
         }
         filter { includeGroup 'maven.modrinth' }
     }
+    // CurseForge files by project and file id: Ice and Fire CE's 2.2 isn't on Modrinth (1.1.0).
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'CurseMaven'
+                url = 'https://cursemaven.com'
+            }
+        }
+        filter { includeGroup 'curse.maven' }
+    }
 }
 
 neoForge {
@@ -74,8 +84,9 @@ configurations {
 
 dependencies {
     // The mod this patches: compiled against, and loaded in the dev runs.
-    implementation "maven.modrinth:iceandfire-ce:${iceandfire_version}"
-    // Ice and Fire's required libraries. Its Modrinth artifact has no pom, so they're listed here.
+    implementation "curse.maven:iceandfire-ce-1040076:${iceandfire_version}"
+    // Ice and Fire's required libraries (its artifact has no pom, so they're listed here), and GeckoLib, which Iron's needs
+    // (Ice and Fire no longer does since 2.2).
     implementation "maven.modrinth:uranus:${uranus_version}"
     implementation "maven.modrinth:jupiter:${jupiter_version}"
     implementation "maven.modrinth:geckolib:${geckolib_version}"
