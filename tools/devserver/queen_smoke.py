@@ -625,17 +625,21 @@ def main():
     time.sleep(4.0)
     rcon.run("fill 1020 199 1020 1070 199 1070 minecraft:stone")
     rcon.run('summon dreadpatch:dread_queen 4.5 200 4.5 {Tags:["smoke_target","smoke_rest_queen"],PersistenceRequired:1b}')
-    rcon.run('summon dreadpatch:syndrigossa 1045.5 200 1045.5 {Tags:["smoke_target","smoke_rest_dragon"],PersistenceRequired:1b,Ancient:1b}')
+    # Three of her: one in eight takes off, and in 4 s is over the edge of any pad's loaded chunks, where she stops.
+    rests = [f"@e[tag=smoke_rest_dragon{i},limit=1]" for i in range(3)]
+    for i, (x, z) in enumerate(((1030.5, 1030.5), (1060.5, 1030.5), (1045.5, 1060.5))):
+        rcon.run(f'summon dreadpatch:syndrigossa {x} 200 {z} {{Tags:["smoke_target","smoke_rest_dragon{i}"],PersistenceRequired:1b,Ancient:1b}}')
     time.sleep(0.5)
     rcon.run("data merge entity @e[tag=smoke_rest_queen,limit=1] {Health:100.0f}")
-    rcon.run("data merge entity @e[tag=smoke_rest_dragon,limit=1] {Health:100.0f}")
+    for d in rests:
+        rcon.run(f"data merge entity {d} {{Health:100.0f}}")
     time.sleep(12.0)
-    early = (health("@e[tag=smoke_rest_queen,limit=1]"), health("@e[tag=smoke_rest_dragon,limit=1]"))
+    early = (health("@e[tag=smoke_rest_queen,limit=1]"), max(health(d) for d in rests))
     time.sleep(13.0)
-    late = (health("@e[tag=smoke_rest_queen,limit=1]"), health("@e[tag=smoke_rest_dragon,limit=1]"))
+    late = (health("@e[tag=smoke_rest_queen,limit=1]"), max(health(d) for d in rests))
     record("they don't mend before 15 s out of a fight (1.0.6)", early == (100.0, 100.0), f"queen, dragon {early}")
     targets = [rcon.run(f"execute as @e[tag={t},limit=1] on target run data get entity @s id").strip()
-               for t in ("smoke_rest_queen", "smoke_rest_dragon")]
+               for t in ("smoke_rest_queen", "smoke_rest_dragon0")]
     record("then the queen and the boss Syndrigossa mend 5 a second (1.0.6)", all(40.0 <= h - 100.0 <= 60.0 for h in late),
            f"queen, dragon {late} at 25 s, expected about 150; targets {targets}")
     rcon.run("kill @e[tag=smoke_target]")
@@ -1585,12 +1589,13 @@ def main():
     rcon.run('summon item 43.5 199.2 43.5 {Item:{id:"minecraft:rotten_flesh",count:3},PickupDelay:0s,Tags:["smoke_food"]}')
     rcon.run('summon item 40.5 201 40.5 {Item:{id:"minecraft:golden_apple",count:1},PickupDelay:0s,Tags:["smoke_food_refused"]}')
     ate = False
-    for _ in range(30):
+    for _ in range(60):  # 3 s, but not while it has something to fight
         time.sleep(0.5)
         if "Test failed" in rcon.run("execute if entity @e[tag=smoke_food]"):
             ate = True
             break
-    record("it eats dropped rotten flesh", ate, rcon.run("data get entity @e[tag=smoke_food,limit=1] Item.count").strip())
+    record("it eats dropped rotten flesh", ate, f"{rcon.run('data get entity @e[tag=smoke_food,limit=1] Item.count').strip()}; the fish at "
+           f"{rcon.run(f'data get entity {fish} Pos').strip()}, its target: {rcon.run(f'execute as {fish} on target run data get entity @s id').strip()}")
     record("healing by it", health(fish) > hurt, f"health {hurt} -> {health(fish)}")
     check("but leaves a golden apple", "execute if entity @e[tag=smoke_food_refused]", "Test passed")
     rcon.run('summon dreadpatch:dread_fish 47.5 200 47.5 {Tags:["smoke_eel_ashore"]}')
