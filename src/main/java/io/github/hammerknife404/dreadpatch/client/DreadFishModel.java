@@ -18,7 +18,7 @@ import net.minecraft.util.Mth;
  * behind, a jagged dorsal fin; a thick, ribbed serpent's body of eight segments curling round behind it into a ring,
  * to a tail fin (0.76.0, the owner's picture again). Its geometry and
  * texture come from {@code tools/models/make_dread_fish.py} ({@link DreadFishGeometry}). At rest the body curls; moving, it
- * straightens out behind (0.71.2); a wave runs down it on top of that, slight and slow in water, wider and quicker on land. Its jaw gapes wider to bite,
+ * straightens out behind (0.71.2), trailing through its turns and dives and banking into them (1.1.0); a wave runs down it on top of that, slight and slow in water, wider and quicker on land. Its jaw gapes wider to bite,
  * its lure sways, its fins beat. (The first model, a small angler the owner liked, is kept on the branch
  * {@code angler-model} for later.)
  */
@@ -33,7 +33,9 @@ public class DreadFishModel extends EntityModel<DreadFish> {
     static final float RETRACT_STALK = -0.6F;
     static final float RETRACT_ARM = -0.1F;
     /** Its body's segments (the script's {@code SEGMENTS}). */
-    static final int SEGMENTS = 8;
+    static final int SEGMENTS = DreadFishRules.BODY_SEGMENTS;
+    /** How much of its pitch its head takes, and so its body of its pitch's bend. */
+    static final float PITCH_SHARE = 0.5F;
 
     private final ModelPart root;
     private final ModelPart head;
@@ -95,16 +97,34 @@ public class DreadFishModel extends EntityModel<DreadFish> {
         float swing = DreadFishRules.waveSwing(wet, moving);
         float time = fish.wave(partial);
         for (int i = 0; i < this.body.length; i++) {
-            this.body[i].yRot += swing * (i == 0 ? 0.5F : 1.0F) * Mth.sin(time - i * 0.8F);
+            this.body[i].yRot += swing * DreadFishRules.waveShare(i) * Mth.sin(time - i * 0.8F);
         }
-        this.tailFin.yRot += swing * 1.2F * Mth.sin(time - this.body.length * 0.8F);
+        this.tailFin.yRot += swing * 1.8F * Mth.sin(time - this.body.length * 0.8F);
+        // Its head swings a little against its body, as a swimming fish's does (1.1.0).
+        this.head.yRot -= swing * 0.5F * Mth.sin(time + 0.8F);
+        // Its body trails its turns, dives and climbs, the tail last (1.1.0), and at rest rises and falls slowly along its curl.
+        float trailing = Mth.lerp(moving, DreadFishRules.BEND_AT_REST, 1.0F);
+        for (int i = 0; i < this.body.length; i++) {
+            this.body[i].yRot += trailing * fish.turnBend(i, partial) * Mth.DEG_TO_RAD;
+            this.body[i].xRot += trailing * PITCH_SHARE * fish.pitchBend(i, partial) * Mth.DEG_TO_RAD
+                    + 0.03F * curl * Mth.sin(ageInTicks * 0.05F - i * 0.7F);
+        }
+        // Banked into a turn, the tail less than the head.
+        float bank = -fish.bank(partial) * Mth.DEG_TO_RAD;
+        this.head.zRot += bank;
+        for (ModelPart part : this.body) {
+            part.zRot -= bank * 0.08F;
+        }
         // Its head looks where it's going, a little; and bobs. Pitched as it swims, and in the air too (0.92.1): a breach's
         // or a leap's arc went flat the moment it left the water, and snapped back as it fell in.
         this.head.yRot += netHeadYaw * Mth.DEG_TO_RAD * 0.3F;
         // Its own pitch, followed and weighed in (0.98.11): its goals set it straight to 0 and landing took it off at once.
-        this.head.xRot += fish.drawnPitch(partial) * Mth.DEG_TO_RAD * 0.5F + 0.03F * Mth.sin(ageInTicks * 0.1F);
+        this.head.xRot += fish.drawnPitch(partial) * Mth.DEG_TO_RAD * PITCH_SHARE + 0.03F * Mth.sin(ageInTicks * 0.1F);
         // Its jaw hangs open, breathing a little, and gapes to bite.
         float bite = Mth.sin(this.attackTime * Mth.PI);
+        // It strikes with its whole head (1.1.0): forward and down onto what it bites.
+        this.head.z -= 2.5F * bite;
+        this.head.xRot += 0.18F * bite;
         // An alpha's wind-up (0.80.0): rearing back, head up, its jaw gaping wide, before the snap; plain to read.
         float rear = fish.rear(ageInTicks - fish.tickCount);
         this.head.xRot -= 0.45F * rear;
@@ -120,7 +140,7 @@ public class DreadFishModel extends EntityModel<DreadFish> {
         this.arm.xRot += RETRACT_ARM * drawnIn;
         this.lantern.xRot = -(this.head.xRot + this.stalk.xRot + this.arm.xRot + this.hook.xRot)
                 + 0.12F * Mth.sin(ageInTicks * 0.13F + 1.0F) + 0.35F * moving;
-        this.lantern.zRot = -this.stalk.zRot + 0.1F * Mth.sin(ageInTicks * 0.11F);
+        this.lantern.zRot = -this.stalk.zRot - bank + 0.1F * Mth.sin(ageInTicks * 0.11F);
         float fin = 0.2F * Mth.sin(fish.fins(partial));
         this.leftFin.yRot += fin;
         this.rightFin.yRot -= fin;

@@ -10,7 +10,7 @@ This file holds the rules and the shape of the code. How each part works, what I
 - **History:** what each version did is in `docs/dev/decisions.md` (the owner's asks, by version, quoted) and the git log; each part's page in `docs/dev/` has its details. The owner's feature dumps (`Feature_Dump_11-23.md`, `-11-24`, `-11-27`, local) are all built.
 - **Working on:** `beta` (below, PRs), held: work branches from it and merges into it; `beta` goes into `main` only when the owner says to release.
 - **Owed:** the owner's boot of a release jar on a real dedicated server with the pack's server mods (started 2026-11-29, no result reported yet); the few client checks left in `docs/dev/testing.md` (Client, Still worth a look; the rest retired 2026-12-07).
-- **The port to Ice and Fire CE 2.2.3** (1.1.0, 2026-12-21): on branch `iceandfire-2.2.3`, not in `beta` yet. Its look (dragons posed, riders, breath in flight) still needs the owner's eye in a client. Our range is `[2.2.3,2.3-alpha)`: 2.1 no longer works.
+- **The port to Ice and Fire CE 2.2.3** (1.1.0, 2026-12-21): on branch `iceandfire-2.2.3`, not in `beta` yet. The owner checked the dragons in a client ("looks great"); the Dread Fish's new motion still needs their eye, and all of it shaders. Our range is `[2.2.3,2.3-alpha)`: 2.1 no longer works.
 
 ## Keep in step
 

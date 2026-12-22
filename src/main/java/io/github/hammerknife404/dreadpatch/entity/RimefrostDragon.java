@@ -2,6 +2,7 @@ package io.github.hammerknife404.dreadpatch.entity;
 
 import net.minecraft.world.level.GameRules;
 import io.github.hammerknife404.dreadpatch.world.DreadlandsStorms;
+import com.iafenvoy.iceandfire.data.DragonColor;
 import com.iafenvoy.iceandfire.config.IafCommonConfig;
 import com.iafenvoy.iceandfire.entity.IceDragonEntity;
 import com.iafenvoy.iceandfire.entity.ai.DragonAITargetNonTamedGoal;
@@ -191,6 +192,12 @@ public class RimefrostDragon extends IceDragonEntity implements IDreadMob {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        // A tag with no colour ({@code /summon} with NBT) left it blank, drawn in the missing texture (1.1.0): one of its kind's
+        // then, as Ice and Fire gives a spawned one.
+        List<DragonColor> colors = this.dragonType.colors();
+        if (!colors.isEmpty() && colors.stream().noneMatch(color -> color.getName().equals(this.getVariant()))) {
+            this.setVariant(colors.get(this.random.nextInt(colors.size())).getName());
+        }
         this.setHealth(tag.contains("Health", Tag.TAG_ANY_NUMERIC) ? tag.getFloat("Health") : this.getMaxHealth());
         this.raisedBy = tag.hasUUID(RAISED_BY_KEY) ? tag.getUUID(RAISED_BY_KEY) : null;
     }
