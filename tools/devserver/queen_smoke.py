@@ -2934,6 +2934,11 @@ def main():
             # there too; and Iron's ice spider patrols are kept out.
             for tag in ("c:is_cold", "c:is_snowy", "c:is_icy"):
                 check(f"the Dreadlands' biomes are #{tag} (0.98.6)", dl + f"if biome {mx} 31 {mz} #{tag}", "Test passed")
+            # Ice and Fire 2.2.3 gives its cold mobs and structures those tags' biomes; ours are taken out (1.1.1).
+            for tag, what in (("entity_gen/hippogryph", "hippogryphs"), ("entity_gen/troll", "trolls"),
+                              ("structure_gen/mausoleum", "Dread Liches or Mausoleums"), ("structure_gen/ice", "frost lilies or skeletons"),
+                              ("structure_gen/ice_roost", "ice dragon roosts"), ("structure_gen/ice_cave", "ice dragon caves")):
+                check(f"none of Ice and Fire's {what} in the Dreadlands (1.1.1)", dl + f"if biome {mx} 31 {mz} #iceandfire:{tag}", "Test failed")
             # Iron's ice spider dens taken out again (0.98.12, the owner: "Remove ice cave spiders from generating"); Ice and
             # Fire's graveyards near the villages instead.
             check("Iron's ice spider dens don't come in the Dreadlands (0.98.12)", dl + "run locate structure irons_spellbooks:ice_spider_den", "Could not find")
