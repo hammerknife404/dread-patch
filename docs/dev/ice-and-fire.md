@@ -6,6 +6,7 @@
 - **Dragon parts** are NeoForge `PartEntity`s, not entities of their own; the `*_multipart` entity types are gone.
 - **Tame:** a dragon summoned with only an `Owner` isn't tame; it needs `TamedDragon:1b` too. Both forges draw only tame or chained dragons.
 - **New config** (`dragon`): `flightStamina` (off by default), `happyGhastControl` (on), `softBlockGriefing`, `destroyBoats` and others.
+- **Biome tags:** many of its `entity_gen/*` and `structure_gen/*` tags now take in the common `#c:is_*` ones, so its mobs and structures reach any mod's biome in those, ours included until 1.1.1 ([dreadlands.md](dreadlands.md), Cold biomes).
 - **Unchanged:** the bytecode of its queen, scuttler, lich, thrall and knight.
 
 Part of the notes for agents working here: [CLAUDE.md](../../CLAUDE.md) has the rules and the index.
