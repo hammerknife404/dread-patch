@@ -875,7 +875,12 @@ def main():
     rcon.run("kill @e[tag=smoke_target]")
     rcon.run("kill @e[tag=smoke_caster]")
 
-    # The queen raises a crown on her target, and it spares the Dread standing inside it.
+    # The queen raises a crown on her target, and it spares the Dread standing inside it. On a wide floor walled with
+    # barriers to the edge of the forceloaded chunks: on the 5-wide strip she once went off the edge and fell 100
+    # blocks, out of a crown's range (1.1.1's second release run).
+    rcon.run("fill 0 199 0 31 206 15 minecraft:barrier outline")
+    rcon.run("fill 1 200 1 30 206 14 minecraft:air")
+    rcon.run("fill 1 199 1 30 199 14 minecraft:stone")
     rcon.run(golem.format(x=12.5))
     rcon.run('summon iceandfire:dread_thrall 12.5 200 5.8 {NoAI:1b,Tags:["smoke_dread"]}')
     rcon.run("summon dreadpatch:dread_queen 2.5 200 4.5")
@@ -910,6 +915,9 @@ def main():
     rcon.run("kill @e[tag=smoke_target]")
     rcon.run("kill @e[tag=smoke_dread]")
     rcon.run("kill @e[type=item]")
+    # The strip again, for the checks after.
+    rcon.run("fill 0 199 0 31 206 15 minecraft:air")
+    rcon.run("fill 1 199 2 15 199 6 minecraft:stone")
 
     # Her sword in anyone's hand (here a husk's, which goes for iron golems): every strike leaves
     # Withering Rime, and the third in a row on a chilled target shatters it, leaving it Brittle.
